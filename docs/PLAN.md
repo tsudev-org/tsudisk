@@ -202,7 +202,7 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 
 ## Phase UI2-B - Hiện đại hoá website (phần B)
 
-- [ ] Hoạ tiết nền thẻ theo thể loại (phiếu `20261125-UI2` mục 3). Không tự đổi hex/font chung khi bộ quy ước chưa có.
-- [ ] Rà bằng Playwright: 3 khổ × Sáng/Tối; LCP/CLS/INP không xấu đi so với deploy-2026.11.26.1.
+- [x] Hoạ tiết nền thẻ theo thể loại (phiếu `20261125-UI2` mục 3): tính năng = lưới chấm, cam kết = sọc chéo, ba bước = giấy kẻ; CSS thuần, chỉ token, mờ dần về phía chữ, nền pha 4% sắc nhấn. Không đổi hex/font chung.
+- [x] Rà bằng Playwright: 3 khổ (1280/768/375) × Sáng/Tối đã chụp, không tràn ngang; `check:a11y` 0 lỗi, `check:theme` 0 lỗi, `check:toc-do` 11 trang đạt (LCP tối đa 1,74 s, CLS <= 0,015; trang chủ LCP 1,49 s).
 
-**Nghiệm thu**: ảnh trước/sau, số đo; deploy website; phiếu UI2 ĐÓNG.
+**Nghiệm thu**: ảnh trước/sau, số đo; deploy website; phiếu UI2 ĐÓNG. (Còn: deploy website + đóng phiếu UI2 sau khi PR gộp.)

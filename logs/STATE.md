@@ -16,7 +16,7 @@
 - [ ] 👤 Việc từ phiếu `20261127-DD2` mục 3 (token thô, `.jks`, co VHDX, phần mềm gỡ sót) - quan trọng nhất.
 - [ ] 👤 Dọn đĩa: phiếu `logs/handover/20261126-DD1_phoi-hop-don-dia.md` mục 3 (co VHDX, bản build tsudisk).
       ⛔ Infatica đang chạy - phiên tsuguard theo dõi.
-- [ ] UI2 phần B: hoạ tiết nền thẻ theo thể loại (phần A + nền Sáng mới + font đã xong ở #80).
+- [ ] UI2 phần B: hoạ tiết nền thẻ ĐÃ LÀM (phiên 20, chưa deploy); còn deploy website + đóng phiếu UI2 sau khi gộp PR.
 - [ ] E2E GUI ca G6 (tạo exFAT trên ổ ảo) chập chờn: lần 1 ở #81; **lần 2 ở #99** (PR chỉ sửa tài liệu, run 45967653422,
       27/11 08:48 UTC): "Het 240s cho: nhat ky tao phan vung ket thuc" sau "go so dia 2 -> nut xac nhan bat". Run lỗi KHÔNG
       có artifact nhật ký ⇒ việc tiếp: `ci.yml` tải `--thu-muc-nhat-ky` + ảnh màn hình lên artifact khi E2E GUI đỏ
@@ -37,6 +37,8 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 27/11/2026 (phiên 20) - Phase UI2-B: hoạ tiết nền thẻ theo thể loại (lưới chấm/sọc chéo/giấy kẻ, CSS thuần) + rà 3 khổ × Sáng/Tối; cổng a11y/theme/tốc độ đạt. Chờ deploy. DD3 vẫn chờ 👤 chạy lại `thu-nho-wsl.cmd` (log chưa có số SAU).
 
 - 27/11/2026 (phiên 19) - Rà quét rác Ubuntu + Windows (chỉ đọc) + lệnh `quet-rac` chỉ báo cáo (ADR-0013, 637 test đạt;
   chưa commit). Phiếu `20261127-DD2`: ổ C chỉ lấy lại được bằng co VHDX (👤); phát hiện token thô + `.jks` bản rõ cần 👤.
