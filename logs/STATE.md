@@ -38,7 +38,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 27/11/2026 (phiên 20) - Phase UI2-B: hoạ tiết nền thẻ theo thể loại (lưới chấm/sọc chéo/giấy kẻ, CSS thuần) + rà 3 khổ × Sáng/Tối; cổng a11y/theme/tốc độ đạt. Chờ deploy. DD3 vẫn chờ 👤 chạy lại `thu-nho-wsl.cmd` (log chưa có số SAU).
+- 27/11/2026 (phiên 20) - Phase UI2-B: hoạ tiết nền thẻ theo thể loại (lưới chấm/sọc chéo/giấy kẻ, CSS thuần) + rà 3 khổ × Sáng/Tối; cổng a11y/theme/tốc độ đạt. Chờ deploy. DD3: đã dọn 67 GB đầu ra build trong Ubuntu (142 -> 83 GB); chờ 👤 chạy `thu-nho-wsl.cmd` để co VHDX.
 
 - 27/11/2026 (phiên 19) - Rà quét rác Ubuntu + Windows (chỉ đọc) + lệnh `quet-rac` chỉ báo cáo (ADR-0013, 637 test đạt;
   chưa commit). Phiếu `20261127-DD2`: ổ C chỉ lấy lại được bằng co VHDX (👤); phát hiện token thô + `.jks` bản rõ cần 👤.

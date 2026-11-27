@@ -52,3 +52,14 @@
   `C:\Program Files\TeamViewer`, rồi cửa sổ tự đóng. Nguyên nhân: `echo ... %~1` với đường dẫn `...Program Files (x86)...` có
   `)` chưa trích dẫn trong khối `if (...)` -> cmd thoát cả tệp. WSL CHƯA bị tắt; chưa co.
 - Sửa: `echo ... "%~1"` (đã thử với đường dẫn có `(x86)`). Việc đã làm lần 1 an toàn chạy lại (idempotent). Chờ 👤 chạy lại `.cmd`.
+
+## 6. Cập nhật 27/11 22:30 - phiên 20: dọn đầu ra build trong Ubuntu (chủ dự án ủy quyền)
+- Bố cục đĩa (Lexar SSD 512 GB, chỉ đọc qua WMI): EFI | C 349 GB | Recovery 1,07 GB | G 129 GB (dữ liệu 15,5 GB) | E 32 GB.
+  G không thể nhường dung lượng trực tiếp cho C: thu nhỏ G chỉ tạo ra vùng trống ở cuối G. Muốn vậy phải xoá rồi tạo lại G
+  và dời Recovery, nên chủ dự án chọn phương án "Dọn Ubuntu + co VHDX". Ổ E còn 6 GB, G còn 112 GB: không chứa nổi distro.
+- Đã xoá 67,0 GB đầu ra build tạo lại được (299 thư mục: `node_modules`, `target`, `bin/obj`, Flutter `build`/`.dart_tool`,
+  `.next`), chỉ xoá khi có tệp dự án đi kèm và không có tệp đang được git theo dõi; giữ các thư mục có `.apk/.aab`. Không đụng
+  bộ đệm dùng chung `.nuget`/`.gradle`/`~/tools`/`.rustup`/Android. Ubuntu `df /`: 142 GB -> **83 GB**.
+- Build lại khi cần: `npm ci`, `cargo build`, `dotnet build`, `flutter pub get`.
+- 👤 Việc tiếp: đóng phiên này, chạy `C:\Users\devng\thu-nho-wsl.cmd` (chuột phải -> Run as administrator). Kỳ vọng
+  `ext4.vhdx` ~85-90 GB, ổ C trống ~120 GB.
