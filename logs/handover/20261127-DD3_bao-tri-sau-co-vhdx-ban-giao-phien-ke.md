@@ -16,7 +16,7 @@
   Thùng rác, `node_modules` repo khác, `.nuget`/`.rustup`/`~/tools`/`Android`.
 - Tệp phiên này tạo (chưa push): `scripts/gh-ra-quet.sh`, mục 4a trong GH1, phiếu này.
 
-## 2. VIỆC CỦA PHIÊN MỚI (làm theo thứ tự)
+## 2. VIỆC CỦA PHIÊN MỚI (làm theo thứ tự) - ĐÃ THAY bằng mục 7
 1. Đọc `AGENTS.md`, `logs/STATE.md`, phiếu này, DD2 mục 5-6. `akb start "DD3 xac nhan co VHDX"`; `akb search "vhdx"`.
 2. Hỏi chủ dự án các số in cuối script (TRƯỚC/SAU: C trống, `ext4.vhdx`, `df -h /`) và dòng `LOI` nếu có (log ở
    `/mnt/c/Users/devng/thu-nho-wsl.log`). Tự đo lại: `df -h /mnt/c /`, `ls -l /mnt/c/Users/devng/AppData/Local/wsl/*/ext4.vhdx`.
@@ -63,3 +63,45 @@
 - Build lại khi cần: `npm ci`, `cargo build`, `dotnet build`, `flutter pub get`.
 - 👤 Việc tiếp: đóng phiên này, chạy `C:\Users\devng\thu-nho-wsl.cmd` (chuột phải -> Run as administrator). Kỳ vọng
   `ext4.vhdx` ~85-90 GB, ổ C trống ~120 GB.
+
+## 7. VIỆC CỦA PHIÊN MỚI khi chủ dự án gửi "tiếp" (THAY mục 2; viết 27/11 22:40, phiên 20)
+
+Bối cảnh: phiên 20 đã dọn 67 GB đầu ra build trong Ubuntu (mục 6). Sau đó chủ dự án đóng phiên rồi chạy
+`C:\Users\devng\thu-nho-wsl.cmd` (Admin) để co VHDX. Lệnh "tiếp" nghĩa là ĐÃ CHẠY XONG (hoặc lỗi): làm theo thứ tự dưới.
+
+1. **Đo lại** (chỉ đọc):
+   - `df -h /mnt/c /`
+   - `ls -l /mnt/c/Users/devng/AppData/Local/wsl/*/ext4.vhdx`
+   - Log mới nhất: `grep -n "=====\|TRUOC\|SAU\|Total free\|ext4.vhdx\|LOI\|DiskPart\|successfully\|thanh cong" /mnt/c/Users/devng/thu-nho-wsl.log | tail -40`.
+     Log nối tiếp nhiều lần chạy: lấy khối `=====` CUỐI CÙNG (lần 21:27 bị dừng giữa chừng, không có SAU).
+2. **Đánh giá** (mốc trước: C trống 24,8 GB; VHDX 200.022.163.456 byte; Ubuntu `df /` dùng 83 GB):
+   - ĐẠT: VHDX ~85-95 GB **và** C trống >= ~110 GB -> sang bước 4.
+   - Log có khối SAU nhưng VHDX gần như không đổi: thường do diskpart `compact` không chạy (tìm "DiskPart" và thông báo
+     lỗi trong log), WSL chưa tắt hẳn (VS Code Remote, Docker Desktop giữ VHDX), hoặc thiếu fstrim. Hướng xử lý: nhờ 👤 đóng
+     VS Code/Docker, chạy lại `.cmd` (idempotent). KHÔNG dùng `wsl --manage --set-sparse --allow-unsafe`, KHÔNG dùng
+     PowerShell Admin (module hỏng, mục 3-4).
+   - Log không có khối mới: script chưa chạy hoặc bị đóng sớm -> hỏi 👤 cửa sổ báo gì; đọc `.cmd` tìm lỗi cú pháp (bẫy `)`
+     trong `if (...)`, mục 5).
+   - Tốn > 10 phút -> `akb new issue`.
+3. **Kiểm toàn vẹn dữ liệu**:
+   - `git -C ~/projects/tsudisk status` sạch và có commit `9658a88`.
+   - `dotnet test tests/TsuDisk.Core.Tests` (kỳ vọng 637 đạt). Lần đầu chạy sẽ build lại `bin/obj` vì đã xoá ở mục 6:
+     chậm là bình thường.
+   - `ls ~/agent-kb`, `stat -c '%a' ~/.config/tsudev/doc-cccd.jks` (= 600).
+4. **Chốt**:
+   - Điền số TRƯỚC/SAU vào DD2 mục 6 và vào mục 8 của phiếu này (thêm mới).
+   - Đổi trạng thái DD2 và DD3 sang ĐÓNG.
+   - `logs/STATE.md`: bỏ khối "Phiên kế tiếp (ƯU TIÊN)" về DD3; hai dòng 👤 "Dọn đĩa"/"Việc từ phiếu DD2" đánh dấu phần co VHDX xong.
+   - Commit, KHÔNG thêm Co-Authored-By.
+   - `akb new lesson` (gợi ý: "Co VHDX WSL: dọn đầu ra build trước rồi mới compact; ổ sau Recovery không nhường trực tiếp
+     cho C được").
+5. **Báo chủ dự án**: số C trống / VHDX trước-sau. Nêu các việc còn mở (mục 2 bước 6 a-e: GH1 Scorecard + 77 nhánh cũ,
+   RustDesk/UltraViewer, `C:\build\cccd-reader`, `C:\Temp\sumy-pptr`, Infatica chờ tsuguard, báo phiên `ubnd` về `doc-cccd.jks`)
+   rồi hỏi làm tiếp việc nào.
+6. **Việc treo khác** (không chặn bước 1-5):
+   - Phase UI2-B đã xong mã (commit `bb8a923`), còn push/PR + deploy website + đóng phiếu UI2. Nhánh hiện tại
+     `feat/quet-rac-chi-bao-cao` có nhiều commit chưa push (cả ADR-0013 `quet-rac`): cần 👤 duyệt trước khi mở PR.
+   - Nếu C vẫn chật: phương án "xoá + tạo lại G để cộng ~80 GB cho C" đã khảo sát (mục 6); chỉ làm khi 👤 yêu cầu lại.
+     Cần Admin + sao lưu 15,5 GB của G (Zalo Data, DiskD, Project, Fujitsu) có SHA-256. AGENTS.md B.5 cấm agent tự ghi
+     đĩa thật, nên 👤 tự chạy.
+7. Cuối phiên: `akb close` + `akb sync --project tsudisk`.
