@@ -40,3 +40,9 @@
   (nghi tệp hệ thống/GAC hỏng); gợi ý 👤 `sfc /scannow` + `DISM /Online /Cleanup-Image /RestoreHealth` (Admin) - chưa làm.
 - Thay bằng `C:\Users\devng\thu-nho-wsl.cmd` (chỉ cmd + diskpart + wsl + reg, không PowerShell): chuột phải -> Run as administrator.
   `.ps1` đổi tên thành `.ps1.loi-admin`. Số TRƯỚC khi chạy lại vẫn là mục 1 (C trống 25 GB).
+
+## 4. Cập nhật 27/11 21:25 - sfc/DISM
+- 👤 đã chạy `sfc /scannow` và `DISM /Online /Cleanup-Image /RestoreHealth` (Admin). DISM treo lâu ở 69,3% rồi KẾT THÚC LỖI
+  `0x800f0915` ("repair content could not be found", `C:\Windows\Logs\DISM\dism.log` 21:23:38). Tệp hệ thống nạp module
+  PowerShell (Admin) vẫn có thể hỏng. Không chặn việc co VHDX (dùng `.cmd`). Việc sau (tùy chọn, 👤 quyết):
+  `DISM /Online /Cleanup-Image /RestoreHealth /Source:wim:<ISO>:1 /LimitAccess` với ISO Windows cùng bản; rồi thử lại `.ps1.loi-admin`.
