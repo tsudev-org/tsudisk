@@ -131,3 +131,4 @@ Muốn an toàn tuyệt đối trước Bước 4: sao lưu mã nguồn quan tr�
 - [ ] Bước 1-2: Ubuntu Used trước/sau: ___ / ___ GB.
 - [ ] Bước 3: Windows đã dọn.
 - [ ] Bước 4-5: ext4.vhdx trước/sau: 190,7 / ___ GB; C trống trước/sau: 25 / ___ GB.
+- Cập nhật 27/11 (phiên 19): mục 3.1 (token) và 3.2 (`.jks`) đã xử lý, 3.4 đưa vào `thu-nho-wsl.ps1`; xem DD3.
