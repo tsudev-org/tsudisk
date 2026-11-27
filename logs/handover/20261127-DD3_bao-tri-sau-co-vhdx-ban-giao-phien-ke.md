@@ -46,3 +46,9 @@
   `0x800f0915` ("repair content could not be found", `C:\Windows\Logs\DISM\dism.log` 21:23:38). Tệp hệ thống nạp module
   PowerShell (Admin) vẫn có thể hỏng. Không chặn việc co VHDX (dùng `.cmd`). Việc sau (tùy chọn, 👤 quyết):
   `DISM /Online /Cleanup-Image /RestoreHealth /Source:wim:<ISO>:1 /LimitAccess` với ISO Windows cùng bản; rồi thử lại `.ps1.loi-admin`.
+
+## 5. Cập nhật 27/11 21:45 - `.cmd` lần 1 dừng giữa chừng, đã sửa
+- Lần chạy 1 (21:27): ghi TRƯỚC (C trống 24.803.930.112 byte; VHDX 200.022.163.456 byte), dọn journal/Windows Update, xóa
+  `C:\Program Files\TeamViewer`, rồi cửa sổ tự đóng. Nguyên nhân: `echo ... %~1` với đường dẫn `...Program Files (x86)...` có
+  `)` chưa trích dẫn trong khối `if (...)` -> cmd thoát cả tệp. WSL CHƯA bị tắt; chưa co.
+- Sửa: `echo ... "%~1"` (đã thử với đường dẫn có `(x86)`). Việc đã làm lần 1 an toàn chạy lại (idempotent). Chờ 👤 chạy lại `.cmd`.
