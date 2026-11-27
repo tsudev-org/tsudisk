@@ -32,3 +32,11 @@
    (d) Infatica: chờ `tsuguard` + pháp y; (e) `doc-cccd.jks` thuộc app cccd-reader của dự án ubnd: báo phiên `ubnd` đường dẫn mới
    (ListAgents -> SendMessage) và cân nhắc phiếu XK ở repo đó vì tệp từng nằm bản rõ trên NTFS.
 7. `akb close` + `akb sync --project tsudisk`; cuối: một dòng "Phiên kế: Phase UI2-B (docs/PLAN.md)".
+
+## 3. Cập nhật 27/11 20:51 - `thu-nho-wsl.ps1` LỖI, đổi sang `.cmd`
+- Chạy `.ps1` lần 1: cửa sổ Admin đóng ngay, ổ C không đổi. Log `C:\Users\devng\thu-nho-wsl.log`:
+  `Import-Module: Could not load file or assembly 'Microsoft.PowerShell.Commands.Utility' ... expected to contain an assembly manifest`
+  - Windows PowerShell 5.1 chạy ở chế độ Admin không nạp được module tiện ích (PowerShell thường vẫn chạy). Chưa rõ nguyên nhân
+  (nghi tệp hệ thống/GAC hỏng); gợi ý 👤 `sfc /scannow` + `DISM /Online /Cleanup-Image /RestoreHealth` (Admin) - chưa làm.
+- Thay bằng `C:\Users\devng\thu-nho-wsl.cmd` (chỉ cmd + diskpart + wsl + reg, không PowerShell): chuột phải -> Run as administrator.
+  `.ps1` đổi tên thành `.ps1.loi-admin`. Số TRƯỚC khi chạy lại vẫn là mục 1 (C trống 25 GB).
