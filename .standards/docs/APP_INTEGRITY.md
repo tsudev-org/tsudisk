@@ -54,7 +54,7 @@
   "products": {
     "<ma-san-pham>": {
       "channels": {
-        "github": { "latest": "26.11.2501", "url": "https://github.com/tsudev-org/<repo>/releases/latest" },
+        "github": { "latest": "26.11.2501", "url": "https://github.com/tsumind-org/<repo>/releases/latest" },
         "play":   { "latest": "26.11.2501", "url": "https://play.google.com/store/apps/details?id=com.tsudev.<ma>" },
         "msstore": { "latest": "26.11.2501", "url": "ms-windows-store://pdp/?productid=<id>" },
         "web":    { "latest": "26.11.2501" }

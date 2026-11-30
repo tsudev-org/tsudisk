@@ -29,7 +29,7 @@ test('URL dung cho tung kenh', () => {
   assert.equal(raiseEndpoint(pkg, 'github'), 'https://tsudev.com/api/versions/raise/tsudisk/github');
   assert.equal(raiseEndpoint(pkg, 'scoop'), 'https://tsudev.com/api/versions/raise/tsudisk/scoop');
   assert.throws(() => raiseEndpoint(pkg, 'play'));
-  assert.equal(githubReleaseUrl(pkg, V), `https://github.com/tsudev-org/tsudisk/releases/tag/v${V}`);
+  assert.equal(githubReleaseUrl(pkg, V), `https://github.com/tsumind-org/tsudisk/releases/tag/v${V}`);
   assert.equal(wingetPageUrl(pkg, V), `https://github.com/microsoft/winget-pkgs/tree/master/manifests/t/tsudev/TsuDisk/${V}`);
 });
 
@@ -37,12 +37,12 @@ test('Scoop: lay URL exe CLI dung ban, bo #/ten.exe; lech ban thi null', () => {
   const m = {
     version: V,
     architecture: { '64bit': { url: [
-      `https://github.com/tsudev-org/tsudisk/releases/download/v${V}/tsudisk_${V}_windows-x64-portable.exe#/tsudisk.exe`,
-      `https://github.com/tsudev-org/tsudisk/releases/download/v${V}/tsudisk-gui_${V}_windows-x64-portable.exe#/tsudisk-gui.exe`,
+      `https://github.com/tsumind-org/tsudisk/releases/download/v${V}/tsudisk_${V}_windows-x64-portable.exe#/tsudisk.exe`,
+      `https://github.com/tsumind-org/tsudisk/releases/download/v${V}/tsudisk-gui_${V}_windows-x64-portable.exe#/tsudisk-gui.exe`,
     ] } },
   };
   assert.equal(scoopDownloadUrl(m, pkg, V),
-    `https://github.com/tsudev-org/tsudisk/releases/download/v${V}/tsudisk_${V}_windows-x64-portable.exe`);
+    `https://github.com/tsumind-org/tsudisk/releases/download/v${V}/tsudisk_${V}_windows-x64-portable.exe`);
   assert.equal(scoopDownloadUrl({ ...m, version: '26.11.2401' }, pkg, V), null);
   assert.equal(scoopDownloadUrl({ version: V, url: 'https://evil.example/tsudisk.exe' }, pkg, V), null);
 });
@@ -114,7 +114,7 @@ test('winget: chua gop (404) thi bo qua; da gop thi url trang thu muc', async ()
 
 test('scoop: bucket chua len ban thi bo qua; len roi thi url tai exe', async () => {
   const m = (v) => ({ version: v, architecture: { '64bit': { url: [
-    `https://github.com/tsudev-org/tsudisk/releases/download/v${v}/tsudisk_${v}_windows-x64-portable.exe#/tsudisk.exe`,
+    `https://github.com/tsumind-org/tsudisk/releases/download/v${v}/tsudisk_${v}_windows-x64-portable.exe#/tsudisk.exe`,
   ] } } });
   const skip = await resolveChannelUrl({ pkg, channel: 'scoop', version: V, fetchImpl: fakeFetch(res(200, m('26.11.2401'))) });
   assert.match(skip.skip, /26\.11\.2401/);
@@ -134,7 +134,7 @@ test('CLI: dry-run kenh github in url, khong lo token; tham so sai -> ma thoat 1
 });
 
 test('package.json sai khuon bi tu choi truoc khi dung URL goi mang', () => {
-  const ok = { name: 'tsudisk', winget: 'tsudev.TsuDisk', release: { repo: 'tsudev-org/tsudisk' },
+  const ok = { name: 'tsudisk', winget: 'tsudev.TsuDisk', release: { repo: 'tsumind-org/tsudisk' },
     assets: { 'windows-x64': { file: 'tsudisk_{version}_windows-x64-portable.exe' } } };
   assert.deepEqual(validatePackage(ok), ok);
   for (const bad of [
@@ -142,7 +142,7 @@ test('package.json sai khuon bi tu choi truoc khi dung URL goi mang', () => {
     { ...ok, name: 'a/b' },
     { ...ok, winget: 'x/../y' },
     { ...ok, release: { repo: 'evil-org/tsudisk' } },
-    { ...ok, release: { repo: 'tsudev-org/a/../b' } },
+    { ...ok, release: { repo: 'tsumind-org/a/../b' } },
     { ...ok, assets: { 'windows-x64': { file: '../x_{version}.exe' } } },
     { ...ok, assets: { 'windows-x64': { file: 'khong-co-ban.exe' } } },
   ]) assert.throws(() => validatePackage(bad), /sai khuon/);

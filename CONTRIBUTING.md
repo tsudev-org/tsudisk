@@ -8,7 +8,7 @@ bug can destroy data. Contributions are welcome, and the bar for changes that to
 
 ## Reporting bugs and requesting features
 
-- **Bug**: open an issue with the *Bug report* form: <https://github.com/tsudev-org/tsudisk/issues/new/choose>.
+- **Bug**: open an issue with the *Bug report* form: <https://github.com/tsumind-org/tsudisk/issues/new/choose>.
   Include the version (`tsudisk phien-ban`), Windows version, the disk layout (`tsudisk danh-sach --json`, device
   names may be masked) and the steps to reproduce.
 - **Feature**: use the *Feature request* form; see [docs/ROADMAP.md](docs/ROADMAP.md) for what is planned.
@@ -23,7 +23,7 @@ Requirements: the .NET SDK pinned in [`global.json`](global.json) (any OS for th
 executable and the end-to-end tests); Node.js 22 for the website.
 
 ```bash
-git clone https://github.com/tsudev-org/tsudisk.git
+git clone https://github.com/tsumind-org/tsudisk.git
 cd tsudisk
 dotnet build TsuDisk.slnx -c Release              # warnings are errors
 dotnet test tests/TsuDisk.Core.Tests -c Release   # unit, fault-injection and fuzz tests (Linux or Windows)
@@ -65,4 +65,4 @@ tag `vYY.M.DDNN` on `main`; the release workflow builds `tsudisk.exe`, attaches 
 ## License
 
 By contributing you agree that your work is licensed under the [Apache License 2.0](LICENSE). Everyone taking part
-follows the [TsuDEV Code of Conduct](https://github.com/tsudev-org/.github/blob/main/CODE_OF_CONDUCT.md).
+follows the [TsuDEV Code of Conduct](https://github.com/tsumind-org/.github/blob/main/CODE_OF_CONDUCT.md).

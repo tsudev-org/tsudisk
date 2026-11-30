@@ -6,7 +6,7 @@ name: Phat hanh
 #     ({goi}_{ver}_{os}-{arch}-{loai}): tsudisk_{ver}_windows-x64-portable.exe, tsudisk-gui_{ver}_windows-x64-portable.exe.
 #   publish (Linux): SBOM SPDX, SHA256SUMS.txt ky keyless Sigstore (SHA256SUMS.txt.sigstore.json), chung thuc nguon goc
 #     build (GitHub Artifact Attestation) cho exe + SBOM, tao GitHub Release o dang NHAP. DISTRIBUTION_TRUST.md muc 2.
-#   virustotal: workflow dung chung tsudev-org/.github quet exe, ghi link bao cao vao Release notes (muc 3).
+#   virustotal: workflow dung chung tsumind-org/.github quet exe, ghi link bao cao vao Release notes (muc 3).
 #   cong-bo: 0 engine gan co (hoac chua co VT_API_KEY) => xuat ban Release. Bi gan co / loi => giu nhap + mo Issue.
 #   nang-latest: (chi ban chinh thuc) nang `latest` kenh github tren ban ke tsudev.com (ADR-0012 muc 12), loi => Issue.
 #   winget: (khong chay cho the thu) nop manifest vao microsoft/winget-pkgs bang packaging/tools/winget-submit.mjs,
@@ -147,10 +147,10 @@ jobs:
           ```bash
           sha256sum -c SHA256SUMS.txt --ignore-missing
           cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json \
-            --certificate-identity-regexp '^https://github.com/tsudev-org/tsudisk/\.github/workflows/release\.yml@refs/tags/v' \
+            --certificate-identity-regexp '^https://github.com/tsumind-org/tsudisk/\.github/workflows/release\.yml@refs/tags/v' \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com
-          gh attestation verify tsudisk_*_windows-x64-portable.exe --repo tsudev-org/tsudisk
-          gh attestation verify tsudisk-gui_*_windows-x64-portable.exe --repo tsudev-org/tsudisk
+          gh attestation verify tsudisk_*_windows-x64-portable.exe --repo tsumind-org/tsudisk
+          gh attestation verify tsudisk-gui_*_windows-x64-portable.exe --repo tsumind-org/tsudisk
           ```
           EOF
           pre=(); [[ "$PRERELEASE" == "true" ]] && pre=(--prerelease)
@@ -176,8 +176,8 @@ jobs:
     needs: publish
     permissions:
       contents: write
-    # tsudev-org/.github @ 8a393eb (feat(ci): workflow dung chung quet VirusTotal, #4)
-    uses: tsudev-org/.github/.github/workflows/virustotal.yml@8a393ebd89349300637c8c57e89c12492b174e4d
+    # tsumind-org/.github @ 8a393eb (feat(ci): workflow dung chung quet VirusTotal, #4)
+    uses: tsumind-org/.github/.github/workflows/virustotal.yml@8a393ebd89349300637c8c57e89c12492b174e4d
     with:
       tag: ${{ github.ref_name }}
       patterns: tsudisk_*.exe tsudisk-gui_*.exe

@@ -67,7 +67,7 @@ cd website && npm ci && npm run build                           # website
 | `src/TsuDisk.Core/` | agent-tsudisk (logic + bất biến an toàn - mọi thay đổi `MUST` kèm test) |
 | `src/TsuDisk.Windows/`, `src/TsuDisk.Cli/` | agent-tsudisk |
 | `website/` | agent-tsudisk |
-| `.standards/` | Chỉ-đọc, đồng bộ từ `tsudev-org/tsudev-standards` |
+| `.standards/` | Chỉ-đọc, đồng bộ từ `tsumind-org/tsumind-standards` |
 
 ### B.4. Điểm lệch chuẩn đã biết
 

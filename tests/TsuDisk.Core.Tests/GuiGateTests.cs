@@ -119,7 +119,7 @@ public sealed partial class GuiGateTests : IDisposable
     [Fact]
     public void Nut_cap_nhat_theo_kenh()
     {
-        var url = new Uri("https://github.com/tsudev-org/tsudisk/releases/tag/v26.11.2701");
+        var url = new Uri("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701");
         Assert.Equal(new UpdateAction(url, null), UpdateAction.For("github", url));
         Assert.Equal(new UpdateAction(null, "scoop update tsudisk"), UpdateAction.For("scoop", url));
         Assert.Equal(new UpdateAction(null, "winget upgrade tsudev.TsuDisk"), UpdateAction.For("winget", url));
@@ -144,7 +144,7 @@ public sealed partial class GuiGateTests : IDisposable
     public async Task Dau_426_khoa_cong_khong_goi_mang()
     {
         new ServerLockStore(dir).Save(new UpdateRequiredResponse("26.11.2701",
-            new Uri("https://github.com/tsudev-org/tsudisk/releases/tag/v26.11.2701")), "26.11.2601", now);
+            new Uri("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701")), "26.11.2601", now);
         var source = SameOnGithub();
         var d = await Gate(source).CheckAsync(VersionKeys.Product, "github", "26.11.2601", CancellationToken.None);
         Assert.True(d.IsLocked);

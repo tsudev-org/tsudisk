@@ -7,23 +7,23 @@
  "criteria": {
   "description_good": [
    "Met",
-   "README.md explains what TsuDisk does (safety-first Windows partition manager: analyse free space, preview a plan, extend a volume even when the Recovery partition is in the way, without moving data), with an English summary: https://github.com/tsudev-org/tsudisk/blob/main/README.md"
+   "README.md explains what TsuDisk does (safety-first Windows partition manager: analyse free space, preview a plan, extend a volume even when the Recovery partition is in the way, without moving data), with an English summary: https://github.com/tsumind-org/tsudisk/blob/main/README.md"
   ],
   "interact": [
    "Met",
-   "README.md and CONTRIBUTING.md explain how to obtain, build and test the software, report bugs, request features (issue forms) and contribute; the website https://disk.tsudev.com links to downloads and the repository: https://github.com/tsudev-org/tsudisk/blob/main/CONTRIBUTING.md"
+   "README.md and CONTRIBUTING.md explain how to obtain, build and test the software, report bugs, request features (issue forms) and contribute; the website https://disk.tsudev.com links to downloads and the repository: https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
   ],
   "contribution": [
    "Met",
-   "CONTRIBUTING.md explains the process: pull requests into main (direct pushes are blocked by a ruleset) with all CI checks passing: https://github.com/tsudev-org/tsudisk/blob/main/CONTRIBUTING.md"
+   "CONTRIBUTING.md explains the process: pull requests into main (direct pushes are blocked by a ruleset) with all CI checks passing: https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
   ],
   "contribution_requirements": [
    "Met",
-   "CONTRIBUTING.md lists the requirements: Conventional Commits, tests with every behaviour change (regression and fault-injection tests), SafetyGuard invariants, an ADR for changes to what a plan may touch, system tools by absolute System32 path, green CI, CHANGELOG entry: https://github.com/tsudev-org/tsudisk/blob/main/CONTRIBUTING.md"
+   "CONTRIBUTING.md lists the requirements: Conventional Commits, tests with every behaviour change (regression and fault-injection tests), SafetyGuard invariants, an ADR for changes to what a plan may touch, system tools by absolute System32 path, green CI, CHANGELOG entry: https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
   ],
   "floss_license": [
    "Met",
-   "Apache License 2.0: https://github.com/tsudev-org/tsudisk/blob/main/LICENSE"
+   "Apache License 2.0: https://github.com/tsumind-org/tsudisk/blob/main/LICENSE"
   ],
   "floss_license_osi": [
    "Met",
@@ -31,43 +31,43 @@
   ],
   "license_location": [
    "Met",
-   "The license is in the standard location LICENSE at the repository root (with NOTICE): https://github.com/tsudev-org/tsudisk/blob/main/LICENSE"
+   "The license is in the standard location LICENSE at the repository root (with NOTICE): https://github.com/tsumind-org/tsudisk/blob/main/LICENSE"
   ],
   "documentation_basics": [
    "Met",
-   "README.md (purpose, installation, every command, exit codes, safety mechanisms, testing), docs/ARCHITECTURE.md, docs/HUONG-DAN-MO-RONG-O-C.md (manual procedure), docs/ROADMAP.md, docs/adr/ (decisions), CONTRIBUTING.md: https://github.com/tsudev-org/tsudisk/blob/main/docs/ARCHITECTURE.md"
+   "README.md (purpose, installation, every command, exit codes, safety mechanisms, testing), docs/ARCHITECTURE.md, docs/HUONG-DAN-MO-RONG-O-C.md (manual procedure), docs/ROADMAP.md, docs/adr/ (decisions), CONTRIBUTING.md: https://github.com/tsumind-org/tsudisk/blob/main/docs/ARCHITECTURE.md"
   ],
   "documentation_interface": [
    "Met",
-   "The external interface is the command line: README.md documents every command, its options, the --json output and the exit codes (a test checks the README exit code table against the code); `tsudisk help` prints the same with English aliases: https://github.com/tsudev-org/tsudisk/blob/main/README.md"
+   "The external interface is the command line: README.md documents every command, its options, the --json output and the exit codes (a test checks the README exit code table against the code); `tsudisk help` prints the same with English aliases: https://github.com/tsumind-org/tsudisk/blob/main/README.md"
   ],
   "sites_https": [
    "Met",
-   "The website https://disk.tsudev.com (HSTS max-age=31536000; includeSubDomains; preload, strict CSP; http redirects to https), the download links and the repository are HTTPS only: https://github.com/tsudev-org/tsudisk"
+   "The website https://disk.tsudev.com (HSTS max-age=31536000; includeSubDomains; preload, strict CSP; http redirects to https), the download links and the repository are HTTPS only: https://github.com/tsumind-org/tsudisk"
   ],
   "discussion": [
    "Met",
-   "GitHub Issues and pull requests are public, searchable, URL-addressable and open to anyone with a GitHub account: https://github.com/tsudev-org/tsudisk/issues"
+   "GitHub Issues and pull requests are public, searchable, URL-addressable and open to anyone with a GitHub account: https://github.com/tsumind-org/tsudisk/issues"
   ],
   "english": [
    "Met",
-   "README.md and SECURITY.md have English summaries, CONTRIBUTING.md is in English, commands have English aliases and issues are accepted in English or Vietnamese: https://github.com/tsudev-org/tsudisk/blob/main/CONTRIBUTING.md"
+   "README.md and SECURITY.md have English summaries, CONTRIBUTING.md is in English, commands have English aliases and issues are accepted in English or Vietnamese: https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
   ],
   "maintained": [
    "Met",
-   "Actively maintained: more than 30 pull requests merged and several releases in the last month: https://github.com/tsudev-org/tsudisk/pulls?q=is%3Apr+is%3Amerged"
+   "Actively maintained: more than 30 pull requests merged and several releases in the last month: https://github.com/tsumind-org/tsudisk/pulls?q=is%3Apr+is%3Amerged"
   ],
   "repo_public": [
    "Met",
-   "Public git repository on GitHub: https://github.com/tsudev-org/tsudisk"
+   "Public git repository on GitHub: https://github.com/tsumind-org/tsudisk"
   ],
   "repo_track": [
    "Met",
-   "git records who changed what and when; every change is a pull request with a description: https://github.com/tsudev-org/tsudisk/commits/main"
+   "git records who changed what and when; every change is a pull request with a description: https://github.com/tsumind-org/tsudisk/commits/main"
   ],
   "repo_interim": [
    "Met",
-   "All work, including work in progress, is pushed to branches and merged into main through pull requests in the public repository: https://github.com/tsudev-org/tsudisk/pulls?q=is%3Apr"
+   "All work, including work in progress, is pushed to branches and merged into main through pull requests in the public repository: https://github.com/tsumind-org/tsudisk/pulls?q=is%3Apr"
   ],
   "repo_distributed": [
    "Met",
@@ -75,19 +75,19 @@
   ],
   "version_unique": [
    "Met",
-   "Each release has a unique version YY.M.DDNN (e.g. 26.11.1801), embedded in tsudisk.exe and checked in CI: https://github.com/tsudev-org/tsudisk/releases"
+   "Each release has a unique version YY.M.DDNN (e.g. 26.11.1801), embedded in tsudisk.exe and checked in CI: https://github.com/tsumind-org/tsudisk/releases"
   ],
   "version_semver": [
    "Met",
-   "Calendar Versioning YY.M.DDNN with a per-day counter (e.g. 26.11.1801 = release 01 on 18/11/2026), pre-releases as -beta.N/-rc.N; CI rejects a version that does not match the format: https://github.com/tsudev-org/tsudisk/blob/main/README.md"
+   "Calendar Versioning YY.M.DDNN with a per-day counter (e.g. 26.11.1801 = release 01 on 18/11/2026), pre-releases as -beta.N/-rc.N; CI rejects a version that does not match the format: https://github.com/tsumind-org/tsudisk/blob/main/README.md"
   ],
   "version_tags": [
    "Met",
-   "Each release is an annotated git tag vYY.M.DDNN on main, from which the release workflow builds: https://github.com/tsudev-org/tsudisk/tags"
+   "Each release is an annotated git tag vYY.M.DDNN on main, from which the release workflow builds: https://github.com/tsumind-org/tsudisk/tags"
   ],
   "release_notes": [
    "Met",
-   "Every GitHub release carries human-readable notes taken from the matching CHANGELOG.md section (what changed for users), plus the VirusTotal report link: https://github.com/tsudev-org/tsudisk/releases (source: https://github.com/tsudev-org/tsudisk/blob/main/CHANGELOG.md)"
+   "Every GitHub release carries human-readable notes taken from the matching CHANGELOG.md section (what changed for users), plus the VirusTotal report link: https://github.com/tsumind-org/tsudisk/releases (source: https://github.com/tsumind-org/tsudisk/blob/main/CHANGELOG.md)"
   ],
   "release_notes_vulns": [
    "N/A",
@@ -95,11 +95,11 @@
   ],
   "report_process": [
    "Met",
-   "Bug reports go to GitHub Issues using the bug report form (organization default forms): https://github.com/tsudev-org/tsudisk/issues/new/choose"
+   "Bug reports go to GitHub Issues using the bug report form (organization default forms): https://github.com/tsumind-org/tsudisk/issues/new/choose"
   ],
   "report_tracker": [
    "Met",
-   "GitHub Issues with bug report and feature request forms: https://github.com/tsudev-org/tsudisk/issues"
+   "GitHub Issues with bug report and feature request forms: https://github.com/tsumind-org/tsudisk/issues"
   ],
   "report_responses": [
    "Met",
@@ -111,15 +111,15 @@
   ],
   "report_archive": [
    "Met",
-   "GitHub Issues are public and searchable: https://github.com/tsudev-org/tsudisk/issues?q=is%3Aissue"
+   "GitHub Issues are public and searchable: https://github.com/tsumind-org/tsudisk/issues?q=is%3Aissue"
   ],
   "vulnerability_report_process": [
    "Met",
-   "SECURITY.md describes what counts as a vulnerability for a partition tool and how to report it (English summary included): https://github.com/tsudev-org/tsudisk/blob/main/SECURITY.md"
+   "SECURITY.md describes what counts as a vulnerability for a partition tool and how to report it (English summary included): https://github.com/tsumind-org/tsudisk/blob/main/SECURITY.md"
   ],
   "vulnerability_report_private": [
    "Met",
-   "GitHub private vulnerability reporting is enabled: https://github.com/tsudev-org/tsudisk/security/advisories/new"
+   "GitHub private vulnerability reporting is enabled: https://github.com/tsumind-org/tsudisk/security/advisories/new"
   ],
   "vulnerability_report_response": [
    "Met",
@@ -127,7 +127,7 @@
   ],
   "build": [
    "Met",
-   "Standard .NET build: dotnet build / dotnet publish with the SDK pinned in global.json; npm ci + Astro for the website: https://github.com/tsudev-org/tsudisk/blob/main/.github/workflows/ci.yml"
+   "Standard .NET build: dotnet build / dotnet publish with the SDK pinned in global.json; npm ci + Astro for the website: https://github.com/tsumind-org/tsudisk/blob/main/.github/workflows/ci.yml"
   ],
   "build_common_tools": [
    "Met",
@@ -139,39 +139,39 @@
   ],
   "test": [
    "Met",
-   "Automated test suites: about 170 xUnit tests for the core (planner, safety invariants, GPT parsing, fault injection with rollback, a byte-exact replay of a real extension, fuzz tests) and end-to-end tests that run the real tsudisk.exe on a virtual VHDX disk: https://github.com/tsudev-org/tsudisk/tree/main/tests"
+   "Automated test suites: about 170 xUnit tests for the core (planner, safety invariants, GPT parsing, fault injection with rollback, a byte-exact replay of a real extension, fuzz tests) and end-to-end tests that run the real tsudisk.exe on a virtual VHDX disk: https://github.com/tsumind-org/tsudisk/tree/main/tests"
   ],
   "test_invocation": [
    "Met",
-   "Standard invocation: dotnet test tests/TsuDisk.Core.Tests; E2E with tests/e2e/run-e2e.ps1 (documented in README.md and CONTRIBUTING.md): https://github.com/tsudev-org/tsudisk/blob/main/CONTRIBUTING.md"
+   "Standard invocation: dotnet test tests/TsuDisk.Core.Tests; E2E with tests/e2e/run-e2e.ps1 (documented in README.md and CONTRIBUTING.md): https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
   ],
   "test_most": [
    "Met",
-   "Tests cover the extend/shrink/delete/create/rename/WinRE planners, SafetyGuard invariants, layout fingerprints, GPT and protective MBR parsing, health evaluation, plan runner rollback after a failure at each step, MBR2GPT checks and documentation consistency: https://github.com/tsudev-org/tsudisk/tree/main/tests/TsuDisk.Core.Tests"
+   "Tests cover the extend/shrink/delete/create/rename/WinRE planners, SafetyGuard invariants, layout fingerprints, GPT and protective MBR parsing, health evaluation, plan runner rollback after a failure at each step, MBR2GPT checks and documentation consistency: https://github.com/tsumind-org/tsudisk/tree/main/tests/TsuDisk.Core.Tests"
   ],
   "test_continuous_integration": [
    "Met",
-   "GitHub Actions builds with warnings as errors and runs the unit tests with coverage on Linux, packages tsudisk.exe and runs read-only commands plus the VHDX E2E on Windows, and tests the website, on every pull request and push to main: https://github.com/tsudev-org/tsudisk/blob/main/.github/workflows/ci.yml"
+   "GitHub Actions builds with warnings as errors and runs the unit tests with coverage on Linux, packages tsudisk.exe and runs read-only commands plus the VHDX E2E on Windows, and tests the website, on every pull request and push to main: https://github.com/tsumind-org/tsudisk/blob/main/.github/workflows/ci.yml"
   ],
   "test_policy": [
    "Met",
-   "CONTRIBUTING.md: every change in behaviour comes with tests in the same pull request; a bug fix comes with a regression test; new write operations need fault-injection tests: https://github.com/tsudev-org/tsudisk/blob/main/CONTRIBUTING.md"
+   "CONTRIBUTING.md: every change in behaviour comes with tests in the same pull request; a bug fix comes with a regression test; new write operations need fault-injection tests: https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
   ],
   "tests_are_added": [
    "Met",
-   "Recent changes add tests with the code, e.g. the delete/create partition commands (DeletePartitionTests, CreatePartitionTests) and the GPT verifier fix with GptFuzzTests (#44): https://github.com/tsudev-org/tsudisk/blob/main/tests/TsuDisk.Core.Tests/GptFuzzTests.cs"
+   "Recent changes add tests with the code, e.g. the delete/create partition commands (DeletePartitionTests, CreatePartitionTests) and the GPT verifier fix with GptFuzzTests (#44): https://github.com/tsumind-org/tsudisk/blob/main/tests/TsuDisk.Core.Tests/GptFuzzTests.cs"
   ],
   "tests_documented_added": [
    "Met",
-   "The test requirement is written in CONTRIBUTING.md (Pull request requirements, point 2): https://github.com/tsudev-org/tsudisk/blob/main/CONTRIBUTING.md"
+   "The test requirement is written in CONTRIBUTING.md (Pull request requirements, point 2): https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
   ],
   "warnings": [
    "Met",
-   ".NET analyzers at AnalysisLevel latest-recommended with nullable reference types enabled for every project: https://github.com/tsudev-org/tsudisk/blob/main/Directory.Build.props"
+   ".NET analyzers at AnalysisLevel latest-recommended with nullable reference types enabled for every project: https://github.com/tsumind-org/tsudisk/blob/main/Directory.Build.props"
   ],
   "warnings_fixed": [
    "Met",
-   "TreatWarningsAsErrors is on for the whole solution, so every compiler and analyzer warning fails the build in CI and is fixed before merge: https://github.com/tsudev-org/tsudisk/blob/main/Directory.Build.props"
+   "TreatWarningsAsErrors is on for the whole solution, so every compiler and analyzer warning fails the build in CI and is fixed before merge: https://github.com/tsumind-org/tsudisk/blob/main/Directory.Build.props"
   ],
   "warnings_strict": [
    "Met",
@@ -179,11 +179,11 @@
   ],
   "know_secure_design": [
    "Met",
-   "The maintainer documented the safety design: a plan model with simulation and invariants (ADR-0002), layout fingerprints, re-reads before each write, backups, automatic rollback and an atomic journal (README \"Cơ chế an toàn\"), and a threat-oriented SECURITY.md scope: https://github.com/tsudev-org/tsudisk/blob/main/docs/adr/0002-mo-hinh-ke-hoach-an-toan.md"
+   "The maintainer documented the safety design: a plan model with simulation and invariants (ADR-0002), layout fingerprints, re-reads before each write, backups, automatic rollback and an atomic journal (README \"Cơ chế an toàn\"), and a threat-oriented SECURITY.md scope: https://github.com/tsumind-org/tsudisk/blob/main/docs/adr/0002-mo-hinh-ke-hoach-an-toan.md"
   ],
   "know_common_errors": [
    "Met",
-   "SECURITY.md addresses the common errors for a privileged Windows tool and their mitigations: DLL/executable planting (absolute System32 paths, DllImport limited to System32), argument injection (ArgumentList, no shell), writable log locations read back with privileges (logs in %ProgramData%), and untrusted on-disk structures (GPT parser never throws, fuzzed): https://github.com/tsudev-org/tsudisk/blob/main/SECURITY.md"
+   "SECURITY.md addresses the common errors for a privileged Windows tool and their mitigations: DLL/executable planting (absolute System32 paths, DllImport limited to System32), argument injection (ArgumentList, no shell), writable log locations read back with privileges (logs in %ProgramData%), and untrusted on-disk structures (GPT parser never throws, fuzzed): https://github.com/tsumind-org/tsudisk/blob/main/SECURITY.md"
   ],
   "crypto_published": [
    "Met",
@@ -223,7 +223,7 @@
   ],
   "delivery_mitm": [
    "Met",
-   "Releases are downloaded over HTTPS (GitHub Releases, https://disk.tsudev.com with HSTS preload, Scoop over HTTPS) with SHA256SUMS.txt signed by Sigstore and a GitHub build provenance attestation (verification commands in the release workflow): https://github.com/tsudev-org/tsudisk/blob/main/.github/workflows/release.yml"
+   "Releases are downloaded over HTTPS (GitHub Releases, https://disk.tsudev.com with HSTS preload, Scoop over HTTPS) with SHA256SUMS.txt signed by Sigstore and a GitHub build provenance attestation (verification commands in the release workflow): https://github.com/tsumind-org/tsudisk/blob/main/.github/workflows/release.yml"
   ],
   "delivery_unsigned": [
    "Met",
@@ -239,11 +239,11 @@
   ],
   "no_leaked_credentials": [
    "Met",
-   "No valid credentials in the repository: gitleaks (pinned binary with checksum) scans the full history on every push, pull request and weekly; GitHub secret scanning with push protection is enabled and has never raised an alert: https://github.com/tsudev-org/tsudisk/blob/main/.github/workflows/security.yml"
+   "No valid credentials in the repository: gitleaks (pinned binary with checksum) scans the full history on every push, pull request and weekly; GitHub secret scanning with push protection is enabled and has never raised an alert: https://github.com/tsumind-org/tsudisk/blob/main/.github/workflows/security.yml"
   ],
   "static_analysis": [
    "Met",
-   "CodeQL with the security-extended query suite for C#, JavaScript/TypeScript and GitHub Actions on every push, pull request and weekly; .NET analyzers in every build; OpenSSF Scorecard: https://github.com/tsudev-org/tsudisk/blob/main/.github/workflows/security.yml"
+   "CodeQL with the security-extended query suite for C#, JavaScript/TypeScript and GitHub Actions on every push, pull request and weekly; .NET analyzers in every build; OpenSSF Scorecard: https://github.com/tsumind-org/tsudisk/blob/main/.github/workflows/security.yml"
   ],
   "static_analysis_common_vulnerabilities": [
    "Met",
@@ -259,7 +259,7 @@
   ],
   "dynamic_analysis": [
    "Met",
-   "A structure-aware fuzz test runs the GPT verifier (which parses raw, untrusted on-disk sectors) on thousands of mutated and re-checksummed partition tables in CI on every pull request; it found and fixed an unhandled exception (#44). The VHDX end-to-end tests run the real executable against a real disk: https://github.com/tsudev-org/tsudisk/blob/main/tests/TsuDisk.Core.Tests/GptFuzzTests.cs"
+   "A structure-aware fuzz test runs the GPT verifier (which parses raw, untrusted on-disk sectors) on thousands of mutated and re-checksummed partition tables in CI on every pull request; it found and fixed an unhandled exception (#44). The VHDX end-to-end tests run the real executable against a real disk: https://github.com/tsumind-org/tsudisk/blob/main/tests/TsuDisk.Core.Tests/GptFuzzTests.cs"
   ],
   "dynamic_analysis_unsafe": [
    "N/A",

@@ -1,7 +1,7 @@
 # Sổ antivirus / báo nhầm - TsuDisk
 
 > Chuẩn: `.standards/docs/DISTRIBUTION_TRUST.md` mục 3, 3.1. Mỗi bản phát hành được quét trên VirusTotal trong
-> workflow `release.yml` (job dùng chung `tsudev-org/.github`); có engine gắn cờ thì Release giữ ở nháp và mở hồ sơ
+> workflow `release.yml` (job dùng chung `tsumind-org/.github`); có engine gắn cờ thì Release giữ ở nháp và mở hồ sơ
 > báo nhầm trong ≤ 48 giờ.
 
 ## Nhật ký
@@ -14,8 +14,8 @@
 ## Hồ sơ báo nhầm soạn sẵn (dùng khi có cờ)
 
 - Sản phẩm: TsuDisk - quản lý phân vùng ổ cứng Windows an toàn (CLI, mã nguồn mở Apache 2.0).
-- Nguồn gốc: https://github.com/tsudev-org/tsudisk/releases - build bằng GitHub Actions từ mã công khai; kiểm bằng
-  `gh attestation verify <tệp> --repo tsudev-org/tsudisk`; `SHA256SUMS.txt` ký Sigstore; SBOM SPDX đính kèm Release.
+- Nguồn gốc: https://github.com/tsumind-org/tsudisk/releases - build bằng GitHub Actions từ mã công khai; kiểm bằng
+  `gh attestation verify <tệp> --repo tsumind-org/tsudisk` (bản ký trước 30/11/2026, tới v26.11.2702: `--repo tsudev-org/tsudisk`, TMNC-EXCEPTION); `SHA256SUMS.txt` ký Sigstore; SBOM SPDX đính kèm Release.
 - Không nén/làm rối: .NET single-file tự chứa (không UPX/packer). Chưa có chữ ký Authenticode (chờ SignPath Foundation).
 - Hành vi: chạy hoàn toàn cục bộ; đọc bố cục đĩa qua Windows Storage Management API, gọi công cụ hệ thống (`reagentc`,
   `bcdedit`, `diskpart`, `mbr2gpt`); thao tác ghi đĩa chỉ khi người dùng xác nhận. Mạng: chỉ gọi `tsudev.com` khi người
