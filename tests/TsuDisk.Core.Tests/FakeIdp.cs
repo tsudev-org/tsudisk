@@ -159,7 +159,7 @@ internal sealed class FakeIdp : HttpMessageHandler
         if (req.Headers.TryGetValues(ProContract.AppHeader, out var app)) AppHeaders.AddRange(app);
         if (UpgradeRequired)
             return Json((HttpStatusCode)426,
-                """{"error":"update_required","latest":"26.11.2701","url":"https://github.com/tsudev-org/tsudisk/releases/tag/v26.11.2701"}""");
+                """{"error":"update_required","latest":"26.11.2701","url":"https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701"}""");
         var now = DateTimeOffset.UtcNow;
         var claims = ProTestKit.Claims(devices: Devices, iat: now.AddMinutes(-1));
         claims["sub"] = Sub;

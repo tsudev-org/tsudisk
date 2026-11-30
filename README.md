@@ -3,7 +3,7 @@
 # TsuDisk
 
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16949/badge)](https://www.bestpractices.dev/projects/16949)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsudev-org/tsudisk/badge)](https://scorecard.dev/viewer/?uri=github.com/tsudev-org/tsudisk)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsumind-org/tsudisk/badge)](https://scorecard.dev/viewer/?uri=github.com/tsumind-org/tsudisk)
 
 Quản lý phân vùng ổ cứng Windows **an toàn trước hết**: phân tích vùng trống, lập kế hoạch xem trước, mở rộng ổ
 (kể cả khi phân vùng Recovery chắn đường), có nhật ký từng bước và tự hoàn tác khi lỗi. Một tệp `tsudisk.exe` duy
@@ -34,7 +34,7 @@ dữ liệu nào** của các phân vùng khác, không cần khởi động l�
 Tải `tsudisk_<phiên bản>_windows-x64-portable.exe` ở <https://disk.tsudev.com/tai-ve/> (kèm SHA-256), hoặc qua Scoop:
 
 ```powershell
-scoop bucket add tsudev https://github.com/tsudev-org/scoop-bucket
+scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket
 scoop install tsudev/tsudisk
 ```
 
@@ -171,7 +171,7 @@ procedure (KB5028997) without moving any data of other partitions. It is a singl
 has no account and sends no data anywhere.
 
 - **Install**: download `tsudisk_<version>_windows-x64-portable.exe` from <https://disk.tsudev.com/tai-ve/> or the
-  [Releases](https://github.com/tsudev-org/tsudisk/releases) page (with a Sigstore-signed `SHA256SUMS.txt`, SBOM and
+  [Releases](https://github.com/tsumind-org/tsudisk/releases) page (with a Sigstore-signed `SHA256SUMS.txt`, SBOM and
   build provenance), or `scoop install tsudev/tsudisk`.
 - **Use** (Vietnamese commands with English aliases, `tsudisk help`): `tsudisk list`, `tsudisk analyze`,
   `tsudisk plan C:` (prints every step, changes nothing), `tsudisk extend C: --dry-run`, `tsudisk extend C:` (asks you

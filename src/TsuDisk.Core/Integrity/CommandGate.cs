@@ -55,7 +55,7 @@ public static class CommandGate
     {
         "scoop" => "scoop update tsudisk",
         "winget" => "winget upgrade tsudev.TsuDisk",
-        _ => (url ?? new Uri("https://github.com/tsudev-org/tsudisk/releases/latest")).AbsoluteUri,
+        _ => (url ?? new Uri("https://github.com/tsumind-org/tsudisk/releases/latest")).AbsoluteUri,
     };
 
     /// <summary>Cac dong in ra man hinh: nguyen van APP_INTEGRITY 2.2 (vi) + cach cap nhat + loi ra Xuat du lieu.</summary>

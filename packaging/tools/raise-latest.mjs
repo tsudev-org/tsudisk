@@ -7,7 +7,7 @@
 // Chot chan (khong nang khi kenh chua co ban de tai - nguoi dung bi khoa ma khong co loi ra):
 //   - github: url = trang Release `v<ban>`; may chu tu GET url do.
 //   - winget: chi nang khi `manifests/t/tsudev/TsuDisk/<ban>` da co tren microsoft/winget-pkgs (PR da gop).
-//   - scoop : chi nang khi bucket/tsudisk.json o tsudev-org/scoop-bucket co `version` = ban moi; url = URL tai exe.
+//   - scoop : chi nang khi bucket/tsudisk.json o tsumind-org/scoop-bucket co `version` = ban moi; url = URL tai exe.
 // Ket qua: 2xx = da nang; 409 `version_not_newer` = da nang tu truoc (xong); 409 `download_unverified` = thu lai;
 // kenh chua co ban = bo qua (ma thoat 0, in `skip`). KHONG BAO GIO in token: moi dong in ra deu qua `redact`.
 import { readFileSync } from 'node:fs';
@@ -17,14 +17,14 @@ import { fileURLToPath } from 'node:url';
 export const ENDPOINT = 'https://tsudev.com/api/versions/raise';
 export const VERSION_RE = /^[0-9]{2}\.[1-9][0-9]?\.[0-3][0-9][0-9]{2}$/;
 export const CHANNELS = ['github', 'winget', 'scoop'];
-const SCOOP_BUCKET = 'tsudev-org/scoop-bucket';
+const SCOOP_BUCKET = 'tsumind-org/scoop-bucket';
 const WINGET_REPO = 'microsoft/winget-pkgs';
 
 // Khuon chat cho cac truong doc tu packaging/package.json truoc khi dung de dung URL goi mang (CodeQL
 // js/file-access-to-http): tep nam trong repo nhung van kiem, de mot thay doi sai khong bien thanh yeu cau toi dich la.
 const PKG_NAME_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const WINGET_ID_RE = /^[A-Za-z0-9]+(\.[A-Za-z0-9]+)+$/;
-const RELEASE_REPO_RE = /^tsudev-org\/[a-z0-9][a-z0-9-]{0,99}$/;
+const RELEASE_REPO_RE = /^tsumind-org\/[a-z0-9][a-z0-9-]{0,99}$/;
 const ASSET_FILE_RE = /^[A-Za-z0-9._-]*\{version\}[A-Za-z0-9._-]*$/;
 
 /** Kiem khuon goi; tra ban sao chi gom cac truong da kiem. Nem loi neu sai. */

@@ -34,7 +34,7 @@
 
 ```
 AKB_ROOT   = ${AKB_ROOT:-$HOME/agent-kb}                       # kho chính, chmod 700, git
-remote     = github.com/tsudev-org/agent-kb  (PRIVATE)           # akb sync
+remote     = github.com/tsumind-org/agent-kb  (PRIVATE)           # akb sync
 AKB_MIRROR = ${AKB_MIRROR:-/mnt/e/tsudev-sao-luu/agent-kb}      # akb mirror (rsync), bỏ qua khi ổ chưa gắn
 ```
 

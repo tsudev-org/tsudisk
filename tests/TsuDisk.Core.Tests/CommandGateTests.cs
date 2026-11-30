@@ -146,27 +146,27 @@ public sealed partial class CommandGateTests : IDisposable
     public void Dong_khoa_dung_nguyen_van_APP_INTEGRITY_va_huong_dan_theo_kenh()
     {
         var d = new GateDecision(GateStatus.UpdateRequired, AppVersion.TryParse("26.11.2601"), AppVersion.TryParse("26.11.2701"),
-            new Uri("https://github.com/tsudev-org/tsudisk/releases/tag/v26.11.2701"), null, false);
+            new Uri("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701"), null, false);
         var lines = CommandGate.LockedLines(d, "github");
         Assert.Equal("Cần cập nhật ứng dụng", lines[0]);
         Assert.Equal("Đã có phiên bản 26.11.2701. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản 26.11.2601 không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.", lines[1]);
-        Assert.Contains(lines, l => l == "Cập nhật ngay: https://github.com/tsudev-org/tsudisk/releases/tag/v26.11.2701");
+        Assert.Contains(lines, l => l == "Cập nhật ngay: https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701");
         Assert.Contains(lines, l => l.StartsWith("Xuất dữ liệu: tsudisk xuat-du-lieu", StringComparison.Ordinal));
         Assert.Contains("Cập nhật ngay: scoop update tsudisk",CommandGate.LockedLines(d, "scoop"));
         Assert.Equal("winget upgrade tsudev.TsuDisk", CommandGate.UpdateHint("winget", d.Url));
-        Assert.Equal("https://github.com/tsudev-org/tsudisk/releases/latest", CommandGate.UpdateHint("github", null));
+        Assert.Equal("https://github.com/tsumind-org/tsudisk/releases/latest", CommandGate.UpdateHint("github", null));
     }
 
     [Fact]
     public void Json_khoa_co_error_latest_url()
     {
         var d = new GateDecision(GateStatus.UpdateRequired, AppVersion.TryParse("26.11.2601"), AppVersion.TryParse("26.11.2701"),
-            new Uri("https://github.com/tsudev-org/tsudisk/releases/tag/v26.11.2701"), null, false);
+            new Uri("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701"), null, false);
         using var j = JsonDocument.Parse(CommandGate.LockedJson(d, "winget"));
         Assert.Equal("update_required", j.RootElement.GetProperty("error").GetString());
         Assert.Equal("26.11.2701", j.RootElement.GetProperty("latest").GetString());
         Assert.Equal("26.11.2601", j.RootElement.GetProperty("current").GetString());
-        Assert.Equal("https://github.com/tsudev-org/tsudisk/releases/tag/v26.11.2701", j.RootElement.GetProperty("url").GetString());
+        Assert.Equal("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701", j.RootElement.GetProperty("url").GetString());
         Assert.Equal("winget upgrade tsudev.TsuDisk", j.RootElement.GetProperty("update").GetString());
     }
 
