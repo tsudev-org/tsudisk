@@ -18,13 +18,13 @@
   },
   "dependencies": {
     "astro": "7.4.13",
-    "marked": "18.2.1"
+    "marked": "18.3.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "knip": "6.45.1",
+    "@axe-core/playwright": "4.14.1",
+    "knip": "6.48.0",
     "playwright": "1.65.1",
     "sharp": "0.35.5",
-    "wrangler": "4.165.0"
+    "wrangler": "4.168.0"
   }
 }
