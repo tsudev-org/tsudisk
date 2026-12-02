@@ -7,6 +7,7 @@
 # Thứ tự nạp token (KEY=VALUE, quyền 600, KHÔNG in giá trị):
 #   tầng 2  ~/.config/tsumind/tsudisk-cloudflare.env       - hiện KHÔNG có lý do tầng 2 (Worker cùng tài khoản TsuMIND)
 #   tầng 1  ~/.config/tsumind/cloudflare-tsumind-workers.env - token Account "Workers Scripts/Routes:Edit"
+# `wrangler` chỉ được gọi ở đây (knip không đọc bash) ⇒ `knip.json` khai `ignoreDependencies`.
 # CẤM dùng ~/.config/tsumind/cloudflare.env (token hạ tầng của tsumind-infra). Không `wrangler login`.
 set -euo pipefail
 

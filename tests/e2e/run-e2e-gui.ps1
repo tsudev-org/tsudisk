@@ -21,7 +21,9 @@
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Exe,
-    [string]$WorkDir = (Join-Path $env:TEMP ("tsudisk-e2e-gui-" + [guid]::NewGuid().ToString('N').Substring(0, 8)))
+    [string]$WorkDir = (Join-Path $env:TEMP ("tsudisk-e2e-gui-" + [guid]::NewGuid().ToString('N').Substring(0, 8))),
+    # Khi co ca loi: chup man hinh + chep nhat ky app + trang thai o ao vao day TRUOC khi don dep (CI tai len artifact).
+    [string]$GiuNhatKy = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -442,6 +444,24 @@ catch {
     $script:Failures += "Ngoai le: $_"
 }
 finally {
+    if ($GiuNhatKy -and $script:Failures.Count -gt 0) {
+        try {
+            New-Item -ItemType Directory -Force -Path $GiuNhatKy | Out-Null
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+            $bmp.Save((Join-Path $GiuNhatKy 'man-hinh-khi-loi.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            if (Test-Path $Logs) { Copy-Item -Recurse -Force $Logs (Join-Path $GiuNhatKy 'nhat-ky-app') }
+            $script:Failures | Set-Content -Encoding UTF8 (Join-Path $GiuNhatKy 'ca-loi.txt')
+            $vd = Get-Disk | Where-Object { $_.Location -like "*$(Split-Path $Vhd -Leaf)*" -or $_.FriendlyName -like '*Virtual*' }
+            $vd | ForEach-Object { $_ | Format-List Number, FriendlyName, PartitionStyle, OperationalStatus, Size; Get-Partition -DiskNumber $_.Number -ErrorAction SilentlyContinue | Format-Table -AutoSize; Get-Partition -DiskNumber $_.Number -ErrorAction SilentlyContinue | Get-Volume -ErrorAction SilentlyContinue | Format-Table -AutoSize } |
+                Out-String -Width 200 | Set-Content -Encoding UTF8 (Join-Path $GiuNhatKy 'o-ao.txt')
+            Write-Host "Da giu bang chung loi vao $GiuNhatKy"
+        } catch { Write-Host "giu nhat ky: $_" }
+    }
     Write-Host "`n=== Don dep ==="
     if ($proc -and -not $proc.HasExited) {
         try {
