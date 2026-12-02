@@ -252,9 +252,12 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 
 - [ ] Kiểm kê mọi đường mạng (bảng vào phiếu NB1R): `ProHttp`/OIDC đăng nhập + DPoP (INT6), `ProAccount` (`tai-khoan`,
       `dang-nhap`, `xoa-tai-khoan`), kiểm bản kê `versions` (E1), liên kết tài liệu, `mbr2gpt`/aka.ms (chỉ liên kết).
-- [ ] ADR-0014 (Đề xuất) thay ADR-0007/0012 phần tài khoản: bỏ đăng nhập/tài khoản/DPoP; Pro = mã kích hoạt ngoại tuyến `.tsulic`;
-      cổng phiên bản (ADR-0012) chuyển từ "chỉ khi đã đăng nhập" sang E1 thuần (GET bản kê có chữ ký) - **hỏi chủ dự án** vì đảo
-      quyết định 26/11 (chưa đăng nhập = 0 lượt mạng).
+- [ ] ADR-0014 thay ADR-0007/0012 phần tài khoản: bỏ đăng nhập/tài khoản/DPoP; Pro = mã kích hoạt ngoại tuyến `.tsulic`.
+- [ ] **Cổng phiên bản KHÔNG cần đăng nhập** (chủ dự án chốt 03/12/2026, thay quyết định 26/11): mọi bản đã cài, khi máy có
+      internet, GET bản kê có chữ ký (E1, không gửi định danh/dữ liệu người dùng) lúc mở + chu kỳ của `GuiGate`; có bản mới bắt buộc
+      ⇒ modal yêu cầu cập nhật (GUI `UpdateRequiredWindow`, CLI mã thoát 6 trừ `phien-ban`/`tro-giup`/`xuat-du-lieu`). Không có mạng
+      hoặc bản kê lỗi/sai chữ ký ⇒ chạy bình thường (dữ liệu ở thiết bị), không khoá. Gỡ điều kiện "đã đăng nhập" trong
+      `CommandGate`/`CliGate`/`GuiGate` + test (chưa đăng nhập vẫn kiểm; máy bay = 0 lượt mạng thành công, không khoá).
 - [ ] Thông báo trước + xuất (`xuat-du-lieu` đã có) + xoá tài khoản máy chủ theo Luật 91/2025/QH15 (phối hợp repo `tsumind`).
 - [ ] `network-egress.json` ở gốc + `check-network-egress.sh` đạt; test chế độ máy bay (E2E không mạng); `/privacy` câu chuẩn.
 

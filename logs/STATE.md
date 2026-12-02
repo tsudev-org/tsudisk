@@ -175,6 +175,8 @@
 - 23/11/2026 - GUI mở rộng ổ, không tuỳ chọn riêng, chỉ áp dụng khi đọc được WinRE: `docs/adr/0011-giao-dien-mo-rong-o.md`
 - 26/11/2026 - (Đề xuất) Cổng phiên bản: bản kê ký Ed25519 (BouncyCastle), chỉ kiểm khi đã đăng nhập, khoá CLI/GUI, nâng `latest` theo kênh, DPoP: `docs/adr/0012-cong-phien-ban-ban-ke-ky-ed25519.md`
 
+- 03/12/2026 - Chủ dự án chốt: cổng phiên bản KHÔNG cần đăng nhập - mọi bản đã cài, có internet ⇒ kiểm bản kê ký (E1) và hiện modal yêu cầu cập nhật khi có bản mới; ngoại tuyến chạy bình thường. Thay quyết định 26/11 "chỉ kiểm khi đã đăng nhập" (ADR-0012). Thực hiện ở Phase NB1 (ADR-0014).
+
 ## Sự cố bảo mật
 
 > Ghi theo `.standards/docs/SECURITY_BASELINE.md` mục 9. Để trống nếu chưa có.
