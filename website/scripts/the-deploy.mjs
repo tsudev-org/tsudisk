@@ -22,6 +22,6 @@ const n = git('tag', '--list', `deploy-${ngay}.*`).split('\n').filter(Boolean)
   .map((t) => Number(t.slice(`deploy-${ngay}.`.length))).filter(Number.isInteger)
   .reduce((a, b) => Math.max(a, b), 0) + 1;
 const the = `deploy-${ngay}.${n}`;
-git('tag', '-a', the, '-m', `Website disk.tsudev.com ${the}`);
+git('tag', '-a', the, '-m', `Website disk.tsumind.com ${the}`);
 git('push', '--quiet', 'origin', the);
 console.log(`[the-deploy] Da gan va day the ${the} (${head.slice(0, 7)}).`);
