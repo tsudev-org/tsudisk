@@ -37,7 +37,7 @@ internal sealed class ManifestSigner
     public static readonly DateTimeOffset Now = DateTimeOffset.FromUnixTimeSeconds(1_796_000_000);
 
     public static byte[] Manifest(string? github = "26.11.2701", long? issued = null, long lifetime = 7 * 24 * 3600,
-        string? scoop = null, int v = 1, string url = "https://github.com/tsudev-org/tsudisk/releases/tag/v26.11.2701")
+        string? scoop = null, int v = 1, string url = "https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701")
     {
         var iss = issued ?? Now.ToUnixTimeSeconds() - 3600;
         var channels = new Dictionary<string, object>();
@@ -343,7 +343,7 @@ public sealed class VersionGateTests : IDisposable
         var d = await Gate(src).CheckAsync("tsudisk", "github", "26.11.2601", default);
         Assert.True(d.IsLocked);
         Assert.Equal("26.11.2701", d.Latest!.Text);
-        Assert.Equal("https://github.com/tsudev-org/tsudisk/releases/tag/v26.11.2701", d.Url!.AbsoluteUri);
+        Assert.Equal("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701", d.Url!.AbsoluteUri);
         Assert.False(d.FromCache);
     }
 
@@ -457,7 +457,7 @@ public sealed class VersionGateTests : IDisposable
     public void May_chu_426_thi_khoa()
     {
         var r = ProHttp.UpdateRequiredFrom((HttpStatusCode)426,
-            JsonDocument.Parse("{\"error\":\"update_required\",\"latest\":\"26.11.2701\",\"url\":\"https://github.com/tsudev-org/tsudisk/releases/latest\"}").RootElement.Clone());
+            JsonDocument.Parse("{\"error\":\"update_required\",\"latest\":\"26.11.2701\",\"url\":\"https://github.com/tsumind-org/tsudisk/releases/latest\"}").RootElement.Clone());
         var d = VersionGate.FromServer(r!, "26.11.2601");
         Assert.True(d.IsLocked);
         Assert.Equal("26.11.2701", d.Latest!.Text);
@@ -479,7 +479,7 @@ public sealed class VersionGateTests : IDisposable
     [Fact]
     public async Task Luot_lay_quyen_loi_426_tra_ve_tin_hieu_khoa()
     {
-        using var handler = new StubHandler((HttpStatusCode)426, "{\"error\":\"update_required\",\"latest\":\"26.11.2701\",\"url\":\"https://github.com/tsudev-org/tsudisk/releases/latest\"}");
+        using var handler = new StubHandler((HttpStatusCode)426, "{\"error\":\"update_required\",\"latest\":\"26.11.2701\",\"url\":\"https://github.com/tsumind-org/tsudisk/releases/latest\"}");
         using var http = new HttpClient(handler);
         var pro = new ProHttp(http, ProEndpoints.Production, "tsudisk", "tsudisk/26.11.2601/github");
         var r = await pro.GetEntitlementAsync("at", "inst", default);

@@ -70,7 +70,7 @@ public sealed class GuiGateSchedule(Func<DateTimeOffset> clock)
 /// <param name="Command">Scoop/winget: lenh hien kem nut sao chep.</param>
 public sealed record UpdateAction(Uri? OpenUrl, string? Command)
 {
-    public static readonly Uri ReleasesPage = new("https://github.com/tsudev-org/tsudisk/releases/latest");
+    public static readonly Uri ReleasesPage = new("https://github.com/tsumind-org/tsudisk/releases/latest");
 
     public static UpdateAction For(string channel, Uri? url) => channel switch
     {

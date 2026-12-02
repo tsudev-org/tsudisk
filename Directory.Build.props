@@ -9,7 +9,7 @@
     <Product>TsuDisk</Product>
     <Copyright>Copyright (c) 2026 TsuDEV</Copyright>
     <Description>Quản lý phân vùng ổ cứng Windows an toàn: phân tích, lập kế hoạch, mở rộng ổ</Description>
-    <RepositoryUrl>https://github.com/tsudev-org/tsudisk</RepositoryUrl>
+    <RepositoryUrl>https://github.com/tsumind-org/tsudisk</RepositoryUrl>
     <PackageProjectUrl>https://disk.tsudev.com</PackageProjectUrl>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
   </PropertyGroup>

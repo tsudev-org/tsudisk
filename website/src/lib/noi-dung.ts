@@ -4,7 +4,7 @@ import { dirname, join, normalize } from 'node:path';
 import { Marked } from 'marked';
 
 export const SAN_PHAM = 'TsuDisk';
-export const REPO = 'tsudev-org/tsudisk';
+export const REPO = 'tsumind-org/tsudisk';
 export const REPO_URL = `https://github.com/${REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;
 export const SITE = 'https://disk.tsudev.com';

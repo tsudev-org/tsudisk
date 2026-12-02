@@ -37,8 +37,8 @@ const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe'
       )}
 
       <h2 id="cai-bang-lenh">Cài bằng lệnh</h2>
-      <p>Qua <a href="https://scoop.sh" target="_blank" rel="noopener noreferrer">Scoop</a> (kho gói <a href="https://github.com/tsudev-org/scoop-bucket" target="_blank" rel="noopener noreferrer">tsudev-org/scoop-bucket</a>): Scoop tự kiểm SHA-256 trước khi cài, cập nhật bằng <code>scoop update tsudisk</code>.</p>
-      <pre tabindex="0"><code>scoop bucket add tsudev https://github.com/tsudev-org/scoop-bucket
+      <p>Qua <a href="https://scoop.sh" target="_blank" rel="noopener noreferrer">Scoop</a> (kho gói <a href="https://github.com/tsumind-org/scoop-bucket" target="_blank" rel="noopener noreferrer">tsumind-org/scoop-bucket</a>): Scoop tự kiểm SHA-256 trước khi cài, cập nhật bằng <code>scoop update tsudisk</code>.</p>
+      <pre tabindex="0"><code>scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket
 scoop install tsudev/tsudisk</code></pre>
 
       <h2 id="chon-goi">Chọn gói</h2>
@@ -92,6 +92,7 @@ gh attestation verify .\{vd} --repo {REPO}</code></pre>
       <pre tabindex="0"><code>cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
   --certificate-identity-regexp '^https://github.com/{REPO}/\.github/workflows/release\.yml@refs/tags/v' `
   --certificate-oidc-issuer https://token.actions.githubusercontent.com</code></pre>
+      <p>Bản phát hành trước ngày 30/11/2026 (tới 26.11.2702, khi tổ chức GitHub còn tên <code>tsudev-org</code>) mang danh tính ký cũ: dùng <code>--repo tsudev-org/tsudisk</code> và thay <code>{REPO}</code> trong biểu thức danh tính bằng <code>tsudev-org/tsudisk</code>, neo đúng thẻ bản đó.</p>
       <div class="chu-y">
         <p><strong>Chỉ tải từ trang này hoặc từ <a href={`${REPO_URL}/releases`} target="_blank" rel="noopener noreferrer">github.com/{REPO}</a>.</strong> Một công cụ ghi bảng phân vùng chạy với quyền quản trị là mục tiêu hấp dẫn để giả mạo.</p>
         <p>Bản Windows chưa có chứng thư Authenticode (đang chờ duyệt chương trình ký mã miễn phí) nên SmartScreen có thể cảnh báo ở lần chạy đầu: chọn <em>Thông tin thêm</em>, rồi <em>Vẫn chạy</em> sau khi đã kiểm SHA-256.</p>
