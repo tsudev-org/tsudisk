@@ -128,6 +128,21 @@ pre {
 .the:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
 .the h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
 .the p { margin: 0; color: var(--text-secondary); font-size: 0.96rem; }
+/* Nền thẻ theo thể loại (DESIGN_SYSTEM 1.3 "Màn đầu & thẻ", UI2 mục 3): nền phẳng pha <= 5% sắc nhấn + hoạ tiết hình học
+   tĩnh thuần CSS, mờ dần về phía chữ (góc trên phải đậm nhất). Chỉ dùng token, không hex. Không chuyển động. */
+.the { position: relative; isolation: isolate; background-color: color-mix(in srgb, var(--primary) 4%, var(--bg-surface)); }
+.the:hover { background-color: color-mix(in srgb, var(--primary) 4%, var(--bg-subtle)); }
+.the::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  -webkit-mask-image: linear-gradient(to bottom left, #000 0%, transparent 62%);
+  mask-image: linear-gradient(to bottom left, #000 0%, transparent 62%);
+}
+/* Tính năng: lưới chấm */
+.the--tinh-nang::before { background-image: radial-gradient(color-mix(in srgb, var(--primary) 38%, transparent) 1.2px, transparent 1.6px); background-size: 14px 14px; }
+/* Cam kết an toàn: sọc chéo */
+.the--cam-ket::before { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 20%, transparent) 0 1px, transparent 1px 10px); }
+/* Ba bước: giấy kẻ ngang */
+.buoc .the::before { background-image: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--primary) 22%, transparent) 0 1px, transparent 1px 16px); }
 .anh-luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 1.25rem; }
 .anh-luoi figure { margin: 0; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 0.6rem; }
 .anh-luoi img { display: block; width: 100%; border-radius: var(--radius-md); }

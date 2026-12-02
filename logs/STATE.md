@@ -3,8 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: đọc `logs/handover/20261127-02_phien-18-qr4-ui1.md` (mục 4: prompt gợi ý), `docs/PLAN.md`
-> và `logs/handover/20261126-DD1_phoi-hop-don-dia.md`.
+> **Phiên kế tiếp**: Phase **NN1-UT1** trong `docs/PLAN.md` (đồng bộ bộ quy ước v12 + khai báo), rồi TM7a -> TM7b -> NB1 -> WR1.
+> DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
@@ -12,9 +12,8 @@
 - [ ] Phase UI2-B kế tiếp (mỗi ngữ cảnh một Phase). Bản phát hành kế tiếp mang cửa sổ Tài khoản + `xoa-tai-khoan`
       (CHANGELOG "Chưa phát hành").
 - [ ] winget-pkgs#490479 (26.11.2701) chờ moderator; 26.11.2702: winget-pkgs#490487.
-- [ ] 👤 Dọn đĩa: phiếu `logs/handover/20261126-DD1_phoi-hop-don-dia.md` mục 3 (co VHDX, bản build tsudisk).
-      ⛔ Infatica đang chạy - phiên tsuguard theo dõi.
-- [ ] UI2 phần B: hoạ tiết nền thẻ theo thể loại (phần A + nền Sáng mới + font đã xong ở #80).
+- [ ] Phase NN1-UT1, TM7a, TM7b, NB1 (⚠ chủ dự án duyệt ADR-0014), WR1, TK1-0 (👤 token CI) - `docs/PLAN.md`.
+- [ ] 👤 GitHub Scorecard + 77 nhánh cũ trên remote (DD2, lệnh xoá bị chặn quyền).
 - [ ] E2E GUI ca G6 (tạo exFAT trên ổ ảo) chập chờn: lần 1 ở #81; **lần 2 ở #99** (PR chỉ sửa tài liệu, run 45967653422,
       27/11 08:48 UTC): "Het 240s cho: nhat ky tao phan vung ket thuc" sau "go so dia 2 -> nut xac nhan bat". Run lỗi KHÔNG
       có artifact nhật ký ⇒ việc tiếp: `ci.yml` tải `--thu-muc-nhat-ky` + ảnh màn hình lên artifact khi E2E GUI đỏ
@@ -35,6 +34,11 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 27/11/2026 (phiên 20) - Phase UI2-B: hoạ tiết nền thẻ theo thể loại (lưới chấm/sọc chéo/giấy kẻ, CSS thuần) + rà 3 khổ × Sáng/Tối; cổng a11y/theme/tốc độ đạt. Chờ deploy. DD3: đã dọn 67 GB đầu ra build trong Ubuntu (142 -> 83 GB); chờ 👤 chạy `thu-nho-wsl.cmd` để co VHDX.
+
+- 27/11/2026 (phiên 19) - Rà quét rác Ubuntu + Windows (chỉ đọc) + lệnh `quet-rac` chỉ báo cáo (ADR-0013, 637 test đạt;
+  chưa commit). Phiếu `20261127-DD2`: ổ C chỉ lấy lại được bằng co VHDX (👤); phát hiện token thô + `.jks` bản rõ cần 👤.
 
 - 27/11/2026 (phiên 18) - Phase QR4-UI1 XONG (#98): bộ quy ước v9.0.0 (sync + lượt ba vì script cũ;
   `check-central-login --strict` trong CI; phiếu `20261127-LOGIN1` ĐÓNG). QR4 theo một cổng: GUI `AccountWindow` (chỉ
@@ -170,6 +174,8 @@
 - 23/11/2026 - GUI tạo phân vùng trong vùng trống, xác nhận lần hai bằng số đĩa: `docs/adr/0010-giao-dien-tao-phan-vung.md`
 - 23/11/2026 - GUI mở rộng ổ, không tuỳ chọn riêng, chỉ áp dụng khi đọc được WinRE: `docs/adr/0011-giao-dien-mo-rong-o.md`
 - 26/11/2026 - (Đề xuất) Cổng phiên bản: bản kê ký Ed25519 (BouncyCastle), chỉ kiểm khi đã đăng nhập, khoá CLI/GUI, nâng `latest` theo kênh, DPoP: `docs/adr/0012-cong-phien-ban-ban-ke-ky-ed25519.md`
+
+- 03/12/2026 - Chủ dự án chốt: cổng phiên bản KHÔNG cần đăng nhập - mọi bản đã cài, có internet ⇒ kiểm bản kê ký (E1) và hiện modal yêu cầu cập nhật khi có bản mới; ngoại tuyến chạy bình thường. Thay quyết định 26/11 "chỉ kiểm khi đã đăng nhập" (ADR-0012). Thực hiện ở Phase NB1 (ADR-0014).
 
 ## Sự cố bảo mật
 

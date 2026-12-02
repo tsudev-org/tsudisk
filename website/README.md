@@ -62,7 +62,8 @@ npm run test:worker   # test chuẩn hóa URL + header
 npm run build         # dựng dist/ + check-dist (title, og, canonical, mô tả, CSP, em-dash, liên kết gãy)
 npm run check:a11y    # axe-core WCAG 2.2 AA, Sáng + Tối (lần đầu: npx playwright install chromium)
 npm run check:theme   # bộ chọn giao diện trong Chromium với CSP production
-npm run deploy        # test:worker + build + wrangler deploy (cần `npx wrangler login` tài khoản tsudev)
+npm run deploy:kiem   # chỉ đọc: token tầng 1 (ADR-0003) hợp lệ, đúng tài khoản ghim, wrangler dry-run
+npm run deploy        # --kiem + test:worker + build + wrangler deploy + thẻ deploy-* (KHÔNG `wrangler login`)
 ```
 
 Sau mỗi lần phát hành bản mới, chạy lại `npm run deploy` để trang Tải về cập nhật phiên bản và SHA-256.

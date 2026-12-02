@@ -1,12 +1,15 @@
-// disk.tsudev.com: Cloudflare Workers Static Assets (gói miễn phí).
+// disk.tsumind.com (+ disk.tsudev.com song song tới TM11): Cloudflare Workers Static Assets (gói miễn phí).
 // - Tệp tĩnh khớp đường dẫn: phục vụ thẳng từ biên, KHÔNG gọi Worker (không tốn lượt, khó bị làm cạn hạn mức).
 // - Không khớp: gọi worker/index.mjs để chuẩn hóa URL (301 về dạng chuẩn) hoặc trả trang 404 thật; chặn phương thức
 //   khác GET/HEAD (405), URL quá dài (414). Logic thuần + test: worker/chuan-hoa-url.mjs, `npm run test:worker`.
-// - Custom Domain của Workers tự tạo bản ghi DNS + chứng chỉ trong zone tsudev.com (Pages cần CNAME bằng tay).
+// - Custom Domain của Workers tự tạo bản ghi DNS + chứng chỉ trong zone (Pages cần CNAME bằng tay).
+// - `routes` ĐỒNG BỘ ĐÈ: host không khai ở đây bị GỠ khi deploy - luôn khai đủ host cũ + mới (phiếu TMD1).
+// - Deploy: `npm run deploy` (scripts/deploy.sh, token tầng 1 ADR-0003, có bước --kiem chỉ đọc).
 // - workers_dev/preview_urls tắt: chỉ một tên miền công khai, không có bản sao ở *.workers.dev.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tsudisk",
+  "account_id": "9541f44e84433a32b013ec31bae14848",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-11-01",
   "assets": {
@@ -18,5 +21,8 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": false },
-  "routes": [{ "pattern": "disk.tsudev.com", "custom_domain": true }]
+  "routes": [
+    { "pattern": "disk.tsumind.com", "custom_domain": true },
+    { "pattern": "disk.tsudev.com", "custom_domain": true } // TMNC-EXCEPTION: host cũ giữ song song tới TM11 (301 do phiên điều phối)
+  ]
 }
