@@ -7,7 +7,8 @@
 > Quyết định chủ dự án 26/11/2026: chỉ kiểm khi đã đăng nhập; CLI bị khoá thì chặn mọi lệnh trừ
 > `phien-ban`/`tro-giup`/`dang-xuat`/`xuat-du-lieu`.
 
-**Trạng thái kế hoạch**: ĐÃ DUYỆT 26/11/2026. Phase INT1-INT7, QR4-UI1 xong; kế tiếp: Phase UI2-B.
+**Trạng thái kế hoạch**: ĐÃ DUYỆT 26/11/2026. Phase INT1-INT7, QR4-UI1, UI2-B xong. Phiên 21 (03/12/2026) thêm Phase
+NN1-UT1, TM7a, TM7b, NB1, WR1, TK1-0 từ phiếu 28/11-02/12 - làm theo thứ tự dưới, mỗi ngữ cảnh một Phase.
 
 ## Phase INT1 - Lập kế hoạch + ADR cổng phiên bản
 
@@ -205,4 +206,75 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 - [x] Hoạ tiết nền thẻ theo thể loại (phiếu `20261125-UI2` mục 3): tính năng = lưới chấm, cam kết = sọc chéo, ba bước = giấy kẻ; CSS thuần, chỉ token, mờ dần về phía chữ, nền pha 4% sắc nhấn. Không đổi hex/font chung.
 - [x] Rà bằng Playwright: 3 khổ (1280/768/375) × Sáng/Tối đã chụp, không tràn ngang; `check:a11y` 0 lỗi, `check:theme` 0 lỗi, `check:toc-do` 11 trang đạt (LCP tối đa 1,74 s, CLS <= 0,015; trang chủ LCP 1,49 s).
 
-**Nghiệm thu**: ảnh trước/sau, số đo; deploy website; phiếu UI2 ĐÓNG. (Còn: deploy website + đóng phiếu UI2 sau khi PR gộp.)
+- [ ] PR #100 gộp + deploy website (kèm `disk.tsumind.com`) + phiếu UI2 ĐÓNG.
+
+**Nghiệm thu**: ảnh trước/sau, số đo; deploy website; phiếu UI2 ĐÓNG.
+
+## Phase NN1-UT1 - Đồng bộ bộ quy ước v12 + khai báo nền tảng/website (phiếu NN1, UT1)
+
+- [ ] `./scripts/sync-standards.sh --ref <nhãn mới nhất >= v12.1.0>` hai lượt; đọc CHANGELOG 10.8 -> 12.x "Hướng dẫn nâng cấp";
+      `check-standards.sh` đạt (chú ý 5f egress = LƯU Ý tới Phase NB1, 5g không job `macos-*`).
+- [ ] `docs/ARCHITECTURE.md`: mục "Nền tảng" (Website -> Windows; Android: không áp dụng cho công cụ phân vùng Windows - ghi lý do;
+      Linux/macOS/iOS: tạm dừng, chờ chủ dự án ấn định) + ngày đạt cổng Windows; mục "Website sản phẩm" (host, kiểu hero, thứ tự khối,
+      điểm nhấn riêng) + đối chiếu khối bắt buộc `PRODUCT_POLICY.md` 5.1 điểm 4-5.
+- [ ] `AGENTS.md` B.1: dòng "Nền tảng theo giai đoạn", "Website sản phẩm", "Token nền tảng" (tầng 1 `cloudflare-tsumind-workers.env`,
+      `account_id` ghim trong `website/wrangler.jsonc`; đích tầng 0 = Phase TK1-0).
+- [ ] Đối chiếu 6 quy tắc `LANGUAGE_SELECTION.md` 5.2 (C# nullable + cảnh báo = lỗi, fuzz bộ đọc GPT/MBR đã có, THREAT_MODEL, định
+      dạng mang phiên bản) - khoảng trống thành mục Phase.
+- [ ] Website: khối nền tảng "Có trên Windows" / nền tảng khác "tạm dừng", lệnh `winget`/`scoop` có nút sao chép.
+- [ ] Điền mục Kết quả phiếu NN1, UT1; nhắn phiên điều phối.
+
+**Nghiệm thu**: PR xanh; `check-standards.sh` đạt; hai phiếu ĐÓNG.
+
+## Phase TM7a - Đổi tên hiển thị + mã TsuDEV -> TsuMIND (phiếu TM7 B0-B7)
+
+- [ ] B1 kiểm kê `NAMING_LEGACY=full .standards/scripts/check-naming.sh` (dán số vào PR); B2 `allowlist-legacy.txt`.
+- [ ] B3 chuỗi hiển thị (README, website, GUI vi/en, CLI, PRIVACY, tài liệu) `TsuDEV` -> `TsuMIND`; CHANGELOG mục cũ giữ.
+- [ ] B4 định danh mã `TsuDev*`/`tsudev*` -> `TsuMind*`/`tsumind*` (không đổi thư mục dữ liệu - để TM7b).
+- [ ] B5 logo/favicon/OG theo `.standards/assets/brand/tsumind/`, giữ màu nhấn `disk`.
+- [ ] B7 thêm `NAMING_LEGACY=full NAMING_STRICT=1 check-naming.sh` vào CI sau khi B3-B5 xong.
+
+**Nghiệm thu**: build + 637+ test xanh, `check-naming` STRICT thoát 0, ảnh GUI/website có chữ TsuMIND, PR `chore(brand)` riêng.
+
+## Phase TM7b - Định danh, tên miền, gói (phiếu TM7 B8-B10, DL1, TMD1)
+
+- [ ] B9: gom URL `disk.tsudev.com`/`tsudev.com` về MỘT chỗ cấu hình (website `site` Astro + hằng C#); `disk.tsumind.com` đã 200
+      (phiên 21) ⇒ đổi canonical, `og:url`, `sitemap.xml`, `robots.txt`, liên kết trong app/README/manifest sang host mới.
+- [ ] Danh sách miễn trừ 301 cho phiên điều phối (đường bản đã cài còn gọi host cũ: `disk.tsudev.com/ban-quyen/` trong manifest winget
+      cũ, liên kết trợ giúp trong exe) ⇒ ghi phiếu TMD1 mục 5.
+- [ ] B8 + DL1: `%LocalAppData%\tsudev\tsudisk` (`ProContract.cs`) - xử lý CÙNG Phase NB1 (nếu NB1 bỏ lưu phiên Pro thì không cần
+      chuyển; nếu còn: chép lần chạy đầu sang `tsumind\tsudisk` + test nâng cấp, không xoá chỗ cũ tới TM11).
+- [ ] B10: winget `tsudev.TsuDisk*` -> `tsumind.TsuDisk*` + bản cầu nối; Scoop `tsumind/tsudisk` - theo `TSUMIND_MIGRATION.md` 0.5.
+
+**Nghiệm thu**: `curl -sI` hai host cùng mã; không còn URL `tsudev.com` rải rác ngoài một chỗ cấu hình + `TMNC-EXCEPTION`.
+
+## Phase NB1 - Dữ liệu tuyệt đối ở thiết bị (phiếu NB1R, ADR-0008 bộ quy ước) ⚠ cần chủ dự án duyệt ADR
+
+- [ ] Kiểm kê mọi đường mạng (bảng vào phiếu NB1R): `ProHttp`/OIDC đăng nhập + DPoP (INT6), `ProAccount` (`tai-khoan`,
+      `dang-nhap`, `xoa-tai-khoan`), kiểm bản kê `versions` (E1), liên kết tài liệu, `mbr2gpt`/aka.ms (chỉ liên kết).
+- [ ] ADR-0014 (Đề xuất) thay ADR-0007/0012 phần tài khoản: bỏ đăng nhập/tài khoản/DPoP; Pro = mã kích hoạt ngoại tuyến `.tsulic`;
+      cổng phiên bản (ADR-0012) chuyển từ "chỉ khi đã đăng nhập" sang E1 thuần (GET bản kê có chữ ký) - **hỏi chủ dự án** vì đảo
+      quyết định 26/11 (chưa đăng nhập = 0 lượt mạng).
+- [ ] Thông báo trước + xuất (`xuat-du-lieu` đã có) + xoá tài khoản máy chủ theo Luật 91/2025/QH15 (phối hợp repo `tsumind`).
+- [ ] `network-egress.json` ở gốc + `check-network-egress.sh` đạt; test chế độ máy bay (E2E không mạng); `/privacy` câu chuẩn.
+
+**Nghiệm thu**: 0 yêu cầu mạng ngoài E1-E5 khi đo proxy; cổng 5f đạt; phiếu NB1R ĐÓNG.
+
+## Phase WR1 - An toàn ổ đĩa có VHDX của WSL (phiếu WR1-DISK, `DISK_AND_WSL_SAFETY.md`)
+
+- [ ] Core: `SafetyGuard` chặn mở rộng/thu nhỏ khi volume chứa `ext4.vhdx` đang dùng (D2.5), yêu cầu `wsl --shutdown` + kiểm VM tắt
+      theo điều kiện (D2.2); tiền kiểm D1 (trống < 15% chặn trừ xác nhận rõ, `fsutil dirty query`, `HealthStatus`, gợi ý `chkdsk /scan`).
+- [ ] Sao lưu BCD (`bcdedit /export`) trước thao tác chạm boot (`mo-rong-winre`, mbr2gpt).
+- [ ] Nhật ký TRƯỚC/SAU bắt buộc; ngắt giữa chừng ⇒ lần chạy sau phát hiện + hoàn tác (test tiêm lỗi, ADR-0002).
+- [ ] `quet-rac` (ADR-0013) chỉ báo cáo - KHÔNG thêm "thu nhỏ WSL"; nếu sau này có: theo D2/D4.
+- [ ] Ca E2E VHDX: bị chặn khi giả lập VHDX đang mở / ổ dưới 15%. Agent KHÔNG `wsl --shutdown` distro của mình.
+
+**Nghiệm thu**: test đơn vị + E2E xanh; phiếu WR1-DISK ĐÓNG.
+
+## Phase TK1-0 - Deploy website production qua CI (phiếu TK1, tầng 0) 👤
+
+- [x] Tầng 1: `website/scripts/deploy.sh` (`--kiem`, ghim `account_id`), phiên 21.
+- [ ] 👤 Chủ dự án tạo token CI riêng (Workers Scripts/Routes:Edit, hạn <= 30 ngày) vào Environment `production` (chỉ `main`).
+- [ ] Workflow `deploy-website.yml` khi merge `main` chạm `website/`, action ghim SHA; ghi sổ hạn.
+
+**Nghiệm thu**: một lần deploy CI thành công, trang 200 ở hai host.

@@ -105,3 +105,11 @@ Bối cảnh: phiên 20 đã dọn 67 GB đầu ra build trong Ubuntu (mục 6).
      Cần Admin + sao lưu 15,5 GB của G (Zalo Data, DiskD, Project, Fujitsu) có SHA-256. AGENTS.md B.5 cấm agent tự ghi
      đĩa thật, nên 👤 tự chạy.
 7. Cuối phiên: `akb close` + `akb sync --project tsudisk`.
+
+## 8. Kết quả - ĐÓNG (03/12/2026, phiên 21)
+
+Mục 7 KHÔNG còn áp dụng: lần chạy co VHDX 27/11 21:27 bị ngắt giữa chừng (log chỉ có TRƯỚC) và là nguyên nhân khả dĩ nhất làm hỏng
+`ext4.vhdx` (346 tệp toàn byte 0) - phiên điều phối đã khắc phục, dựng lại máy (người dùng `tsumind`), rút bài học thành
+`DISK_AND_WSL_SAFETY.md` (phiếu gốc `20261128-WR1`, phiếu con `20261128-WR1-DISK` ở repo này). Đo 03/12/2026: C trống 105 GB,
+VHDX distro chính 202,7 GB (sparse mới), `/` dùng 184 GB. Repo tsudisk nguyên vẹn (`git fsck` chỉ đối tượng treo, 637 test đạt).
+Bài học cho sản phẩm chuyển thành Phase WR1 (`docs/PLAN.md`). **Trạng thái: ĐÓNG.**

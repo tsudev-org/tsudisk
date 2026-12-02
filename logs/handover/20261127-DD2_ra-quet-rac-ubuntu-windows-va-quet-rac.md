@@ -132,3 +132,7 @@ Muốn an toàn tuyệt đối trước Bước 4: sao lưu mã nguồn quan tr�
 - [ ] Bước 3: Windows đã dọn.
 - [ ] Bước 4-5: ext4.vhdx trước/sau: 190,7 / ___ GB; C trống trước/sau: 25 / ___ GB.
 - Cập nhật 27/11 (phiên 19): mục 3.1 (token) và 3.2 (`.jks`) đã xử lý, 3.4 đưa vào `thu-nho-wsl.ps1`; xem DD3.
+
+## Kết quả - ĐÓNG (03/12/2026, phiên 21)
+
+Thay bằng phiếu `20261128-WR1-DISK` (sự cố VHDX) + `20261201-MH1` (bí mật, XONG). Việc 👤 còn lại (Scorecard/77 nhánh cũ, phần mềm gỡ sót) giữ trong `logs/STATE.md`.

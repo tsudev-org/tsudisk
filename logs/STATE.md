@@ -3,9 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp (ƯU TIÊN)**: chủ dự án gửi "tiếp" sau khi chạy `C:\Users\devng\thu-nho-wsl.cmd` -> làm ĐÚNG
-> `logs/handover/20261127-DD3_bao-tri-sau-co-vhdx-ban-giao-phien-ke.md` **mục 7** (đo lại, đánh giá, kiểm toàn vẹn, đóng
-> DD2/DD3). Sau đó: Phase UI2-B còn push/PR + deploy (commit `bb8a923`), rồi `docs/PLAN.md`.
+> **Phiên kế tiếp**: Phase **NN1-UT1** trong `docs/PLAN.md` (đồng bộ bộ quy ước v12 + khai báo), rồi TM7a -> TM7b -> NB1 -> WR1.
+> DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
@@ -13,10 +12,8 @@
 - [ ] Phase UI2-B kế tiếp (mỗi ngữ cảnh một Phase). Bản phát hành kế tiếp mang cửa sổ Tài khoản + `xoa-tai-khoan`
       (CHANGELOG "Chưa phát hành").
 - [ ] winget-pkgs#490479 (26.11.2701) chờ moderator; 26.11.2702: winget-pkgs#490487.
-- [ ] 👤 Việc từ phiếu `20261127-DD2` mục 3 (token thô, `.jks`, co VHDX, phần mềm gỡ sót) - quan trọng nhất.
-- [ ] 👤 Dọn đĩa: phiếu `logs/handover/20261126-DD1_phoi-hop-don-dia.md` mục 3 (co VHDX, bản build tsudisk).
-      ⛔ Infatica đang chạy - phiên tsuguard theo dõi.
-- [ ] UI2 phần B: hoạ tiết nền thẻ ĐÃ LÀM (phiên 20, chưa deploy); còn deploy website + đóng phiếu UI2 sau khi gộp PR.
+- [ ] Phase NN1-UT1, TM7a, TM7b, NB1 (⚠ chủ dự án duyệt ADR-0014), WR1, TK1-0 (👤 token CI) - `docs/PLAN.md`.
+- [ ] 👤 GitHub Scorecard + 77 nhánh cũ trên remote (DD2, lệnh xoá bị chặn quyền).
 - [ ] E2E GUI ca G6 (tạo exFAT trên ổ ảo) chập chờn: lần 1 ở #81; **lần 2 ở #99** (PR chỉ sửa tài liệu, run 45967653422,
       27/11 08:48 UTC): "Het 240s cho: nhat ky tao phan vung ket thuc" sau "go so dia 2 -> nut xac nhan bat". Run lỗi KHÔNG
       có artifact nhật ký ⇒ việc tiếp: `ci.yml` tải `--thu-muc-nhat-ky` + ảnh màn hình lên artifact khi E2E GUI đỏ
