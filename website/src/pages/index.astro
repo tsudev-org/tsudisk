@@ -1,6 +1,7 @@
 ---
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat, RELEASES_URL } from '../lib/noi-dung';
+import NenTang from '../components/NenTang.astro';
+import { banMoiNhat } from '../lib/noi-dung';
 
 const ban = await banMoiNhat();
 
@@ -118,15 +119,5 @@ KẾ HOẠCH: mở rộng C: trên đĩa 0, tăng 59,9 GB
     </div>
   </section>
 
-  <section class="muc" aria-labelledby="ba-buoc">
-    <div class="khung">
-      <h2 id="bat-dau">Bắt đầu</h2>
-      <p class="muc__dan">{ban ? `Bản mới nhất ${ban.phienBan}, phát hành ngày ${ban.ngay}.` : 'Bản phát hành đầu tiên đang được chuẩn bị; có thể tự build từ mã nguồn ngay hôm nay.'} Luôn sao lưu dữ liệu quan trọng trước khi thay đổi ổ đĩa.</p>
-      <div class="mo-dau__nut">
-        <a class="nut nut--chinh" href="/tai-ve/">Tải về</a>
-        <a class="nut nut--phu" href="/huong-dan/thu-cong/">Làm bằng tay từng lệnh</a>
-        <a class="nut nut--phu" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">Trang phát hành trên GitHub</a>
-      </div>
-    </div>
-  </section>
+  <NenTang phienBan={ban?.phienBan} ngay={ban?.ngay} />
 </Trang>

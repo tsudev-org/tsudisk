@@ -1,7 +1,7 @@
 # ĐỒNG BỘ TRỰC TIẾP GIỮA THIẾT BỊ - TSU LINK (Wi-Fi nội bộ, Bluetooth, mã QR) (v1.0.2)
 
-> **Bắt buộc cho mọi sản phẩm TsuDEV có dữ liệu người dùng** (chủ dự án 25/11/2026, bộ quy ước v7.0.0). Dữ liệu,
-> tệp, cài đặt của người dùng **không bao giờ** rời thiết bị để lên internet, máy chủ TsuDEV hay tài khoản của nền
+> **Bắt buộc cho mọi sản phẩm TsuMIND có dữ liệu người dùng** (chủ dự án 25/11/2026, bộ quy ước v7.0.0). Dữ liệu,
+> tệp, cài đặt của người dùng **không bao giờ** rời thiết bị để lên internet, máy chủ TsuMIND hay tài khoản của nền
 > tảng thứ ba (Google, Apple, GitHub, Microsoft...). Muốn có dữ liệu ở hai thiết bị ⇒ hai app đang mở trên hai thiết bị
 > nói chuyện **trực tiếp** qua cùng mạng Wi-Fi/Ethernet, ghép đôi bằng mã QR hoặc so mã số, Bluetooth chỉ để ghép đôi.
 > Ký hiệu `MUST`/`SHOULD`/`MAY` theo RFC 2119. Liên quan: [`APP_INTEGRITY.md`](APP_INTEGRITY.md),
@@ -91,7 +91,7 @@ quyền lợi Pro, ghi nhận app đã dùng, chống lạm dụng/truy cập tr
 - Ràng buộc: Flutter qua `flutter_rust_bridge` (như lotus-share); .NET qua C ABI; Tauri dùng trực tiếp; web/PWA một gói
   TypeScript `@tsudev/link` (WebRTC, mục 5).
 - Giao diện chung: màn "Đồng bộ thiết bị" (QR, quét QR, so mã số, danh sách thiết bị đã ghép đôi, tiến độ) trong
-  `tsudev_ui` / `@tsudev/ui` - repo không tự vẽ khác.
+  `tsumind_ui` / `@tsumind/ui` - repo không tự vẽ khác.
 - Lotus Share vẫn là app chuyển tệp; TsuLink dùng chung khám phá để hai app chạy cạnh nhau (Lotus v2 mục 6).
 
 ## 9. Sao lưu và mang dữ liệu đi (miễn phí, thay sao lưu đám mây)
@@ -114,5 +114,5 @@ quyền lợi Pro, ghi nhận app đã dùng, chống lạm dụng/truy cập tr
 ## 11. Triển khai
 
 Phiếu toàn hệ `20261125-SYN1`: (1) gỡ đồng bộ đám mây khỏi mọi repo + lưu trữ (archive) `tsudev-org/tsusync`;
-(2) `tsulink` từ lõi Lotus v2; (3) màn chung trong `tsudev_ui`/`@tsudev/ui`; (4) từng app theo đợt ≤ 3 repo, pilot là
+(2) `tsulink` từ lõi Lotus v2; (3) màn chung trong `tsumind_ui`/`@tsumind/ui`; (4) từng app theo đợt ≤ 3 repo, pilot là
 app có dữ liệu nhiều nhất (qulythuchi).

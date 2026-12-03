@@ -89,7 +89,7 @@ repo này, theo lược đồ `tokens/products/product.schema.json`. Tệp khai 
 **Màu không chọn tay.** `node scripts/gen-product-palette.mjs <id>` sinh 10 vai trò nhấn cho hai chế độ từ `hue` và
 `chroma`: dò độ sáng OKLCH theo từng bước tới khi mọi cặp ở mục 1.1 đạt (Tối: nút sáng chữ mực đen ≥ 8:1; Sáng: nút
 đậm chữ trắng ≥ 5:1). Sửa tay `colors` sẽ đỏ cổng kiểm ("lệch bản sinh"). Ngoại lệ duy nhất: `"locked": true` cho bảng
-chủ dự án đã chốt tay (TsuDEV - `ECOSYSTEM_IDENTITY.md` mục 4.2; TsuFiles - mục 4.2.1); cổng kiểm vẫn đo đủ.
+chủ dự án đã chốt tay (TsuMIND - `ECOSYSTEM_IDENTITY.md` mục 4.2; TsuFiles - mục 4.2.1); cổng kiểm vẫn đo đủ.
 
 **Danh bạ bản sắc hiện hành** (nguồn: `tokens/products/`; mẫu màu là nút chính ở chế độ Tối / Sáng):
 
@@ -109,7 +109,7 @@ chủ dự án đã chốt tay (TsuDEV - `ECOSYSTEM_IDENTITY.md` mục 4.2; TsuF
 | `lotus` | Lotus Share | 320 | `#E47DFB` / `#A03BB6` | trinh-dien | tron | canh-sen | Quicksand |
 
 Chọn sắc độ khi logo không tự quyết được (ghi trong `seed.note` của từng tệp): TsuContact (bạc hà trùng TsuDisk),
-TrafficMonitor (dùng chung logo cú TsuDEV), TsuSwico (logo đơn sắc), La bàn (vòng xanh hoàng gia cách xanh TsuDEV 10°
+TsuTramon (id `trafficmonitor`, dùng chung logo cú TsuDEV), TsuSwico (logo đơn sắc), La bàn (vòng xanh hoàng gia cách xanh TsuDEV 10°
 ở chế độ Sáng - lấy cam của kim la bàn), Lotus Share (trước 21/11/2026 dùng chung `#A970FF` với TsuFiles - lấy tím ngả
 hồng của cánh sen).
 
@@ -120,7 +120,7 @@ hồng của cánh sen).
 - Desktop/di động: đọc `.standards/tokens/products/<id>.json` lúc build (mục 7) và gộp đè lên `color.light`/`color.dark`.
 - Thêm sản phẩm mới hoặc đổi màu: PR vào repo này (tệp JSON + chạy `gen-product-palette.mjs` + `build-tokens.mjs`),
   cổng kiểm xanh rồi mới sync xuống. `MUST NOT` ghi đè vai trò nhấn tại chỗ ở repo con.
-- Khối liên kết về hệ sinh thái (chân trang có logo TsuDEV, thẻ trên tsudev.com/apps) giữ nhận diện TsuDEV, không
+- Khối liên kết về hệ sinh thái (chân trang có logo TsuMIND, thẻ trên tsudev.com/apps) giữ nhận diện TsuMIND, không
   đổi theo sản phẩm.
 
 #### 1.2.2. Kiểu bố cục chữ ký (`layout`)
@@ -189,9 +189,9 @@ Quy tắc dùng:
 - Chỉ áp khi JWS quyền lợi có Pro (Q2 kiểm trên máy - bản fork tự bật được, chấp nhận theo `PRODUCT_POLICY` 3.7.6).
   Hết hạn Pro ⇒ quay về bảng sản phẩm **không** mất dữ liệu, không hộp thoại chen ngang; lựa chọn được nhớ để dùng lại.
 - Bộ chọn nằm ở **Cài đặt → Giao diện**, hiện mẫu màu thật của cả hai chế độ; người chưa có Pro thấy bộ chọn ở trạng
-  thái xem trước + một liên kết "Tìm hiểu TsuDEV Pro" (đúng lối vào mục 3.7.3 của `PRODUCT_POLICY`), không khoá mờ cả màn.
+  thái xem trước + một liên kết "Tìm hiểu TsuMIND Pro" (đúng lối vào mục 3.7.3 của `PRODUCT_POLICY`), không khoá mờ cả màn.
 - Chủ đề Pro không đổi `layout`/`shape`/`motif`/font của sản phẩm, không đổi logo. Khối liên kết hệ sinh thái giữ
-  nhận diện TsuDEV (mục 1.2.1).
+  nhận diện TsuMIND (mục 1.2.1).
 - **Biểu tượng app thay thế** (phần còn lại của Q2): mỗi app chỉ dùng biểu tượng vẽ từ logo của chính nó trên nền màu
   `primary` của chủ đề (Tối), theo `BRAND_ASSETS.md`; nền tảng không hỗ trợ ⇒ bỏ, không giả lập.
 - Thêm/đổi chủ đề: PR vào repo này (sửa nguồn trong JSON → `gen-pro-themes.mjs` → `build-tokens.mjs`), là MINOR; xoá
@@ -201,7 +201,7 @@ Quy tắc dùng:
 
 - Web: nạp `tokens.css` → `products.css` → `pro-themes.css`; đặt `<html data-pro-theme="<id>">` khi người dùng chọn và
   có Pro; bỏ thuộc tính để về mặc định.
-- Flutter: `tsudev_ui` (`TsuProTheme`) sinh từ `pro-themes.json`; desktop khác: parse JSON, gộp đè sau lớp bản sắc (mục 7).
+- Flutter: `tsumind_ui` (`TsuProTheme`) sinh từ `pro-themes.json`; desktop khác: parse JSON, gộp đè sau lớp bản sắc (mục 7).
 
 ## 2. Bo góc & viền (Radius)
 

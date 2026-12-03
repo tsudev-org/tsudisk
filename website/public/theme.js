@@ -60,7 +60,34 @@
   }
   window.addEventListener('storage', function (e) { if (e.key === KHOA) { trongPhien = null; apDung(docLuaChon()); } });
 
+  // Nút "Sao chép" của khối lệnh cài (components/CaiLenh.astro): ẩn sẵn, chỉ hiện khi có Clipboard API (trang HTTPS).
+  // Gộp vào tệp này vì cổng check-dist chỉ cho một script cùng nguồn (CSP script-src 'self', không nội tuyến).
+  function ganNutChep() {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    var nut = document.querySelectorAll('[data-chep]');
+    for (var i = 0; i < nut.length; i++) {
+      (function (n) {
+        var dich = document.getElementById(n.getAttribute('data-chep'));
+        if (!dich) return;
+        var nhanGoc = n.innerHTML;
+        var hen = null;
+        n.hidden = false;
+        n.addEventListener('click', function () {
+          navigator.clipboard.writeText(dich.textContent || '').then(function () {
+            n.textContent = 'Đã chép';
+          }, function () {
+            n.textContent = 'Không chép được';
+          }).then(function () {
+            clearTimeout(hen);
+            hen = setTimeout(function () { n.innerHTML = nhanGoc; }, 2000);
+          });
+        });
+      })(nut[i]);
+    }
+  }
+
   function ganNut() {
+    ganNutChep();
     dongBoMauThanh();
     var nhom = document.getElementById('giao-dien');
     if (!nhom) return;

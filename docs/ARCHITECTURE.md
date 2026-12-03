@@ -85,3 +85,60 @@ có dữ liệu cá nhân, không đọc nội dung tệp. Lưu cục bộ ở `
 | Ký số qua SignPath Foundation (D5 của hệ sinh thái) | Repo công khai + Apache-2.0 |
 | Máy dev là Linux + WSL | Test đơn vị chạy trên Linux; E2E chạy trên Windows của máy dev (UAC) và CI `windows-latest` |
 | Ghi đĩa cần quyền quản trị | Manifest `asInvoker`; lệnh ghi tự kiểm quyền và báo rõ, không tự nâng quyền ngầm |
+
+## 8. Nền tảng (ADR-0009 bộ quy ước, `LANGUAGE_SELECTION.md` 5.3)
+
+Loại sản phẩm: **chỉ Windows** (công cụ quản lý phân vùng gọi Storage Management API của Windows). Thứ tự: **Website → Windows**.
+
+| Nền tảng | Trạng thái | Ghi chú |
+| --- | --- | --- |
+| Website `disk.tsumind.com` | ✅ Có (từ 16/11/2026; host `disk.tsumind.com` từ 03/12/2026) | Mục 9 |
+| Windows 10 1809+ / 11 x64 | ✅ Đã phát hành (26.11.2702), **chưa đạt cổng "hoàn thiện"** | Còn thiếu ở dưới |
+| Android, iOS | Không áp dụng | Điện thoại không cho ứng dụng quản lý phân vùng ổ đĩa; không có lõi tương ứng để chuyển |
+| Linux, macOS | Tạm dừng - chờ chủ dự án ấn định | Chưa từng phát hành; lõi `TsuDisk.Core` build + test được trên Linux (CI), không có backend đĩa. Không job dựng/đóng gói (cổng 5g) |
+
+Cổng Windows "hoàn thiện" (5.3 điểm 3 + bảng "Chỉ Windows"), trạng thái 03/12/2026:
+
+- [x] Release GitHub ổn định, SHA256SUMS + Sigstore + attestation, `.exe` một tệp (bản di động).
+- [x] Scoop `tsumind-org/scoop-bucket` (tự nâng phiên bản qua `kenh-phat-hanh.yml`).
+- [ ] winget: `winget-pkgs` #489979/#490479/#490487 chờ moderator.
+- [ ] Cổng phiên bản theo `APP_INTEGRITY.md` 8.1 khai bằng `app-integrity.json` + `network-egress.json` đạt `check-network-egress.sh` -
+      Phase NB1 (bỏ tài khoản, cổng phiên bản không cần đăng nhập - chủ dự án chốt 03/12/2026).
+- [ ] Tệp cài `.exe` theo người dùng + ký Authenticode - giai đoạn 3 (SignPath, D5).
+
+Ngày đạt cổng Windows: _chưa đạt_ (ghi DD/MM/YYYY khi đủ các ô trên). Lịch nền tảng (ADR-0009): chưa có - không tự chọn ngày.
+
+## 9. Website sản phẩm (`PRODUCT_POLICY.md` 5.1)
+
+- **Host**: `disk.tsumind.com` (chuẩn, canonical chuyển ở Phase TM7b); `disk.tsudev.com` song song tới TM11. Astro tĩnh trên
+  Cloudflare Workers Static Assets (`website/wrangler.jsonc`, `account_id` ghim), deploy `npm run deploy` (token tầng 1).
+- **Kiểu hero**: *bảng thao tác dòng lệnh* - tiêu đề một câu + bảng "Bắt đầu trong 3 bước" mỗi bước có nút/lệnh thật, nằm trên hoạ
+  tiết chữ ký `khoi-phan-vung` (thanh chia phân vùng SVG tĩnh). Không ảnh lớn, không thiết bị đặt nghiêng.
+- **Thứ tự khối trang chủ**: hero bảng thao tác → "Một lần chạy thật" (bản ghi terminal của `ke-hoach C:`) → "Làm được gì" (lưới thẻ,
+  hoạ tiết nền theo thể loại) → "An toàn trước hết" (4 cam kết) → "Nền tảng" (trạng thái 3 nhóm + lệnh Scoop có nút sao chép + tải
+  `.exe`) → chân trang (pháp lý + khối hệ sinh thái).
+- **Điểm nhấn riêng**: bản ghi terminal thật thay ảnh minh hoạ; màu nhấn `disk`; trang `/an-toan/` giải thích bất biến an toàn.
+
+Đối chiếu khối bắt buộc (5.1 điểm 4) và kỹ thuật (điểm 5), 03/12/2026:
+
+| Yêu cầu | Trạng thái |
+| --- | --- |
+| Hero có hình | ⚠ hoạ tiết SVG + bảng lệnh, chưa có ảnh sản phẩm - Phase WEB1 |
+| Tính năng · bảo mật/quyền riêng tư (`/an-toan/`, `/quyen-rieng-tu/`, `/security/`) · nhật ký (`/nhat-ky/`) · `/dieu-khoan/` · hệ sinh thái | ✅ |
+| Nền tảng + tải về, nút sao chép | ✅ (winget thêm khi kho duyệt) |
+| Câu hỏi thường gặp | ❌ Phase WEB1 |
+| Ngân sách tốc độ, CSP/HSTS/`nosniff`/`frame-ancestors`, `canonical`, `/og-image.png`, `sitemap.xml` | ✅ (`check-dist`, `check-toc-do`) |
+| JSON-LD `SoftwareApplication` | ❌ Phase WEB1 |
+| `hreflang` vi/en | ❌ chỉ có tiếng Việt - Phase WEB1 |
+| Đường dẫn `/privacy`, `/terms` | ⚠ đang là `/quyen-rieng-tu/`, `/dieu-khoan/` - Phase WEB1 thêm 301 |
+
+## 10. Đối chiếu `LANGUAGE_SELECTION.md` 5.2 (03/12/2026)
+
+| Quy tắc | Trạng thái |
+| --- | --- |
+| 1. Kiểu tĩnh chặt | C# `Nullable=enable` (Directory.Build.props) ✅; website TypeScript: **chưa có `tsconfig.json` strict + `noUncheckedIndexedAccess`, chưa `astro check` trong CI** - Phase WEB1 |
+| 2. Mã đọc dữ liệu không tin cậy an toàn bộ nhớ + fuzz | C# ✅; bộ đọc GPT thô có fuzz cấu trúc `GptFuzzTests` (5000 vòng, seed cố định) + rác ngẫu nhiên ✅; MBR không tự phân tích (đọc qua Windows, `mbr2gpt`) |
+| 3. Rust `forbid(unsafe_code)` | Không áp dụng (không có Rust) |
+| 4. Cảnh báo = lỗi | `TreatWarningsAsErrors` + `EnforceCodeStyleInBuild` ✅; website: Phase WEB1 (cùng mục 1) |
+| 5. Kiến trúc bảo mật | `docs/THREAT_MODEL.md` ✅; Ports & Adapters ✅; lockfile NuGet/npm, SBOM, Sigstore, attestation ✅ |
+| 6. Định dạng mang phiên bản + thuật toán | `tsudisk-export/1` + `sha256` từng tệp ✅; JSON đầu ra mang `ToolVersion` ✅; không có định dạng/giao thức mật mã mới |

@@ -1,10 +1,16 @@
-# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v2.1.0)
+# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v4.0.0)
 
 > **Bắt buộc** với mọi project/tool/phần mềm trong hệ sinh thái tsudev, áp dụng
 > cho cả lập trình viên và agent AI. Muốn đi ra ngoài bảng này thì theo quy trình
 > ngoại lệ ở mục 7, không tự quyết.
 >
 > Ký hiệu mức độ: `MUST` = bắt buộc, `SHOULD` = nên, `MAY` = tùy chọn.
+>
+> **v4.0.0** (02/12/2026, bộ quy ước v12.0.0, ADR-0009, phiếu `UT1`): mục 5.3 viết lại - thứ tự TUYỆT ĐỐI Website → Windows →
+> Android; Linux/macOS/iOS **dừng ngay**, chỉ làm khi chủ dự án ấn định thời gian (riêng Lotus Share làm Linux song song).
+>
+> **v3.0.0** (02/12/2026, bộ quy ước v11.0.0, phiếu `NN1`): mục 5.2 ngôn ngữ mạnh theo định hướng sản phẩm + kiến trúc
+> bảo mật từ bản đầu; mục 5.3 thứ tự nền tảng theo giai đoạn (Web/Windows/Android → Linux → macOS/iOS); mục 6, 9 thêm bước.
 
 ## Mục lục
 
@@ -13,6 +19,8 @@
 - [3. Website và ứng dụng web](#3-website-và-ứng-dụng-web)
 - [4. Ứng dụng di động](#4-ứng-dụng-di-động)
 - [5. Phần mềm desktop và công cụ](#5-phần-mềm-desktop-và-công-cụ)
+- [5.2. Ngôn ngữ mạnh và kiến trúc bảo mật](#52-ngôn-ngữ-mạnh-và-kiến-trúc-bảo-mật-theo-định-hướng-sản-phẩm-từ-v300)
+- [5.3. Thứ tự nền tảng: Website → Windows → Android](#53-thứ-tự-nền-tảng-website--windows--android-v400-adr-0009)
 - [6. Quy trình trước khi khởi tạo project](#6-quy-trình-trước-khi-khởi-tạo-project)
 - [7. Quy trình ngoại lệ](#7-quy-trình-ngoại-lệ)
 - [8. Yêu cầu riêng cho agent AI](#8-yêu-cầu-riêng-cho-agent-ai)
@@ -193,21 +201,95 @@ Chủ dự án chốt 24/11/2026: ưu tiên ngôn ngữ mạnh, mã nhẹ, tải
   | App di động | Khởi động nguội tới khung đầu / APK mỗi ABI | ≤ 1,5 giây / ≤ 25 MB |
   | Desktop | Khởi động tới cửa sổ dùng được / bộ cài | ≤ 1 giây / ≤ 30 MB (Tauri), ghi ngoại lệ nếu Qt/.NET |
 
+## 5.2. Ngôn ngữ mạnh và kiến trúc bảo mật theo định hướng sản phẩm (từ v3.0.0)
+
+Chủ dự án chốt 02/12/2026 (phiếu `NN1`): mọi dự án TsuMIND `MUST` dùng **ngôn ngữ mạnh phù hợp định hướng của sản
+phẩm** và dựng theo **kiến trúc bảo mật** ngay từ bản đầu. "Ngôn ngữ mạnh" ở đây nghĩa là đủ cả bốn: an toàn bộ nhớ,
+kiểu tĩnh chặt, công cụ phân tích tĩnh trưởng thành, cảnh báo bị chặn trong CI. Không phải "ngôn ngữ thời thượng".
+
+**Bảng chọn theo định hướng** (bổ sung bảng mục 2, không thay; dự án đang chạy giữ stack theo mục 8 điểm 5):
+
+| Định hướng sản phẩm | Lõi (nghiệp vụ, mật mã, phân tích tệp, đồng bộ) | Giao diện | Máy chủ / biên |
+| --- | --- | --- | --- |
+| Website, web app | TypeScript `strict`; Rust → WASM khi tính toán nặng | Astro / React (TypeScript) | Cloudflare Workers (TypeScript; Rust → WASM khi cần CPU) |
+| App điện thoại | Rust (qua `flutter_rust_bridge`) hoặc Dart thuần | Flutter (Dart); Kotlin/Swift chỉ cho phần riêng nền tảng | Workers |
+| Phần mềm máy tính (Windows trước) | Rust | Tauri (TypeScript) hoặc Flutter desktop; C# .NET (WinUI/WPF) khi gắn sâu Windows | - |
+| Công cụ dòng lệnh, tiện ích hệ thống | Rust ⭐ | - | - |
+| Trò chơi | TypeScript `strict` (web) / ngôn ngữ chính của engine; logic thuần tách khỏi engine | Engine | Workers |
+| Fork có sẵn (C++, .NET...) | Giữ ngôn ngữ gốc; mô-đun MỚI đọc dữ liệu không tin cậy viết bằng ngôn ngữ an toàn bộ nhớ | Giữ | Giữ |
+
+**Quy tắc `MUST`:**
+
+1. Mã phát hành tới người dùng `MUST NOT` viết bằng ngôn ngữ kiểu động không kiểm: TypeScript bật `strict` +
+   `noUncheckedIndexedAccess`; Python chỉ cho script nội bộ/tự động hoá (sống > 3 tháng ⇒ `mypy --strict` hoặc pyright strict).
+2. Mã **mới** đọc dữ liệu không tin cậy (tệp người dùng, mạng, QR, IPC, clipboard) `MUST` viết bằng ngôn ngữ an toàn bộ
+   nhớ (Rust, C#, Kotlin, Swift, Dart, TypeScript); `MUST NOT` viết mới bằng C/C++. Bộ phân tích định dạng `MUST` có
+   fuzz (`cargo-fuzz`/libFuzzer, chạy định kỳ hoặc trước phát hành) và test với tệp hỏng.
+3. Rust: crate lõi `#![forbid(unsafe_code)]`; `unsafe` chỉ ở mô-đun FFI riêng, mỗi khối có chú thích `// SAFETY:`;
+   CI chạy `cargo clippy -- -D warnings`, `cargo audit` hoặc `cargo deny`.
+4. Cảnh báo là lỗi trong CI: `tsc --noEmit`, `flutter analyze --fatal-infos`, C# `<Nullable>enable</Nullable>` +
+   `TreatWarningsAsErrors`, Kotlin `allWarningsAsErrors`. Tắt một cảnh báo `MUST` có chú thích lý do tại chỗ.
+5. **Kiến trúc bảo mật từ bản đầu** (chi tiết `SECURITY_BASELINE.md`, `PRODUCT_POLICY.md` mục 6):
+   - `docs/THREAT_MODEL.md` (STRIDE) viết **trước** mã của mỗi tính năng chạm dữ liệu, mạng hay quyền; cập nhật khi đổi.
+   - Tách lớp giao diện ↔ lõi thuần (có test, không phụ thuộc nền tảng) ↔ hạ tầng; lõi dùng lại cho mọi nền tảng ở mục 5.3.
+   - Đặc quyền tối thiểu theo nền tảng: capability/allowlist của Tauri, quyền Android tối thiểu, MSIX sandbox, CSP chặt.
+   - Kiểm dữ liệu đầu vào ở biên bằng lược đồ (schema), máy chủ tự quyết; mật mã chỉ dùng thư viện đã kiểm định, không tự chế.
+   - Chuỗi cung ứng: lockfile, ghim phiên bản/SHA, SBOM, ký bản phát hành, chứng thực nguồn gốc dựng.
+6. **Phòng thủ cho tương lai** (`SHOULD`, thành `MUST` cho định dạng/giao thức mới từ v3.0.0): định dạng tệp và giao thức
+   mang **số phiên bản + tên thuật toán** (crypto-agility) để thay thuật toán mà không làm vỡ dữ liệu cũ; theo dõi mật mã
+   hậu lượng tử (ML-KEM/ML-DSA, FIPS 203/204) và chuyển sang chế độ lai khi thư viện Rust/nền tảng đạt ổn định.
+
+## 5.3. Thứ tự nền tảng: Website → Windows → Android (v4.0.0, ADR-0009)
+
+Chủ dự án chốt 02/12/2026 (thay bản v3.0.0 "GĐ1 Web/Windows/Android → GĐ2 Linux → GĐ3 macOS/iOS"). Mọi lập trình viên và agent
+`MUST` tuân thủ **tuyệt đối**; chi tiết, lý do và lịch ngoại lệ ở [`adr/0009-thu-tu-nen-tang-website-windows-android.md`](adr/0009-thu-tu-nen-tang-website-windows-android.md).
+
+| Định hướng sản phẩm | Thứ tự bắt buộc |
+| --- | --- |
+| Mọi dự án phát hành cho người dùng | **Website giới thiệu riêng** trước/cùng bản đầu: chuyên nghiệp, hiện đại, ưu tiên gọn gàng/tối giản, bố cục và khối tính năng không trùng sản phẩm khác (`PRODUCT_POLICY.md` 5.1) |
+| Chỉ Windows | Website → phần mềm Windows **hoàn thiện**: tệp cài `.exe` (theo người dùng, ký) + lệnh cài qua terminal (`winget install --id <id> -e`, `scoop install tsumind/<app>`) + cập nhật một chạm + đủ quy ước hệ |
+| Windows + Android | Website → Windows (hoàn thiện, qua cổng) → Android |
+| Windows + Android + iOS/macOS/Linux | Website → Windows → Android → **DỪNG, hỏi chủ dự án** ngày bắt đầu từng nền tảng còn lại |
+| Chỉ Android | Website → Android (bản máy tính nếu có: Windows trước) |
+| Web app, trò chơi trình duyệt | Website + bản web/PWA; bản cài (nếu có): Windows trước Android |
+| Công cụ dòng lệnh | Website (hoặc trang trong website hệ) → Windows |
+
+**Quy tắc:**
+
+1. **Linux, macOS, iOS dừng ngay từ 02/12/2026** (trừ Lotus Share - Linux song song): không dựng, ký, công chứng, kiểm thử trên thiết bị
+   hay phát hành; gỡ/tắt job CI macOS/iOS/đóng gói Linux (cổng `check-standards.sh` 5g). Job CI chạy test/lint trên runner Linux mặc
+   định KHÔNG phải nền tảng - giữ.
+2. **Không gỡ bản đã phát hành**: Release/gói APT/RPM/Homebrew giữ; bản kê phiên bản đặt `paused: true` cho nền tảng đang dừng
+   (`APP_INTEGRITY.md` 2.1.1); website ghi "Tạm dừng phát triển". Lỗi bảo mật mức cao ở bản đó ⇒ báo chủ dự án quyết.
+3. **Cổng Windows → Android**: bản Windows phát hành ổn định trên winget hoặc Microsoft Store + Release GitHub, 0 lỗi mức cao, đạt
+   `APP_INTEGRITY.md` 8.1 + cổng egress (ADR-0008); ghi ngày đạt vào `docs/ARCHITECTURE.md` mục "Nền tảng". Sản phẩm đã có Android
+   phát hành: giữ bảo trì/vá, tính năng mới làm Windows trước tới khi qua cổng.
+4. **Hỏi chủ dự án, không tự chọn ngày**: tới lúc cần nền tảng đang dừng ⇒ `AskUserQuestion`; có ngày ⇒ thêm Phase `⏰ <ngày>` vào
+   `docs/PLAN.md` của repo, dòng `Lịch nền tảng (ADR-0009): <Linux|macOS|iOS> từ DD/MM/YYYY` vào `docs/ARCHITECTURE.md`, gửi phiếu để
+   phiên điều phối ghi vào ADR-0009 mục 4.
+5. **Khả năng chuyển giữ từ đầu**: lõi không phụ thuộc nền tảng, `MUST NOT` gọi API riêng một hệ điều hành ở lõi; định danh
+   (`com.tsumind.<x>`, bundle id) chốt sẵn để sau này không phải đổi (bẫy `TSUMIND_MIGRATION.md` 0.5.1). Mã `ios/`/`macos/`/`linux/`
+   đã có `MAY` giữ trong repo, không dựng.
+6. Ngoại lệ thứ tự (vd. sản phẩm chỉ có ý nghĩa trên điện thoại) ⇒ chủ dự án quyết, ghi vào ADR-0009 mục 4.
+
 ## 6. Quy trình trước khi khởi tạo project
 
-Mọi project mới `MUST` đi hết 7 bước sau **trước khi** viết dòng mã đầu tiên:
+Mọi project mới `MUST` đi hết 8 bước sau **trước khi** viết dòng mã đầu tiên:
 
 1. **Xác định loại project**: Website / Di động / Desktop-Công cụ.
 2. **Xác định ràng buộc nghiệp vụ**: dữ liệu ở mức phân loại nào? có yêu cầu
    thời gian thực không? đội hiện có kỹ năng gì? vòng đời dự kiến bao lâu?
-3. **Chọn ngôn ngữ/framework** theo bảng mục 2, ưu tiên mức ⭐.
+3. **Chọn ngôn ngữ/framework** theo bảng mục 2 và bảng định hướng mục 5.2, ưu tiên mức ⭐; xác định
+   **thứ tự nền tảng** theo mục 5.3 (Website → Windows → Android; nền tảng đang dừng ghi "chờ chủ dự án ấn định").
 4. **Đối chiếu hạn mức 0 đồng** theo [`FREE_TIER_STACK.md`](FREE_TIER_STACK.md)
    mục 4 - trả lời đủ 6 câu hỏi ở đó.
 5. **Ghi quyết định** vào `docs/ARCHITECTURE.md`: đã chọn gì, vì sao, đã cân
    nhắc phương án nào khác.
 6. **Khởi tạo cấu trúc chuẩn** theo [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md)
    và checklist khởi tạo tại [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) mục 10.1.
-7. **Rà soát bởi ít nhất một người hoặc agent khác** trước khi merge cấu trúc
+7. **Viết `docs/THREAT_MODEL.md`** bản đầu (mục 5.2 điểm 5) và đăng ký website sản phẩm `<ten>.tsumind.com` với
+   bố cục riêng (`PRODUCT_POLICY.md` mục 5.1).
+8. **Rà soát bởi ít nhất một người hoặc agent khác** trước khi merge cấu trúc
    khởi tạo vào nhánh chính.
 
 ---
@@ -259,6 +341,10 @@ Dùng trước khi khởi tạo hoặc rà soát một project mới:
 
 - [ ] Đã xác định đúng loại project (Website / Di động / Desktop-Công cụ).
 - [ ] Đã tra bảng mục 2 và chọn ngôn ngữ/framework phù hợp.
+- [ ] Ngôn ngữ mạnh đúng mục 5.2: `strict`, cảnh báo = lỗi trong CI, mã mới đọc dữ liệu không tin cậy an toàn bộ nhớ + fuzz,
+      Rust `forbid(unsafe_code)` ở lõi, định dạng/giao thức mới có số phiên bản + tên thuật toán.
+- [ ] `docs/ARCHITECTURE.md` có mục "Nền tảng" (Website → Windows → Android, ngày qua cổng Windows, dòng `Lịch nền tảng (ADR-0009)` nếu chủ dự án đã ấn định); CI không dựng macOS/iOS/đóng gói Linux khi chưa có lịch (mục 5.3).
+- [ ] Có `docs/THREAT_MODEL.md` và website sản phẩm riêng (`PRODUCT_POLICY.md` mục 5.1).
 - [ ] Lựa chọn đã ghi vào `docs/ARCHITECTURE.md` kèm lý do và phương án thay thế.
 - [ ] Đã đối chiếu hạn mức 0 đồng và ghi mục "Hạn mức đang dùng".
 - [ ] Đã phân loại dữ liệu theo `SECURITY_BASELINE.md` mục 2.
@@ -275,4 +361,5 @@ Dùng trước khi khởi tạo hoặc rà soát một project mới:
 `frontend` `backend` `mobile-app` `ios` `android` `swift` `kotlin` `flutter`
 `dart` `react-native` `desktop-app` `electron` `tauri` `tools` `automation`
 `python` `typescript` `javascript` `java` `csharp` `php` `cpp` `rust` `go`
-`quy-uoc-trung-tam` `tsudev-standards` `ai-agent-guideline`
+`quy-uoc-trung-tam` `tsudev-standards` `ai-agent-guideline` `ngon-ngu-manh` `an-toan-bo-nho`
+`kien-truc-bao-mat` `giai-doan-nen-tang` `windows-truoc` `android-truoc`

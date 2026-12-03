@@ -214,19 +214,31 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 
 ## Phase NN1-UT1 - Đồng bộ bộ quy ước v12 + khai báo nền tảng/website (phiếu NN1, UT1)
 
-- [ ] `./scripts/sync-standards.sh --ref <nhãn mới nhất >= v12.1.0>` hai lượt; đọc CHANGELOG 10.8 -> 12.x "Hướng dẫn nâng cấp";
-      `check-standards.sh` đạt (chú ý 5f egress = LƯU Ý tới Phase NB1, 5g không job `macos-*`).
-- [ ] `docs/ARCHITECTURE.md`: mục "Nền tảng" (Website -> Windows; Android: không áp dụng cho công cụ phân vùng Windows - ghi lý do;
-      Linux/macOS/iOS: tạm dừng, chờ chủ dự án ấn định) + ngày đạt cổng Windows; mục "Website sản phẩm" (host, kiểu hero, thứ tự khối,
-      điểm nhấn riêng) + đối chiếu khối bắt buộc `PRODUCT_POLICY.md` 5.1 điểm 4-5.
-- [ ] `AGENTS.md` B.1: dòng "Nền tảng theo giai đoạn", "Website sản phẩm", "Token nền tảng" (tầng 1 `cloudflare-tsumind-workers.env`,
-      `account_id` ghim trong `website/wrangler.jsonc`; đích tầng 0 = Phase TK1-0).
-- [ ] Đối chiếu 6 quy tắc `LANGUAGE_SELECTION.md` 5.2 (C# nullable + cảnh báo = lỗi, fuzz bộ đọc GPT/MBR đã có, THREAT_MODEL, định
-      dạng mang phiên bản) - khoảng trống thành mục Phase.
-- [ ] Website: khối nền tảng "Có trên Windows" / nền tảng khác "tạm dừng", lệnh `winget`/`scoop` có nút sao chép.
-- [ ] Điền mục Kết quả phiếu NN1, UT1; nhắn phiên điều phối.
+- [x] `./scripts/sync-standards.sh --ref v12.3.0` ba lượt (lượt hai báo script sync cũ ⇒ chép bản trung tâm rồi chạy lại); CHANGELOG
+      10.8 -> 12.3 đã đọc; `check-standards.sh` đạt (LƯU Ý 5e `app-integrity.json` + 5f egress tới Phase NB1; 5g, 5h ĐẠT).
+- [x] `docs/ARCHITECTURE.md` mục 8 "Nền tảng" (Website -> Windows; Android/iOS không áp dụng; Linux/macOS tạm dừng; checklist cổng
+      Windows, chưa đạt), mục 9 "Website sản phẩm" + bảng đối chiếu 5.1 điểm 4-5, mục 10 đối chiếu 5.2.
+- [x] `AGENTS.md` B.1: "Thứ tự nền tảng", "Website sản phẩm", "Token nền tảng".
+- [x] Đối chiếu 6 quy tắc 5.2: C# đạt; khoảng trống duy nhất là website TypeScript strict ⇒ Phase WEB1.
+- [x] Website: khối "Nền tảng" ở trang chủ (Có trên Windows / Linux, macOS tạm dừng / Android, iOS không áp dụng) + lệnh Scoop có nút
+      sao chép (trang chủ + `/tai-ve/`, logic trong `public/theme.js`); winget ghi "chờ kho duyệt" tới khi merge.
+- [x] Điền mục Kết quả phiếu NN1, UT1; nhắn phiên điều phối.
 
 **Nghiệm thu**: PR xanh; `check-standards.sh` đạt; hai phiếu ĐÓNG.
+
+## Phase WEB1 - Khoảng trống website theo PRODUCT_POLICY 5.1 + LANGUAGE_SELECTION 5.2 (từ đối chiếu NN1)
+
+- [ ] `website/tsconfig.json` kế thừa `astro/tsconfigs/strictest` (hoặc `strict` + `noUncheckedIndexedAccess`), `astro check` vào
+      `npm run build`/CI, sửa hết lỗi trước khi bật (PR riêng nếu nhiều).
+- [ ] JSON-LD `SoftwareApplication` (tên, hệ điều hành Windows 10/11, giá 0, phiên bản mới nhất, liên kết tải) ở trang chủ + `/tai-ve/`;
+      cổng `check-dist` cho phép `<script type="application/ld+json">` (đã miễn trong bộ lọc).
+- [ ] Khối "Câu hỏi thường gặp" (`<details>`, không JS) trên trang chủ, nội dung từ README.
+- [ ] Hero có hình: ảnh GUI Sáng/Tối (đã có ở `/tai-ve/`) cạnh bảng thao tác, giữ LCP <= 2,5 s.
+- [ ] 301 `/privacy` -> `/quyen-rieng-tu/`, `/terms` -> `/dieu-khoan/` trong `worker/chuan-hoa-url.mjs` + test.
+- [ ] `hreflang` vi/en: cần bản tiếng Anh - hỏi chủ dự án phạm vi trước khi làm.
+- [ ] winget merge ⇒ thêm `winget install --id tsudev.TsuDisk -e` (đổi id theo TM7b) vào `NenTang.astro` + `/tai-ve/`.
+
+**Nghiệm thu**: `npm run build` + mọi `check:*` đạt; `ARCHITECTURE.md` mục 9/10 hết ❌.
 
 ## Phase TM7a - Đổi tên hiển thị + mã TsuDEV -> TsuMIND (phiếu TM7 B0-B7)
 

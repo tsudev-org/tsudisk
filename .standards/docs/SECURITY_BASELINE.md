@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm tsudev (v3.3.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm tsudev (v3.7.1)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -255,6 +255,8 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
 - `MUST` mặc định từ chối: endpoint mới không khai quyền thì không ai vào được.
 - `SHOULD` bật xác thực hai lớp (2FA/TOTP) cho tài khoản quản trị. Với GitHub,
   `MUST` bật 2FA cho mọi thành viên có quyền ghi.
+- `MUST` giao quyền duyệt/bỏ qua trên GitHub (`CODEOWNERS`, ruleset bypass) cho **team của org**, không cho tên người; tài khoản
+  chỉ dùng để giữ tên cũ `MUST NOT` có quyền ghi (D-19, `GIT_WORKFLOW.md` mục 7).
 
 ---
 
@@ -385,6 +387,8 @@ Theo đúng thứ tự này, **không đảo thứ tự**:
 - [ ] Cài hook `gitleaks` theo mục 4.1.
 - [ ] Chạy `scripts/sync-standards.sh` để kéo bộ quy ước và ghi `.standards-version`.
 - [ ] Phân loại dữ liệu theo mục 2, ghi vào `docs/ARCHITECTURE.md`.
+- [ ] Token nền tảng theo mục 12.6: dùng token tầng 1 sẵn có, KHÔNG tạo `<repo>-<nền tảng>.env` trừ tiêu chí tầng 2;
+      ghim `account_id`/`project_ref`; deploy production qua CI (tầng 0) ngay từ đầu.
 
 ### 10.2. Trước mỗi commit
 
@@ -497,11 +501,11 @@ thư mục dự án** (`~/.config/**`, `~/.ssh/**`, tệp token ở thư mục n
 | Hạng mục | Yêu cầu |
 | --- | --- |
 | Quyền | Tệp bí mật `600`, thư mục chứa bí mật `700`, chủ sở hữu là tài khoản người dùng. `MUST NOT` nới quyền (`644`, `755`, `777`) |
-| Vị trí | Ngoài repo: `~/.config/tsudev/<tên>.env`. Trong repo chỉ `.env*`, `.dev.vars*` đã gitignore. `MUST NOT` nằm trong mã nguồn, test, tài liệu, log, ảnh chụp màn hình, `artifacts` CI |
+| Vị trí | Ngoài repo: `~/.config/tsumind/<tên>.env` (thư mục cũ `~/.config/tsudev/` chỉ còn tới khi chuyển xong - TM-L), đặt tên theo tầng ở mục 12.6. Trong repo chỉ `.env*`, `.dev.vars*` đã gitignore. `MUST NOT` nằm trong mã nguồn, test, tài liệu, log, ảnh chụp màn hình, `artifacts` CI |
 | Hệ tệp | Bí mật dạng rõ chỉ trên hệ tệp Linux. `MUST NOT` lưu bản rõ trên `/mnt/<ổ Windows>` (NTFS bỏ qua `chmod`, mọi tiến trình Windows đọc được), thư mục đồng bộ đám mây, ổ USB |
 | Định dạng | `KEY=VALUE`, một tệp một mục đích, tên biến nói rõ phạm vi (`CLOUDFLARE_DNS_TOKEN`, không `TOKEN`) |
 | Sao lưu | Ra ngoài máy `MUST` mã hoá trước (`age -p` -> `.age`; hoặc kho mật khẩu). Khoá ký phát hành (updater, keystore, code signing) `MUST` có ít nhất 1 bản sao lưu mã hoá ngoài máy |
-| Phạm vi | Token tối thiểu quyền (một zone, một repo, một quyền), có hạn khi nền tảng cho phép; token tạm (sửa DNS một lần...) thu hồi ngay khi xong |
+| Phạm vi | Token tối thiểu quyền, phân tầng theo (tài khoản × nhóm quyền) - mục 12.6, ADR-0003. Token riêng dự án CHỈ khi nền tảng cô lập được theo tài nguyên (bucket, zone, repo, domain, khoá dự án), dự án ở tài khoản khác/khách, hoặc dữ liệu cá nhân production. Hạn bắt buộc: ghi production <= 30 ngày, còn lại <= 90 ngày, không token vô hạn; token tạm (sửa DNS một lần...) thu hồi ngay khi xong |
 | Production/CI | Kho bí mật nền tảng (`wrangler secret`, GitHub Actions secrets, Render/Vercel env); CI ưu tiên OIDC/thông tin xác thực ngắn hạn thay token dài hạn |
 
 **Thi hành bằng máy** (bộ hook `scripts/agent-hooks/`): `PostToolUse` tự `chmod 600` tệp bí mật vừa được ghi (công cụ
@@ -533,7 +537,76 @@ suất và chống lạm dụng mọi API công khai; mã hoá khi truyền và 
 thời - `MUST` dừng, viết ADR nêu rủi ro và chờ chủ dự án duyệt. Phát hiện điểm yếu kiến trúc ngoài task: báo theo mục 12
 ý 7, không tự sửa ngoài phạm vi.
 
+Sự cố CI/GitHub (Actions, Webhooks) **không** phải lý do nới lớp bảo vệ: `MUST NOT` `gh pr merge --admin`, thêm `bypass_actors`, tắt
+check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằng `workflow_dispatch` (`GIT_WORKFLOW.md` 4.6) hoặc chờ khôi phục (v3.7.1).
+
+### 12.5. Tài khoản phê duyệt trên máy agent (MUST - DUY1 01/12/2026, sửa bởi ADR-0005 02/12/2026)
+
+- Tài khoản người duyệt (`nguyentrangtinhsu`, vai trò `nguoi-duyet`) ĐƯỢC đăng nhập trong `gh` trên máy agent (chủ dự án chọn,
+  ADR-0005) nhưng `MUST NOT` là tài khoản active, `MUST NOT` ở git credential, trình duyệt hay công cụ khác agent điều khiển. Tài
+  khoản có 2FA; chủ dự án duyệt tệp nhạy cảm trên web/GitHub Mobile.
+- Agent chỉ Approve bằng tài khoản đó trong rào chắn ADR-0005 (PR tác giả `agent`, check xanh, đã đọc toàn diff, không tệp nhạy cảm
+  theo `kiem-tai-khoan-may.sh --tep-nhay-cam`, không phải cổng bản quyền). `MUST NOT` Request changes, tạo PR, push, gộp hay sửa
+  cài đặt bằng nó; `MUST NOT` Approve PR do chính nó hay tài khoản ngoài máy tạo.
+- `kiem-tai-khoan-may.sh` báo tài khoản lạ hoặc active không phải `agent` ⇒ dừng tự gộp/duyệt, báo chủ dự án theo mục 12.3 (có thể là
+  dấu hiệu máy bị chiếm). Đảo lại khi cần: `gh auth logout --user nguyentrangtinhsu` + Revoke "GitHub CLI" ở Authorized OAuth Apps.
+- Giảm lượt duyệt chỉ bằng cơ chế TẤT ĐỊNH chạy trong CI với cấu hình ở nhánh gốc (`doi_ten_duoc_phep`, `templates/ban-quyen/`),
+  không bằng bypass ruleset hay tài khoản agent trong danh sách duyệt.
+- Ruleset không đòi review (0 lượt): agent được tự merge PR do chính tài khoản agent của máy tạo khi mọi check xanh, theo rào chắn
+  ADR-0002 (`AGENT_PROTOCOL.md` mục 6.3). Đó không phải "Approve thay": không tài khoản nào đóng vai người duyệt.
+  Tài khoản người duyệt đăng nhập nhưng không active, kiểm bằng `scripts/kiem-tai-khoan-may.sh` (ADR-0004, ADR-0005).
+
+
+### 12.6. Phân tầng thông tin xác thực nền tảng (MUST - ADR-0003 ĐÃ CHẤP NHẬN 02/12/2026)
+
+> Hiệu lực từ 02/12/2026: [ADR-0003](adr/0003-pham-vi-token-theo-tai-khoan-nhom-quyen.md) ĐÃ CHẤP NHẬN (chủ dự án merge PR #134, v10.11.0).
+> Áp cho MỌI dự án. Khoá ký phát hành (updater, keystore, code signing, GPG kho gói) ngoài phạm vi - theo mục 12.3 ý 4.
+
+| Tầng | Dùng cho | Nơi giữ, đặt tên | Bắt buộc |
+| --- | --- | --- | --- |
+| 0 - CI (đích chuẩn) | Deploy production khi merge `main` | Environment secret `production` của TỪNG repo; `MUST NOT` org secret dùng chung cho token ghi | `environment: production` chỉ nhánh `main`; repo có dữ liệu cá nhân production thêm required reviewer là chủ dự án; action ghim SHA; OIDC/ngắn hạn khi nền tảng hỗ trợ; token CI tách khỏi token máy agent |
+| 1 - Máy agent | Việc thường ngày trên máy, deploy xem trước/khẩn cấp | `~/.config/tsumind/<nen-tang>-<tai-khoan>-<nhom-quyen>.env` (vd. `cloudflare-tsumind-pages.env`) | Token sở hữu bởi account khi nền tảng có (Cloudflare Account API token); ghi production <= 30 ngày, còn lại <= 90 ngày; lọc IP khi được; nhóm ghi/xoá hạ tầng nhạy (DNS, WAF, Access, ruleset) chỉ phiên điều phối dùng |
+| 2 - Theo dự án | Chỉ khi: nền tảng cô lập được theo tài nguyên (R2 bucket, zone, repo GitHub, domain Resend, khoá dự án Supabase/Neon); HOẶC dự án ở tài khoản khác/khách (`ubnd*`, `wedding-sumy`...); HOẶC dữ liệu cá nhân production chưa lên tầng 0 | `~/.config/tsumind/<repo>-<nền tảng>.env`, ghi lý do trong `AGENTS.md` của repo | Không gộp token khách vào token TsuMIND; ghim tài khoản, `--kiem`, hạn ngắn như tầng 1 |
+| 3 - Chỉ đọc | `--kiem`, giám sát, kiểm kê | `~/.config/tsumind/<nen-tang>-<tai-khoan>-doc.env` | Chỉ quyền đọc; hạn <= 90 ngày |
+
+1. Nền tảng chỉ cấp quyền theo cả tài khoản (Cloudflare Pages/Workers/D1, Vercel, Render...) `MUST NOT` tạo token riêng dự án chỉ để
+   "cô lập" - dùng tầng 1. Chưa đo được phạm vi cô lập của nền tảng ⇒ coi như không cô lập được (tầng 1), vẫn tách nhóm quyền.
+2. Script deploy `MUST` đọc theo thứ tự tầng 2 (nếu có lý do) → tầng 1, ghim `account_id`/`project_ref` trong repo, chạy `--kiem`
+   chỉ đọc trước khi ghi và báo lỗi khi tài khoản của token khác giá trị ghim; `MUST NOT` dựa vào phiên đăng nhập chung
+   (`wrangler login`, `vercel login`...); GitHub chọn tài khoản theo lệnh `GH_TOKEN=$(gh auth token --user <tk>) <lệnh>`.
+3. Agent `MUST NOT` tự tạo/xoay token nền tảng (chủ dự án tạo theo ADR-0003). Gộp token cũ: chuyển chỗ dùng sang token tầng mới +
+   kiểm chứng TRƯỚC, rồi mới thu hồi token cũ - không gián đoạn dịch vụ.
+4. Sổ hạn (HT1): mỗi token có hạn `MUST` có một dòng trong sổ hạn của máy `~/.local/share/tsumind/so-han.tsv` (CHỈ siêu dữ liệu:
+   tệp, biến, nền tảng, dự án, quyền, ngày tạo, ngày hết hạn; `MUST NOT` giá trị, vài ký tự đầu/cuối hay id token), ghi bằng
+   `python3 ~/.claude/hooks/so-han.py them ...`. Ngày nhắc = hết hạn - 14 ngày; hook đầu phiên nhắc khi tới ngày nhắc, khi đã hết
+   hạn, hoặc khi token không có hạn. Tạo lại/Roll token ⇒ sửa sổ cùng lúc và sinh lại lịch (`so-han.py ics`). Hạn đo bằng API chỉ
+   đọc (vd. Cloudflare `tokens/verify` → `expires_on`); nền tảng không trả hạn ⇒ ghi `khong-ro`, chủ dự án điền theo bảng điều khiển.
+
+### 12.7. Kho bí mật có CLI cho máy agent (MUST - ADR-0007, 02/12/2026, v3.6.0)
+
+> [ADR-0007](adr/0007-kho-bi-mat-cli-may-agent.md): Bitwarden Secrets Manager (gói Free, máy chủ US) là **nguồn gốc** của token nền tảng
+> tầng 1-3 (mục 12.6) - thêm tầng NẠP, không đổi cách phân tầng. Công cụ + hướng dẫn: `scripts/kv/README.md`.
+
+1. Agent `MUST` dùng kho chỉ qua `tsu-kv` (`kiem`, `liet-ke`, `chay`, `nap`, `so-sanh`); `MUST NOT` gọi `bws secret ...`/`bws run`
+   trực tiếp (`bws secret list` in CẢ giá trị), `MUST NOT` đặt access token vào argv (`bws -t`). Hook `noleak-guard` thi hành.
+2. Ưu tiên `tsu-kv chay <bo> -- <lệnh>` (biến chỉ sống trong tiến trình con); chỉ `tsu-kv nap` khi công cụ bắt buộc đọc tệp.
+3. Machine account `MUST` chỉ có quyền **đọc**, theo 3 nhóm (`may-agent-doc`, `may-agent-ghi`, `may-dieu-phoi`); access token hạn
+   <= 90 ngày, tệp `~/.config/tsumind/bws-<tai-khoan>.env` 600 trên ổ Linux, có dòng sổ hạn. Chủ dự án nhập bằng `tsu-kv dat-khoa`
+   (terminal riêng, nhập ẩn); agent `MUST NOT` nhập/tạo/sửa access token hay bí mật trong kho, `MUST NOT` giữ mật khẩu chính Bitwarden.
+4. Token mới tạo/xoay: chủ dự án dán thẳng vào kho (giao diện web); clipboard (`tsu-nhan-bi-mat`) chỉ là đường dự phòng.
+5. `MUST NOT` đưa lên kho: khoá ký phát hành (updater, keystore, code signing, GPG kho gói), token ghi production của CI tầng 0, bí
+   mật dự án tài khoản khách. Nghi lộ access token ⇒ Revoke trên web + phiếu XK + xoay token nền tảng trong nhóm đó (mục 12.3).
+6. Mật khẩu chính Bitwarden + mã khôi phục 2FA của chủ dự án ở KeePassXC (kho của người, ngoại tuyến).
+
 ---
+
+### 12.8. Sản phẩm không có đường dữ liệu ra internet (MUST - ADR-0008, 02/12/2026, v3.7.0)
+
+Mọi sản phẩm chỉ dùng mạng theo danh sách đóng E1-E5 của [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md): kiểm bản kê phiên bản có
+chữ ký, tải gói đã ký, cơ chế cửa hàng, mạng nội bộ (`LOCAL_SYNC.md`), ngoại lệ chức năng chính có ADR repo + chủ dự án duyệt. Không tài
+khoản, telemetry, báo lỗi qua mạng, chứng thực gửi máy chủ, SDK bên thứ ba có mạng, phông/CDN lúc chạy. Thi hành: `network-egress.json` +
+`check-network-egress.sh` (cổng `check-standards.sh` 5f) + test chế độ máy bay + đo proxy trước phát hành. Agent thấy mã/PR thêm đường
+mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu bảo mật - mục 12.4).
 
 ## 13. Tài liệu liên quan
 

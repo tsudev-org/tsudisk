@@ -284,3 +284,14 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
   .bang--bang-chung th, .bang--bang-chung th[scope="row"], .bang--bang-chung td { min-width: 0; display: block; border: 0; padding: 0.2rem 0.8rem; overflow-wrap: anywhere; }
   .bang--bang-chung td::before { content: attr(data-nhan) ": "; color: var(--text-muted); }
 }
+
+/* Khối Nền tảng (trang chủ, PRODUCT_POLICY 5.1 điểm 4): ba hàng trạng thái, chỉ Windows mang màu nhấn. */
+.nen-tang { list-style: none; padding: 0; margin: 1rem 0 1.5rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+.nen-tang li + li { margin-top: 0; }
+.nen-tang__muc { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.15rem; background: var(--bg-surface); }
+.nen-tang__muc h3 { margin: 0 0 0.25rem; font-size: 1.02rem; }
+.nen-tang__muc p { margin: 0; color: var(--text-secondary); font-size: 0.94rem; }
+.nen-tang__muc--co { border-color: var(--border-control); }
+.nen-tang__trang-thai { font-weight: 600; color: var(--text-primary); }
+.nen-tang__muc--co .nen-tang__trang-thai { color: var(--text-link); }
+.cai-lenh__chu-thich { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--text-muted); }
