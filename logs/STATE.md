@@ -9,6 +9,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] Phiếu `20261203-RQ1-tsudisk` (điều phối đặt 03/12, chưa commit): rà quét sau bảo mật theo ADR-0011 bộ quy ước v13 (chờ chủ dự án
+      duyệt tsumind-standards#198) - mục 8: Reopen 2 cảnh báo Scorecard Code-Review/Branch-Protection đã dismiss, sửa bằng ruleset;
+      báo điều kiện ADR-0011 2.4. Làm thành Phase riêng sau khi v13.0.0 phát hành. Phiếu LO3 (APP_INTEGRITY 2.2) HOÀN THÀNH ở v13.
 - [ ] winget-pkgs#489979 (26.11.2601) chờ moderator. (PAT winget cũ đã xoá - sự cố 26/11 ĐÓNG.)
 - [ ] Bản phát hành kế tiếp mang `quet-rac` + cửa sổ Tài khoản + `xoa-tai-khoan` (CHANGELOG "Chưa phát hành") - phát hành SAU Phase
       NB1 (bỏ tài khoản, cổng phiên bản không cần đăng nhập) để không phát hành rồi lại gỡ.
