@@ -9,8 +9,10 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] winget-pkgs#489979 (26.11.2601) chờ moderator. (PAT winget cũ đã xoá - sự cố 26/11 ĐÓNG.)
-- [ ] Phase UI2-B kế tiếp (mỗi ngữ cảnh một Phase). Bản phát hành kế tiếp mang cửa sổ Tài khoản + `xoa-tai-khoan`
-      (CHANGELOG "Chưa phát hành").
+- [ ] Bản phát hành kế tiếp mang `quet-rac` + cửa sổ Tài khoản + `xoa-tai-khoan` (CHANGELOG "Chưa phát hành") - phát hành SAU Phase
+      NB1 (bỏ tài khoản, cổng phiên bản không cần đăng nhập) để không phát hành rồi lại gỡ.
+- [ ] 👤 PR Dependabot #101-#104 (tài khoản bot): xem thống kê cuối phiên 21, chờ chủ dự án quyết.
+- [ ] 👤 Token CI Cloudflare cho Phase TK1-0 (Workers Scripts + Routes:Edit, Environment `production` chỉ `main`, hạn <= 30 ngày).
 - [ ] winget-pkgs#490479 (26.11.2701) chờ moderator; 26.11.2702: winget-pkgs#490487.
 - [ ] Phase NN1-UT1, TM7a, TM7b, NB1 (⚠ chủ dự án duyệt ADR-0014), WR1, TK1-0 (👤 token CI) - `docs/PLAN.md`.
 - [ ] 👤 GitHub Scorecard + 77 nhánh cũ trên remote (DD2, lệnh xoá bị chặn quyền).
@@ -34,6 +36,11 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 03/12/2026 (phiên 21) - Phase UI2-B XONG: #100 (`650e313`, tự merge theo ADR-0002, CI xanh) gồm `quet-rac` ADR-0013, hoạ tiết nền
+  thẻ, deploy token tầng 1 (`website/scripts/deploy.sh --kiem`, `account_id` ghim) + gắn `disk.tsumind.com`; E2E GUI giữ ảnh/nhật ký khi
+  đỏ (G6). Website `deploy-2026.12.03.1`: hai host 200, nội dung trùng (TMD1). DD2/DD3/UI2 ĐÓNG; Phase mới NN1-UT1..TK1-0 vào PLAN.
+  Chủ dự án chốt: cổng phiên bản không cần đăng nhập. GitHub Actions sự cố ~1 giờ (AKB LES-20261203-0154).
 
 - 27/11/2026 (phiên 20) - Phase UI2-B: hoạ tiết nền thẻ theo thể loại (lưới chấm/sọc chéo/giấy kẻ, CSS thuần) + rà 3 khổ × Sáng/Tối; cổng a11y/theme/tốc độ đạt. Chờ deploy. DD3: đã dọn 67 GB đầu ra build trong Ubuntu (142 -> 83 GB); chờ 👤 chạy `thu-nho-wsl.cmd` để co VHDX.
 

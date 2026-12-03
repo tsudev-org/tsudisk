@@ -60,7 +60,28 @@ ghi web nào** - không ai gắn thì mục B9 của phiếu TM7 kẹt mãi ở 
 
 ## 5. Kết quả xử lý (agent repo `tsudisk` điền)
 
--
+- 03/12/2026 (phiên 21): `website/wrangler.jsonc` khai đủ `disk.tsumind.com` + `disk.tsudev.com` (`TMNC-EXCEPTION`), `account_id` ghim;
+  script `website/scripts/deploy.sh` (token tầng 1 `cloudflare-tsumind-workers.env`, `--kiem` chỉ đọc). #100 (`650e313`), deploy
+  `deploy-2026.12.03.1` (Worker version `b17037d9`).
+- Đo P1-T40 (03/12/2026): 
+
+  | Host | Mã | Chứng chỉ | Header (HSTS, CSP, nosniff, Referrer, Permissions) | Nội dung |
+  | --- | --- | --- | --- | --- |
+  | disk.tsumind.com | 200 | `DNS:disk.tsumind.com` | đủ | SHA-256 trang chủ trùng host cũ |
+  | disk.tsudev.com | 200 (như trước) | `DNS:disk.tsudev.com` | đủ | - |
+
+  `tsumind-infra/scripts/check-hosts.sh disk`: ĐẠT.
+- Lưu ý cho phiên điều phối: header HSTS do Worker của repo này trả, CÓ `preload` (từ trước TMD1). Phiếu nói "HSTS do zone quyết - không
+  tự thêm preload": không gỡ ngay (hạ HSTS là thay đổi bảo mật) - xin phiên điều phối chốt; repo sẽ làm theo ở Phase TM7b.
+- **Danh sách miễn trừ 301** (đường bản ĐÃ CÀI còn gọi host cũ):
+  - `tsudev.com/.well-known/tsudev/versions.json` + `.sig` - cổng phiên bản (E1) của mọi bản >= 26.11.2701. **BẮT BUỘC miễn trừ** (hoặc
+    301 giữ nguyên nội dung + chữ ký: HttpClient .NET theo 301 cho GET, nhưng không đổi được hành vi bản cũ nếu lỗi).
+  - `tsudev.com/oidc/auth`, `/oidc/token` (POST - 301 làm gãy), `/oidc/jwks`, `/api/me/entitlements` - đăng nhập Pro của bản đã phát hành
+    (sẽ bỏ ở Phase NB1 theo ADR-0008, nhưng bản cũ còn gọi).
+  - `disk.tsudev.com/*` (trang chủ, `/ban-quyen/` trong manifest winget cũ): chỉ liên kết mở bằng trình duyệt ⇒ 301 an toàn.
+- B9 TM7 (đổi canonical/og:url/sitemap sang host mới qua một chỗ cấu hình): Phase TM7b trong `docs/PLAN.md` (host mới đã 200).
+- **Trạng thái**: phần gắn tên miền XONG; B9 chuyển Phase TM7b.
+
 
 ## Ghi chú phiên điều phối (01/12/2026, TMD1)
 

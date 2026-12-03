@@ -206,9 +206,11 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 - [x] Hoạ tiết nền thẻ theo thể loại (phiếu `20261125-UI2` mục 3): tính năng = lưới chấm, cam kết = sọc chéo, ba bước = giấy kẻ; CSS thuần, chỉ token, mờ dần về phía chữ, nền pha 4% sắc nhấn. Không đổi hex/font chung.
 - [x] Rà bằng Playwright: 3 khổ (1280/768/375) × Sáng/Tối đã chụp, không tràn ngang; `check:a11y` 0 lỗi, `check:theme` 0 lỗi, `check:toc-do` 11 trang đạt (LCP tối đa 1,74 s, CLS <= 0,015; trang chủ LCP 1,49 s).
 
-- [ ] PR #100 gộp + deploy website (kèm `disk.tsumind.com`) + phiếu UI2 ĐÓNG.
+- [x] PR #100 gộp (`650e313`) + deploy `deploy-2026.12.03.1` (disk.tsumind.com + disk.tsudev.com, 200, nội dung trùng) + phiếu UI2 ĐÓNG.
 
 **Nghiệm thu**: ảnh trước/sau, số đo; deploy website; phiếu UI2 ĐÓNG.
+
+✅ Nghiệm thu 03/12/2026 (phiên 21, #100 CI xanh mọi job).
 
 ## Phase NN1-UT1 - Đồng bộ bộ quy ước v12 + khai báo nền tảng/website (phiếu NN1, UT1)
 
