@@ -11,7 +11,6 @@
 - [ ] winget-pkgs#489979 (26.11.2601) chờ moderator. (PAT winget cũ đã xoá - sự cố 26/11 ĐÓNG.)
 - [ ] Bản phát hành kế tiếp mang `quet-rac` + cửa sổ Tài khoản + `xoa-tai-khoan` (CHANGELOG "Chưa phát hành") - phát hành SAU Phase
       NB1 (bỏ tài khoản, cổng phiên bản không cần đăng nhập) để không phát hành rồi lại gỡ.
-- [ ] 👤 PR Dependabot #101-#104 (tài khoản bot): xem thống kê cuối phiên 21, chờ chủ dự án quyết.
 - [ ] 👤 Token CI Cloudflare cho Phase TK1-0 (Workers Scripts + Routes:Edit, Environment `production` chỉ `main`, hạn <= 30 ngày).
 - [ ] winget-pkgs#490479 (26.11.2701) chờ moderator; 26.11.2702: winget-pkgs#490487.
 - [ ] Phase NN1-UT1, TM7a, TM7b, NB1 (⚠ chủ dự án duyệt ADR-0014), WR1, TK1-0 (👤 token CI) - `docs/PLAN.md`.
@@ -36,6 +35,12 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 03/12/2026 (phiên 21, chủ dự án ủy quyền) - Dọn sạch bảo mật repo: Dependabot #101 gộp, #102/#103/#107 gom vào #108 (một vòng CI);
+  vá GHSA-37g9-w4hg-h9qr (`overrides.ws = 8.23.1`, `npm audit` 0); Scorecard Pinned-Dependencies (`deploy.sh` bỏ `curl | node`); 4 cảnh
+  báo quy trình dismiss có lý do (`docs/THREAT_MODEL.md` 3.4). Kết quả: 0 code scanning / 0 Dependabot / 0 secret / 0 PR mở. Secret
+  scanning non-provider + validity checks: cần gói GitHub Secret Protection (trả phí) - chưa bật. Phiếu toàn hệ `tsumind-standards`
+  `20261203-RQ1` (điều phối nhận, PR #197).
 
 - 03/12/2026 (phiên 21) - Phase UI2-B XONG: #100 (`650e313`, tự merge theo ADR-0002, CI xanh) gồm `quet-rac` ADR-0013, hoạ tiết nền
   thẻ, deploy token tầng 1 (`website/scripts/deploy.sh --kiem`, `account_id` ghim) + gắn `disk.tsumind.com`; E2E GUI giữ ảnh/nhật ký khi
