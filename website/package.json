@@ -27,5 +27,8 @@
     "playwright": "1.65.1",
     "sharp": "0.35.6",
     "wrangler": "4.169.1"
+  },
+  "overrides": {
+    "ws": "8.23.1"
   }
 }

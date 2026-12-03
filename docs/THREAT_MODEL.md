@@ -47,6 +47,14 @@ Ranh giới: (A) tiến trình `tsudisk.exe` (có thể chạy quản trị) ↔
 2. Chạy `tsudisk` bằng tài khoản quản trị khác (UAC "over-the-shoulder"): phiên nằm trong `%LOCALAPPDATA%` của tài khoản
    đó - đúng hành vi DPAPI CurrentUser.
 3. Mở trình duyệt ở quyền thường cần explorer.exe làm shell; không có thì người dùng tự dán liên kết đã in.
+4. **Cảnh báo OpenSSF Scorecard về quy trình** (code scanning, đóng có lý do 03/12/2026, xem lại khi đổi quy ước):
+   - *Code-Review*, *Branch-Protection* (`main` không bắt buộc người duyệt): hệ sinh thái một chủ dự án, PR của agent tự merge
+     khi mọi check xanh (bộ quy ước ADR-0002/0004/0005); ruleset `Bao ve main` vẫn bắt PR + 6 check + cấm force-push/xoá, 0 bypass.
+     Bật "bắt buộc người duyệt" là quyết định toàn hệ - đã đề xuất cho phiên điều phối (phiếu `20261203-RQ1`).
+   - *Fuzzing*: bộ đọc dữ liệu không tin cậy (GPT/MBR thô) có fuzz test ngẫu nhiên `tests/TsuDisk.Core.Tests/GptFuzzTests.cs`
+     chạy trong CI; Scorecard chỉ nhận OSS-Fuzz/ClusterFuzzLite (chưa hỗ trợ .NET gọn) - chuyển ClusterFuzzLite + SharpFuzz khi
+     bộ quy ước có mẫu.
+   - *Maintained*: repo tạo 16/11/2026 (< 90 ngày) - tự hết sau 14/02/2027.
 
 ## 4. Phiếu rà soát bảo mật (trước khi phát hành)
 
