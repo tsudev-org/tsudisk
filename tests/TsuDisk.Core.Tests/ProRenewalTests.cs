@@ -8,6 +8,11 @@ namespace TsuDisk.Core.Tests;
 /// </summary>
 public class ProRenewalTests
 {
+    // Bo quy uoc v10.7+ doi ten he "TsuDEV" -> "TsuMIND" trong nguyen van; chuoi hien thi cua app doi o Phase TM7a (B3).
+    // Doi chieu phan con lai cua cau nguyen van; xoa hai hang nay khi TM7a doi chu "TsuDEV" trong app.
+    private const string TenMoi = "TsuMIND";
+    private const string TenCu = "TsuDEV";
+
     private static readonly DateTimeOffset Now = ProTestKit.Now;
 
     private static long Days(double d) => Now.AddDays(d).ToUnixTimeSeconds();
@@ -204,7 +209,8 @@ public class ProRenewalTests
     public void Nhac_7_6_va_cau_dinh_vi_3_7_3_khop_nguyen_van_ban_quy_uoc(AppLanguage lang)
     {
         var policy = File.ReadAllText(Path.Combine(RepoRoot(), ".standards", "docs", "PRODUCT_POLICY.md"))
-            .Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n     ", " ", StringComparison.Ordinal);
+            .Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n     ", " ", StringComparison.Ordinal)
+            .Replace(TenMoi, TenCu, StringComparison.Ordinal);
         using var _ = Loc.Use(lang);
         var (n, date) = lang == AppLanguage.Vi ? ("{n}", "{ngày}") : ("{n}", "{date}");
         Assert.Contains(ProRenewal.ReminderBody(0, date).Replace(" 0 ", $" {n} ", StringComparison.Ordinal), policy, StringComparison.Ordinal);
@@ -225,7 +231,8 @@ public class ProRenewalTests
         var policy = File.ReadAllText(Path.Combine(RepoRoot(), ".standards", "docs", "PRODUCT_POLICY.md"))
             // Runner Windows checkout voi CRLF (core.autocrlf) - chuan hoa truoc khi noi dong, neu khong test chi dat tren Linux.
             .Replace("\r\n", "\n", StringComparison.Ordinal)
-            .Replace("\n  - (en): ", " ", StringComparison.Ordinal).Replace("\n  ", " ", StringComparison.Ordinal);
+            .Replace("\n  - (en): ", " ", StringComparison.Ordinal).Replace("\n  ", " ", StringComparison.Ordinal)
+            .Replace(TenMoi, TenCu, StringComparison.Ordinal);
         using (Loc.Use(AppLanguage.Vi))
             Assert.Contains(ProRenewal.PurchaseTerms.Replace("490.000 ₫", "{giá}", StringComparison.Ordinal), policy, StringComparison.Ordinal);
         using (Loc.Use(AppLanguage.En))

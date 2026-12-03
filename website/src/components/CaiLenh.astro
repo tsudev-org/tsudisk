@@ -1,0 +1,13 @@
+---
+// Một khối lệnh cài có nút "Sao chép" (PRODUCT_POLICY 5.1 điểm 4). Nút ẩn sẵn, theme.js chỉ hiện khi trình duyệt có
+// Clipboard API (không JavaScript vẫn đọc và tự chọn được lệnh trong <pre>).
+interface Props { ten: string; lenh: string; id: string }
+const { ten, lenh, id } = Astro.props;
+---
+<div class="cai-lenh__kenh">
+  <p class="cai-lenh__ten" id={`${id}-ten`}>{ten}</p>
+  <div class="cai-lenh__khoi">
+    <pre tabindex="0" aria-labelledby={`${id}-ten`}><code id={id}>{lenh}</code></pre>
+    <button type="button" class="nut nut--phu cai-lenh__chep" data-chep={id} hidden>Sao chép<span class="an-di"> lệnh {ten}</span></button>
+  </div>
+</div>

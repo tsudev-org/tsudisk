@@ -1,7 +1,7 @@
 # PHIẾU - NN1: ngôn ngữ mạnh, nền tảng theo giai đoạn, website sản phẩm riêng (bộ quy ước v11.0.0 + v11.1.0)
 
 - **Mã phiếu**: 20261202-NN1 - **Từ**: phiên điều phối (tsumind-standards) - **Đến**: phiên repo `tsudisk`
-- **Trạng thái**: MỞ - **Gốc**: chủ dự án yêu cầu 02/12/2026; bộ quy ước phiếu `20261202-NN1`, `20261202-PH1`
+- **Trạng thái**: ĐÓNG (03/12/2026, phiên 22) - **Gốc**: chủ dự án yêu cầu 02/12/2026; bộ quy ước phiếu `20261202-NN1`, `20261202-PH1`
 - **Ưu tiên**: thường - làm sau việc đang dở; khai báo (mục 2) là PR nhỏ, phần thiếu thành Phase riêng trong `docs/PLAN.md`
 
 ## 1. Đồng bộ
@@ -38,7 +38,18 @@
 
 ## 7. Kết quả (phiên repo điền)
 
-- GĐ hiện tại / GĐ1-2-3: 
-- Website (host, kiểu hero, thứ tự khối): 
-- Khoảng trống 5.2 → Phase: 
-- PR: 
+- Đồng bộ: `v12.3.0` (ba lượt; script sync cũ được thay bằng bản trung tâm); `check-standards.sh` đạt, LƯU Ý 5e/5f để Phase NB1.
+- Nền tảng (thay "GĐ" theo v12 / ADR-0009): sản phẩm chỉ Windows - Website ✅ → Windows (đã phát hành 26.11.2702, **chưa đạt cổng
+  hoàn thiện**: winget chờ moderator, `app-integrity.json` + `network-egress.json` ở Phase NB1, bộ cài ký ở giai đoạn 3). Android/iOS
+  không áp dụng (công cụ phân vùng ổ đĩa máy tính); Linux/macOS tạm dừng, chưa có lịch. `docs/ARCHITECTURE.md` mục 8.
+- Website: `disk.tsumind.com`; hero kiểu **bảng thao tác dòng lệnh 3 bước** trên hoạ tiết thanh phân vùng SVG; khối: hero → bản ghi
+  terminal thật → lưới tính năng → 4 cam kết an toàn → Nền tảng (+ Scoop có nút sao chép) → chân trang hệ sinh thái. `ARCHITECTURE.md` mục 9.
+- Khoảng trống → Phase **WEB1** trong `docs/PLAN.md`: website TypeScript strict + `astro check` (quy tắc 5.2 điểm 1/4), JSON-LD, FAQ,
+  hero có ảnh, 301 `/privacy` `/terms`, `hreflang` (hỏi chủ dự án về bản tiếng Anh). C#: nullable + cảnh báo = lỗi, fuzz GPT, THREAT_MODEL,
+  định dạng `tsudisk-export/1` đã đạt.
+- PR: #110 (tự merge theo ADR-0002 khi xanh)
+
+## Bài học rút ra
+
+- Cổng `check-dist` chỉ cho một `<script src="/theme.js">` ⇒ tương tác nhỏ (nút sao chép) gộp vào `theme.js`, nút ẩn sẵn và chỉ hiện khi có
+  Clipboard API (không JS vẫn đọc/chọn được lệnh).

@@ -61,20 +61,24 @@ Ký hiệu: **[OWNER]** chỉ chủ dự án làm được (đăng nhập, 2FA, 
 - [x] [OWNER] Tạo API token Cloudflare có hạn, lưu `~/.config/tsudev/cloudflare-tsumind.env` (`KEY=VALUE`, 600, khoá
       `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `TSUMIND_CF_ZONE_ID`) - kiểm 28/11/2026: `active`, hết hạn
       27/12/2026, đọc được zone `tsumind.com` (active, đúng account, 0 bản ghi DNS). Đầu TM4 dò quyền ghi thật
-- [ ] [OWNER] **Cấp token Cloudflare mới** ở `~/.config/tsumind/cloudflare.env`, quyền theo `TSUMIND_MIGRATION.md` mục 0.7
-      (tệp cũ `~/.config/tsudev/cloudflare-tsumind.env` bị thu hồi trong đợt xoay 29/11, kiểm 30/11: `Invalid API Token`).
-      **Chặn mọi việc Cloudflare của TM4/TM6/TM10**
-- [ ] [OWNER] 2FA passkey; auto-renew + transfer lock; xác minh email ICANN
+- [x] [OWNER] Token Cloudflare mới `~/.config/tsumind/cloudflare.env` (30/11/2026, 600, hạn 30 ngày); bổ sung Zone WAF, Transform Rules,
+      Notifications Edit, Registrar Domains, SSL Edit `tsudev.com` (mục 0.7 `v10.7.1`). Nhập ẩn bằng `tsumind-infra/scripts/nhap-cloudflare-token.sh`
+- [x] Registrar `tsumind.com` (Cloudflare): auto-renew, transfer lock, privacy đều bật, hết hạn 27/11/2027 (kiểm API 30/11/2026).
+      `tsudev.com` ở Spaceship: `clientTransferProhibited`, hết hạn 15/08/2027 - chủ dự án CHỌN không auto-renew (30/11/2026); nhắc gia hạn tay trước 15/07/2027 nếu TM11 còn cần 301
+- [x] [OWNER] 2FA tài khoản Cloudflare (30/11/2026)
+- [ ] [OWNER] Xác minh email ICANN `tsumind.com` (nếu Registrar yêu cầu)
 - [x] Repo `tsumind-infra` dựng xong trên máy (commit `ada13dd`, 30/11/2026): `iac/zone-tsumind`, `iac/zone-tsudev`,
       `scripts/` (apply-zone kế hoạch/áp, inventory che IP gốc, verify-public, gh-snapshot/url-audit/rename-repos), test API
       giả, CI, runbook `zone-tsumind`/`org-rename`, ADR-0001 (IaC JSON + script, không xoá, gộp rule theo `ref`)
 - [x] Đẩy `tsumind-infra` lên GitHub bằng tài khoản admin org `tsudev-tsudev` đã đăng nhập trên máy (30/11/2026, CI xanh, PR #1 ảnh chụp admin).
   Repo private gói Free không tạo được ruleset (403 "Upgrade to GitHub Pro") - giống `agent-kb`; chấp nhận, chỉ admin org ghi được
-- [ ] `inventory/` P0-T02..T06 sinh bằng API (`scripts/inventory.sh`) - chờ token
-- [ ] Phần A: DNSSEC, Full (strict), TLS 1.2+/1.3, Always HTTPS, CT monitoring, WAF free + custom rules (Log trước),
-      rate limit `id.`, Bot Fight, header bảo mật, `security.txt`, Email Routing + SPF/DMARC (`p=reject` ngay vì chưa có nguồn
-      gửi - giống `tsudev.com`; khai ở `iac/zone-tsumind/zone.json`), Resend gửi đi,
-      `v=spf1 -all` cho subdomain không gửi thư, Web Analytics, Notifications, CAA sau khi đối chiếu CA
+- [x] `inventory/` P0-T02..T06 sinh bằng API trước và sau khi áp (`tsumind-infra` PR #5)
+- [x] Phần A đã áp (30/11/2026, `apply-zone.sh` chạy lại 0 thay đổi): Full (strict), TLS 1.2+/1.3, Always HTTPS, DNSSEC (Cloudflare
+      ký; DS chờ Registrar đẩy lên `.com`), CT monitoring (cả `tsudev.com`), WAF custom rule dò quét (managed_challenge), Bot Fight
+      (gói Free cần `enable_js`), 4 header bảo mật, Email Routing 7 địa chỉ + SPF + DMARC `p=reject`, 11 CAA, Notifications
+      (SSL, DDoS L7, Security Insights, sự cố Cloudflare - `iac/account/notifications.json`), DMARC Management + `rua=` trong `zone.json`
+- [ ] Phần A còn lại: DS lên vùng cha (kiểm `verify-public.sh`); 
+      rate limit `id.` + `security.txt` + Web Analytics (khi có trang/Worker - TM6); Resend gửi đi (TM10); `v=spf1 -all` subdomain
 - [x] IaC: chọn JSON khai báo + script đối chiếu thay OpenTofu (ADR-0001 của `tsumind-infra`: không state, không phụ thuộc mới)
 - [ ] Workflow lệch định kỳ (`apply-zone.sh` mã thoát 2) + sao lưu DNS tuần - sau khi có secret `CLOUDFLARE_API_TOKEN` chỉ-đọc ở repo
 - [ ] Trang giữ chỗ `tsumind.com` (Worker tĩnh, header bảo mật đủ) cho tới TM6
@@ -132,6 +136,9 @@ Ký hiệu: **[OWNER]** chỉ chủ dự án làm được (đăng nhập, 2FA, 
       TsuGameLabs; mẫu `docs/templates/TM7_PHIEU_REPO.md`). Dự án riêng/khách hàng: không đổi (chủ dự án 30/11/2026)
 - [x] `check-naming.sh`: `NAMING_LEGACY=full` quét mọi dạng tên cũ, bỏ qua `.standards/`, sửa lỗi dừng sớm khi > 50 dòng (`v10.5.0`)
 - [x] Bảng theo dõi: [`logs/TM7_TRACKER.md`](../logs/TM7_TRACKER.md)
+- [x] Phiếu `20261201-TM7X` (`v10.10.0`): cổng `check-naming.sh` hết fail-open + test CI; chữ hợp đồng TsuDEV → TsuMIND, tên gói
+      `tsumind_ui`/`@tsumind/ui`; tiền tố QR hai tên miền (`CROSS_DEVICE_LOGIN` 4.0); quy trình + script đổi tên check CI theo từng repo
+      (`TSUMIND_MIGRATION` 0.6.3). Phiếu `TM7XR` báo các repo đồng bộ
 - [ ] Mỗi repo: PR TM7 merge, `NAMING_LEGACY=full NAMING_STRICT=1` xanh trong CI (đo lại vào tracker)
 - [ ] Phần chờ của mỗi repo (URL `tsumind.com`, `id.`, updater cầu nối, gói) mở khoá theo TM4/TM5/TM6/TM9
 
@@ -153,10 +160,47 @@ Ký hiệu: **[OWNER]** chỉ chủ dự án làm được (đăng nhập, 2FA, 
 - [x] Bước 3d: đổi `git remote` trên máy cho 28 repo trong `~/projects` + `~/agent-kb`, `ls-remote` từng repo đạt
 - [x] Bước 3c: ghi mục 8 "THÔNG BÁO B11" vào phiếu TM7 của 26 repo (số dòng + dòng GÃY thật: 86 dòng `certificate-identity-regexp`, `uses: tsudev-org/.github`, `--repo` ở 13 repo); không có phiên repo con đang chạy
 - [x] Bước 4: `gh-snapshot.sh --diff` trước/sau: tsumind-org (20 repo) và TsuGameLabs đều "Không lệch"; không thấy OIDC subject ghi cứng tên org
-- [ ] [OWNER] Render: mở dịch vụ › Settings kiểm repo nối đúng, deploy thử (tích hợp gắn theo ID cài đặt nên dự kiến chạy tiếp)
+- [x] Render: `tsudev-backend` tự nối `tsumind-org/tsumind`; deploy thử qua API live, `/health` 200 (30/11/2026)
 - [ ] [OWNER] Bước 5: khi `grep github.com/tsudev-org` = 0 và CI xanh - tạo lại org trống `tsudev-org` chặn chiếm tên
 - [ ] ADR gộp D-11: đổi tên repo `tsudev-standards` → `tsumind-standards` cùng org (kế hoạch nâng tag script đồng bộ,
       giữ chuyển hướng, thêm tên cũ vào danh sách bất khả xâm phạm). Làm ở phiên C; thực thi sau khi chủ dự án chốt org
+
+## Phase ACC1 - Tài khoản cá nhân và tên người trên GitHub (D-19, `v10.8.0`)
+
+Phiếu [`20261130-ACC1`](../logs/handover/20261130-ACC1_tai-khoan-ca-nhan-tsudev-tsudev-lo-trinh-doi-ten.md). Hiện trạng + lộ trình:
+`TSUMIND_MIGRATION.md` mục 0.6.2.
+
+- [x] D-19 vào `TSUMIND_MIGRATION.md` mục 0.4 + mục 0.6.2 (hiện trạng hai tài khoản, điểm (a)-(d) phiên `projects-ae`, lộ trình 4 bước)
+- [x] Nguyên tắc: `GIT_WORKFLOW.md` mục 7, `AGENTS.md` mục 4 (bất khả xâm phạm cấp tài khoản), `SECURITY_BASELINE.md` mục 6.3
+- [x] Cổng kiểm `check-standards.sh` mục 5c (tên người/email/org cũ trong `CODEOWNERS` + `codeowners/errors`), test
+      `test-check-codeowners.sh`, CI truyền `GH_TOKEN` chỉ đọc
+- [x] `scripts/b11/gh-url-audit.sh --owner <tên>` (đo `tsudev-tsudev`: 95 dòng / 10 repo, 01/12/2026)
+- [x] `make-manifest.sh` bỏ `__pycache__`/`*.pyc`
+- [x] Phiếu ACC1R sang tsuswico, tsutramon, tsufiles, lotus-share, app-la-ban, tsucwico, tsumind (đã nhắn tsuswico-30, tsufiles-7b, tsudev-6d)
+- [ ] [OWNER] Duyệt PR CODEOWNERS: tsumind#431, lotus-share#119, tsumind-standards#112 (tsutramon#113 đã merge; tsufiles phiên repo)
+- [ ] [OWNER] Sau khi 5 repo dùng team org: gỡ quyền ghi của tài khoản giữ tên `tsudev-tsudev` ở mọi repo
+- [ ] [OWNER] Chuyển `app-la-ban` vào `tsumind-org` (hoặc ủy quyền phiên điều phối làm bằng tài khoản admin) + bật lại bảo mật
+- [ ] [OWNER] Duyệt nội dung cập nhật `~/.claude/CLAUDE.md` mục tên cũ (cấp tài khoản) - agent không tự sửa
+- [ ] Bước 3 D-19: đo lại `gh-url-audit.sh --owner tsudev-tsudev` sau bản mới tsuswico/tsutramon
+- [ ] TM-L (đồng bộ tên `tsumind-standards` trên máy) - Phase riêng, sau khi hết worktree `.wt-b11`
+
+Nghiệm thu: `check-standards.sh` + `test-check-codeowners.sh` đạt; MANIFEST khớp; PR `v10.8.0` merge.
+
+## Phase DUY1 - Cổng bản quyền: miễn trừ đổi tên + hàng đợi phê duyệt (`v10.9.0`)
+
+Phiếu [`20261130-DUY1`](../logs/handover/20261130-DUY1_cong-ban-quyen-tu-nhan-doi-ten-va-hang-doi-phe-duyet.md); quyết định ADR-0001.
+
+- [x] ADR-0001 `docs/adr/0001-cong-ban-quyen-mien-tru-doi-ten.md` (bác bỏ agent tự Approve; chọn miễn trừ tất định trong CI)
+- [x] `templates/ban-quyen/`: cổng chuẩn + `doi_ten_duoc_phep` + 25 test (dương/âm theo phiếu, vá lỗ `-- Copyright`), workflow, cấu hình mẫu
+- [x] Đo trên PR thật: `tsumind#431`, `tsumind-standards#112` (CODEOWNERS) tự đạt với bảng mẫu; PR B11 vẫn đạt
+- [x] `scripts/hang-doi-phe-duyet.mjs` (chỉ đọc) - lần chạy đầu 01/12/2026: 6 PR
+- [x] `check-standards.sh` 5d; `SECURITY_BASELINE.md` 12.5; `AGENT_PROTOCOL.md` 6.2; CI chạy test cổng chuẩn
+- [x] Phiếu DUY1R: tsumind, homebrew-tap, scoop-bucket, linux-packages
+- [x] Kiểm `gh auth status`: `nguyentrangtinhsu` không còn đăng nhập trên máy (01/12/2026)
+- [ ] [OWNER] Revoke "GitHub CLI" ở Authorized OAuth Apps của `nguyentrangtinhsu` (logout chỉ xoá token ở máy)
+- [ ] [OWNER] Duyệt PR `v10.9.0`, rồi 4 PR nâng cổng (DUY1R) - mỗi repo MỘT lần
+
+Nghiệm thu: `node --test templates/ban-quyen/bao-ve-ban-quyen.test.mjs` 25/25; `check-standards.sh` đạt; MANIFEST khớp.
 
 ## Phase TM9 - Khoá ký liên tục + phân phối gói
 
@@ -175,8 +219,261 @@ Ký hiệu: **[OWNER]** chỉ chủ dự án làm được (đăng nhập, 2FA, 
 
 ## Phase TM-L - Làm phẳng thư mục bộ quy ước (D-11)
 
+> 03/12/2026 (ADR-0010): đích đổi thành `~/projects/tsumind/std-standards`; Phase này làm như **CT5 lô B** theo `docs/PROJECTS_MIGRATION.md` mục 4.
+
+> 02/12/2026 (D-NB4, phiếu NB1 mục 3.4): chủ dự án chốt làm theo lịch - đã nhắn các phiên; đổi 5 thư mục `~/projects/tsudev*` + symlink tên cũ.
+> 02/12/2026 21:30: tsuguard-a6, tsutmylink-7b, tsufiles-c8 đã báo "sẵn sàng TM-L" (thư mục của họ không đổi tên). Chỉ còn phiên điều phối
+> chạy trong `~/projects/tsudev-standards` ⇒ làm TM-L từ một phiên MỚI mở ở `~/projects` (không mở trong thư mục sắp đổi tên).
+
 - [ ] CHỈ làm khi cả ba phiên A/B/C đã dừng và không còn nhánh/worktree mở. Kiểm kê đường dẫn cứng (`grep` `~/projects/tsudev-standards`
       trong `~/.claude`, `~/agent-kb`, script cục bộ, repo con, hook, slug `akb`)
 - [ ] Chuyển tệp lạc ở thư mục vỏ (`.claude`, logo, zip, spec AKB) vào `~/projects/_archive/tsudev-standards-vo/`, đưa repo
       lên `~/projects/tsumind-standards/` (hoặc tên theo ADR TM8), cập nhật mọi đường dẫn cứng, `akb` slug, memory phiên
 - [ ] Nghiệm thu: `check-standards.sh` + `sync-standards.sh --check` ở một repo con chạy đạt từ đường dẫn mới
+
+## Phase NN1 - Ngôn ngữ mạnh, kiến trúc bảo mật, nền tảng theo giai đoạn, website riêng (`v11.0.0`)
+
+Chủ dự án yêu cầu 02/12/2026; phiếu [`20261202-NN1`](../logs/handover/20261202-NN1_ngon-ngu-manh-nen-tang-theo-giai-doan-website-rieng.md).
+
+- [x] `LANGUAGE_SELECTION.md` v3.0.0: mục 5.2 (bảng ngôn ngữ theo định hướng + 6 quy tắc: strict, an toàn bộ nhớ + fuzz, Rust `forbid(unsafe_code)`,
+      cảnh báo = lỗi, kiến trúc bảo mật từ bản đầu, crypto-agility/hậu lượng tử), mục 5.3 (GĐ1 Web/Windows/Android → GĐ2 Linux → GĐ3 macOS/iOS, cổng chuyển GĐ)
+- [x] `PRODUCT_POLICY.md` v4.0.0: mục 2/2.1 (iOS sang GĐ3), mục 5.1 (website riêng, bố cục không trùng lặp), checklist
+- [x] `KNOWLEDGE_BASE.md` v1.1.0: nâng cái hay từ AKB thành quy ước qua phiếu cho phiên điều phối
+- [x] `templates/AGENTS.downstream.md` (GĐ nền tảng + website), `00-INDEX.md`, CHANGELOG 11.0.0 + hướng dẫn nâng cấp
+- [x] `~/.claude/CLAUDE.md` khối ngắn (chủ dự án yêu cầu trực tiếp) - áp cho mọi phiên ngay
+- [x] Phiếu con `NN1` ĐÃ PHÁT 02/12/2026 cho 23 repo (19 sản phẩm/trò chơi, 3 thư viện, website gốc) + `logs/NN1_TRACKER.md`
+- [ ] Theo dõi: repo điền mục 7 phiếu ⇒ cập nhật tracker + đối chiếu bố cục không trùng (việc định kỳ, không chặn Phase kế)
+
+Nghiệm thu: `check-standards.sh` đạt; MANIFEST khớp; CI PR xanh; release `v11.0.0`.
+
+## Phase PH1 - Ủy quyền trao đổi giữa các phiên + ngưỡng ngữ cảnh bàn giao (`v11.1.0`)
+
+Chủ dự án yêu cầu 02/12/2026; phiếu [`20261202-PH1`](../logs/handover/20261202-PH1_uy-quyen-trao-doi-giua-phien-nguong-ban-giao.md).
+
+- [x] `AGENT_PROTOCOL.md` v2.6.0 mục 4.3.1 (ngưỡng 60/75/85%) + mục 7.1 (ủy quyền phối hợp giữa phiên)
+- [x] `~/.claude/CLAUDE.md` khối ngắn; CHANGELOG 11.1.0
+
+Nghiệm thu: `check-standards.sh` đạt; CI xanh; release `v11.1.0`.
+
+## Phase TM7U - `check-naming.sh` quét cả tệp UTF-16 (`v11.0.1`)
+
+Phiếu [`20261201-TM7U`](../logs/handover/20261201-TM7U_check-naming-bo-qua-tep-utf16.md) (từ tsutramon).
+
+- [x] `check-naming.sh`: `git grep -I` bỏ qua tệp UTF-16 (.rc) ⇒ xanh giả - chuyển mã UTF-16 → UTF-8 rồi quét (mẫu: bước CI tsutramon)
+- [x] Test ca UTF-16 LE có BOM trong `test-check-naming` chạy ở CI (+ BE chưa commit, miễn, tệp hỏng ⇒ thoát 2)
+- [x] `NAMING_CONVENTION.md` 14.2, `TSUMIND_MIGRATION.md` 0.6.4; CHANGELOG 11.1.1 (`v11.0.1` dự kiến cũ - đã qua `v11.1.0`)
+
+Nghiệm thu: test cổng đạt cả ca UTF-16; `check-standards.sh` đạt.
+
+## Phase AM2 - Mở rộng ủy quyền agent tự duyệt/gộp bằng tài khoản của máy (ADR mới / sửa ADR-0002)
+
+Phiếu `~/projects/logs/handover/20261202-AM2_mo-rong-uy-quyen-agent-tu-duyet-gop.md` (từ lotus-share-aa, chủ dự án yêu cầu; mức CAO).
+Chạm bảo mật ⇒ làm bằng Opus, ADR + chủ dự án duyệt (`SECURITY_BASELINE.md` 12.4).
+
+- [x] ADR-0004: danh sách tài khoản máy `~/.local/share/tsumind/tai-khoan-may.tsv` (siêu dữ liệu ⇒ cạnh sổ hạn, không trong thư mục
+  bí mật) + `scripts/kiem-tai-khoan-may.sh` + test 8 ca CI; `nguyentrangtinhsu` đăng xuất khỏi máy (chủ dự án chọn)
+- [x] `AGENT_PROTOCOL.md` 6.3/7.1 (v2.7.0); `AGENTS.downstream.md` không nhắc quy tắc gộp ⇒ không cần sửa; `SECURITY_BASELINE.md` 12.5
+- [x] Chủ dự án chốt ngoại lệ Dependabot vá/minor: "Cho, có rào chắn" (02/12)
+- [x] Phiếu con toàn hệ: KHÔNG cần - áp ngay qua `~/.claude/CLAUDE.md` + sync; CHANGELOG 11.2.0 + release
+
+Nghiệm thu: ADR được chủ dự án chấp nhận; `check-standards.sh` đạt; CI xanh; release.
+
+## Phase AM3 - Người duyệt đăng nhập trên máy, agent Approve code owner có rào chắn (ADR-0005, `v11.3.0`)
+
+Phiếu `~/projects/logs/handover/20261202-AM3_*` (chủ dự án xác nhận "Đổi ADR, có rào chắn" 02/12).
+
+- [x] ADR-0005 thay ADR-0004 mục 2.1 (vai trò `nguoi-duyet`) + 2.4
+- [x] `kiem-tai-khoan-may.sh`: `nguoi-duyet` được đăng nhập, lỗi nếu active; active phải là `agent`; test (37 ca, thêm `--tep-nhay-cam`)
+- [x] `AGENT_PROTOCOL` 6.3, `SECURITY_BASELINE` 12.5, mẫu + bản máy `tai-khoan-may.tsv`, dòng `~/.claude/CLAUDE.md`
+- [x] Khôi phục active = agent (`gh auth switch`, 02/12 13:00)
+
+Nghiệm thu: test đạt, `kiem-tai-khoan-may.sh` OK trên máy, CI xanh, release `v11.3.0`.
+
+## Phase GI1 - Cổng mã nguồn bị `.gitignore` giấu + ADR-0006 gói GitHub (`v11.4.0`)
+
+- [x] `check-standards.sh` 3c (LƯU Ý), test 6 ca, `GITIGNORE_POLICY.md` v2.1.0 mục 8, ADR-0006 (PR #170)
+- [x] Tag + release `v11.4.0` (đẩy 02/12 ở phiên R0 - phiên trước bị tắt trước khi đẩy tag)
+
+## Phase R0 - Khôi phục sau phiên bị tắt + nhận phiếu tồn (02/12/2026)
+
+7 phiếu gửi repo này 25-28/11 nằm ngoài git (chưa ai commit/xử lý, khả năng do sự cố VHDX 28/11 - phiếu WR1).
+
+- [x] Đẩy tag + release `v11.4.0`; phiếu GI1 ĐÓNG
+- [x] Commit 7 phiếu: TM1b, CN1, MTA1, SEC3, GH1, WR1, XK1 (XK1 đã ĐÓNG - chấp nhận rủi ro 26/11); gitleaks sạch
+- [x] Chia backlog thành các Phase dưới đây
+
+## Phase SY1 - Phân phối `kiem-tai-khoan-may.sh` qua gói đồng bộ + LƯU Ý `app-integrity.json` (PR cổng kiểm, chờ chủ dự án)
+
+Báo từ phiên tsulink 02/12: `~/.claude/CLAUDE.md` gọi `.standards/scripts/kiem-tai-khoan-may.sh` nhưng `SYNC_SCRIPTS` không chép tệp này.
+
+- [x] Thêm vào `SYNC_SCRIPTS` của `sync-standards.sh` + `check-standards.sh` 5e LƯU Ý thiếu `app-integrity.json` (CN1 8.1), test 6 ca; CHANGELOG 11.6.1; PR riêng (tệp nhạy cảm ⇒ chủ dự án duyệt) ⇒ tag + release
+
+## Phase TM1b - Tsu Tramon: đường dẫn logo trong bản sắc (`v11.4.1`)
+
+- [x] `tokens/products/trafficmonitor.json` `seed.source` → `logo-tsutramon.png`; giữ `id` `trafficmonitor`
+- [x] Mục 3 phiếu TM1: chú thích `products.css`, bảng `DESIGN_SYSTEM` ghi "Tsu Tramon"; `build-tokens`/`check-products` đạt
+
+## Phase WR1 - An toàn ổ đĩa/WSL (`docs/DISK_AND_WSL_SAFETY.md`, `v11.5.0`)
+
+- [x] Chuẩn mới (nguyên tắc mục 4 + danh mục kỹ thuật 1.2 của phiếu), `AGENT_PROTOCOL.md`: cấm `wsl --shutdown`/`--terminate` distro của chính
+  agent; fetch/clone trên máy nghi nhiễm tắt credential helper; sao lưu có `.sha256`
+- [x] Phiếu con WR1-DISK/CWICO/GUARD/TRAMON ở tsudisk, tsucwico, tsuguard, tsutramon (chưa commit ở repo con) + bảng theo dõi
+- [ ] Nghiệm thu: `check-standards.sh` đạt, CI xanh, release
+
+## Phase CN1 - Bản cũ phải thấy yêu cầu cập nhật: bản kê theo kênh + nền tảng (`v11.6.0`)
+
+Agent chọn theo đề xuất phiếu (chủ dự án ủy quyền chọn phương án 02/12): GIỮ I2 "khoá ngay", thêm điều kiện theo nền tảng.
+
+- [x] `APP_INTEGRITY.md`: `latest` theo kênh + nền tảng (tương thích khoá `github` cũ), nền tảng tạm dừng không bị khoá; bản đã phát hành
+  chưa có cổng (426 / hướng dẫn kênh gói); chuyển tiếp cơ chế riêng; cổng phát hành MUST (bản mới phải có cổng + test)
+- [x] Checklist phát hành (`GIT_WORKFLOW` 5.7, `PACKAGING` 9): "Bản cũ mở lên có thấy yêu cầu cập nhật không?"
+- [x] Báo phiên tsufiles (INT1 đợt 2 chờ mục nền tảng); release `v11.6.0`
+
+## Phase GH1S - SEC3/GH1 cho chính repo `tsumind-standards`
+
+- [x] Kiểm kê `gh api` (code scanning, Dependabot, secret scanning, PR, nhánh, workflow đỏ); sửa lỗi thật / dismiss có kiểm chứng
+  (02/12: chỉ 4 cảnh báo tư thế; #171 gitleaks dương tính giả sửa; #172 rebase; nhánh cục bộ đã gộp xoá)
+- [x] Điền mục 4 hai phiếu (bản repo + bản gốc `~/projects/logs/handover/`)
+
+## Phase MTA1 - MTA-STS `enforce` (phần A, ĐẾN HẠN 09/12/2026) + rà DMARC hằng tháng (phần B)
+
+- [x] Phần B tháng 12/2026: DoH + số liệu DMARC 11/2026 ĐẠT (100% pass, 02/12)
+- [ ] ⏰ **09/12/2026 - Phần A** (chủ dự án ủy quyền 02/12 tự làm hết): làm theo mục **00** của phiếu MTA1 (token, DNS qua `tsumind-infra`
+  `apply-zone.sh`, Worker, kiểm). Điều kiện A1.1: agent đếm báo cáo, chủ dự án xác nhận một câu nội dung. Thiếu ⇒ lùi 16/12.
+- [ ] `tsumind.com`: lịch enforce riêng >= 15/12/2026 (tsumind-infra), không gộp vào 09/12
+
+## Phase TEN1 - Định danh kỹ thuật tiếng Anh, team `maintainers` (từ phiên tsutmylink, MINOR)
+
+Phiếu `logs/handover/20261202-TEN1_*`. Xem phiếu KV1 mục A5.
+
+- [ ] Đo: đổi tên team GitHub có giữ chuyển hướng `@tsumind-org/chu-so-huu` không; kiểm `codeowners/errors` mọi repo dùng team
+- [ ] `NAMING_CONVENTION.md`: định danh kỹ thuật tiếng Anh kebab-case theo quy ước nền tảng; cổng 5c + cổng bản quyền nhận cả hai tên (chuyển tiếp) + test
+- [ ] Đổi team (chủ dự án/agent admin) + phiếu con các repo; release
+
+## Phase KV1 - Kho bí mật có CLI cho máy agent (Bitwarden Secrets Manager, ADR-0007) - làm bằng Opus
+
+Phiếu `logs/handover/20261202-KV1_kho-bi-mat-cli-va-ban-giao-phien.md` (phần A = việc dở phiên 02/12, phần B = KV1). Chủ dự án yêu cầu 02/12.
+
+- [x] Phần A trước: A1 token chỉ đọc vào máy (+ sổ hạn), A3 MTA1-B tháng 12 (A4 ngày 09/12 theo dõi riêng ở STATE)
+- [x] Chốt công cụ/vùng/gói (B5.1: chủ dự án ủy quyền agent chọn, 0 đồng, 50+ dự án, vùng US) ⇒ ADR-0007 + `SECURITY_BASELINE` 12.7 + `AGENT_PROTOCOL` v2.11.0 + dòng `~/.claude/CLAUDE.md`
+- [x] `scripts/kv/` (`cai-kv.sh` + `bws.sha256` ghim, `tsu-kv.py` thay `nap-bi-mat.py`, test 21 ca) + luật `bws`/`tsu-kv` trong `noleak-guard` + test 68 ca; `tsu-nhan-bi-mat` + `tsu-clip.ps1` vào git (PR v11.9.0)
+- [x] Cùng chủ dự án làm B4.1-B4.2; agent B4.3; nạp thử token A1 từ kho (6/6 khớp, HTTP 200); thu hồi thử đạt (`400 invalid_client` ngay sau Revoke)
+- [ ] Phiếu con KV1 cho repo có token tầng 2; release MINOR
+- [ ] (từ NB1) công cụ tạo tệp nhập Secrets Manager vào `scripts/kv/` + test + README 1.2 bước 3; ghi đè tệp nhập khi chủ dự án báo đã nhập; `tsu-kv so-sanh`
+
+Nghiệm thu: B5.7 của phiếu.
+
+## Phase NB1 - Dữ liệu tuyệt đối ở thiết bị (ADR-0008, `v12.0.0` MAJOR) - làm bằng Opus
+
+Chủ dự án quyết 02/12/2026 (D-NB1 "tuyệt đối - chỉ kiểm phiên bản"); phiếu `logs/handover/20261202-NB1_*` mục 3.1.
+
+- [x] ADR-0008: danh sách đường mạng đóng E1-E4 + khuôn ngoại lệ E5 (HEAD kiểm truy cập, D-NB5 - tsutmylink); bỏ tài khoản/báo lỗi mạng/chứng thực gửi máy chủ; Pro qua cửa hàng hoặc mã kích hoạt ngoại tuyến
+- [x] `PRODUCT_POLICY` (N2, 3.7, 7.x), `APP_INTEGRITY` (Q-I4, I3, mục 3-4), `AUTH_AND_ACCOUNT` + `CROSS_DEVICE_LOGIN` (lịch sử), `CONTROL_PLANE`, `SECURITY_BASELINE`, `AGENTS.md` mục 7.2, `templates/AGENTS.downstream.md`
+- [x] Cổng `scripts/check-network-egress.sh` + `network-egress.json` mẫu + test giả; đưa vào gói đồng bộ
+- [x] Sửa lệch (báo từ tsufiles-c8 02/12): `PRODUCT_POLICY` 5.1 điểm 4-5 `/og.png` ⇒ `/og-image.png` (chốt theo `BRAND_ASSETS` 12 MUST + `ECOSYSTEM_IDENTITY` 2.2/5); 5.1 điểm 2 bỏ "header tài khoản" khỏi phần dùng chung (NB1: không tài khoản) - `ECOSYSTEM_IDENTITY` 4.3 thành lịch sử; `logs/NN1_TRACKER.md` tsufiles: đủ /privacy/, /terms/, FAQ, khối GĐ nền tảng, JSON-LD, hreflang vi (chưa en), check:perf chờ duyệt PR tsufiles#189
+- [ ] (CHUYỂN về Phase KV1 - việc kho bí mật, đụng hook + giá trị bí mật, làm ngữ cảnh riêng) KV1 nối tiếp: đưa công cụ tạo tệp nhập Secrets Manager (`Import data` JSON, đã chạy tay 02/12 ⇒ `~/.config/tsumind/bws/nhap-kho-20261202.json`, 6 bí mật) vào `scripts/kv/` + test + README 1.2 bước 3; XOÁ (ghi đè) tệp nhập khi chủ dự án báo đã nhập; `tsu-kv so-sanh`
+- [x] CHANGELOG 12.0.0 + hướng dẫn nâng cấp; phiếu con mọi repo sản phẩm (kiểm kê đường mạng/tài khoản, kế hoạch gỡ, xoá dữ liệu tài khoản theo luật)
+
+Nghiệm thu: `check-standards.sh` đạt; test cổng egress đạt; CI xanh; release `v12.0.0`.
+
+## Phase UT1 - Thứ tự nền tảng tuyệt đối Website → Windows → Android (ADR-0009, cùng `v12.0.0`)
+
+Chủ dự án yêu cầu trực tiếp 02/12/2026 (phiên "tiếp NB1"). Phiếu con `20261202-UT1` ở mọi repo trên máy; theo dõi `logs/UT1_TRACKER.md`.
+
+- [x] ADR-0009 + `LANGUAGE_SELECTION` v4.0.0 mục 5.3 + `PRODUCT_POLICY` v5.0.0 mục 2 + `AGENTS.md` 7.2 + mẫu AGENTS repo con
+- [x] Cổng `check-standards.sh` 5g (job macOS/iOS TRƯỢT, đóng gói Linux LƯU Ý, miễn Lotus Share, nhận `Lịch nền tảng (ADR-0009)`)
+- [x] Phiếu con UT1 (37 repo) + NB1R (repo hệ TsuMIND) + tracker; `~/.claude/CLAUDE.md` khối 🏗️
+- [ ] Nhắn các phiên đang chạy; theo dõi 4 repo còn job macOS/iOS (lotus-share, qulythuchi, sound-db, tsuscan)
+- [ ] Ghi lịch chủ dự án ấn định vào ADR-0009 mục 4 khi repo gửi phiếu
+
+Nghiệm thu: cổng 5g chạy đúng trên repo thật (đo 02/12: tsuscan/lotus-share TRƯỢT, tsufiles ĐẠT); CI xanh; release `v12.0.0`.
+
+## Phase CN2 - Cập nhật một chạm + vị trí cài đặt chuẩn (`INSTALL_LOCATIONS.md`)
+
+Phiếu NB1 mục 3.2 (D-NB2, D-NB3).
+
+- [ ] `APP_INTEGRITY` mục 2.6 cập nhật ngầm một chạm theo nền tảng (tiến trình trong modal, không UAC/trình cài đặt/trình duyệt)
+- [ ] `docs/INSTALL_LOCATIONS.md`: bảng vị trí chương trình/dữ liệu/bộ đệm/lối tắt Windows/Linux/macOS/Android/iOS; cấm Documents/OneDrive; tắt sao lưu đám mây HĐH
+- [ ] Mục 8.1 cổng phát hành + `app-integrity.json` khai `install_scope: per-user`, `silent_update: true`; test; `00-INDEX`, `AGENTS.md` bảng
+- [ ] Phát hành (gộp vào v12.0.0 nếu cùng đợt) + phiếu con
+
+Nghiệm thu: `check-standards.sh` đạt; test cổng đạt; CI xanh.
+
+## Phase TM12 - Dọn chữ `tsudev` sót trong bộ quy ước
+
+Phiếu NB1 mục 3.3. Đo 02/12: 116 tệp / 804 dòng, ~245 dòng sót thật.
+
+- [ ] Script phân loại (bất biến / sót) + bảng kết quả trong phiếu
+- [ ] Đổi theo lô (tiêu đề, nhãn huy hiệu SVG, tên gói chưa công bố, `tokens/products/tsudev.json`); giữ định danh đã công bố; `check-naming.sh` đạt
+- [ ] Release
+
+Nghiệm thu: số dòng sót = 0 theo script; CI xanh.
+
+## Phase CT1 - Chuẩn bố cục `~/projects/<org>/<kind>-<slug>` + tầng điều hướng agent (ADR-0010, `v12.2.0`) - Opus
+
+Chủ dự án yêu cầu 03/12/2026 (hai bản nháp `TSUMIND-PROJECTS-RESTRUCTURE-SPEC.md`, `TSU-STD-001_*` ở thư mục vỏ); chọn phương án "Lai"
+và phân loại org; ủy quyền chọn cách thống nhất tên remote.
+
+- [x] Kiểm kê chỉ đọc (54 mục, 0/54 đúng quy ước; 10 worktree trông như dự án; 2 clone trùng)
+- [x] ADR-0010, `PROJECTS_LAYOUT.md` v1.0.0, `PROJECTS_MIGRATION.md` v1.0.0, `templates/projects/` (schema, mẫu, settings, L1/L1b)
+- [x] `scripts/projects-inventory.sh` + `scripts/test-projects-inventory.sh` (33 ca); bản đồ máy `~/.local/share/tsumind/projects-map.tsv` (66 dòng, `de-xuat`)
+- [x] NAMING_CONVENTION 1.2.0 mục 6.2, `00-INDEX`, `AGENTS.md`; phát hành `v12.2.0`
+- [ ] Nối `test-projects-inventory.sh` vào `standards.yml` (PR workflow ⇒ chủ dự án duyệt; gộp cùng PR cổng CT2)
+- [ ] **G1 👤**: chủ dự án duyệt bản đồ máy (các dòng `?`: slug `app-compass`/`app-la-ban`, `kind` repo UBND, clone trùng `ban-do-3d`, `ubnd-app-tong`)
+
+Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
+
+## Phase CT0 - Kiểm kê sâu + sao lưu (chỉ đọc, `PROJECTS_MIGRATION.md` mục 2)
+
+- [ ] `inventory-<ngày>.tsv`, `agent-config-audit.tsv`, `path-refs.tsv` vào `~/.local/state/tsumind/migration/`
+- [ ] `git bundle --all` mọi repo + bản `age -p` ra ổ ngoài; khôi phục thử 2 bundle và build
+- [ ] G0: mọi repo sạch hoặc phiên chủ ghi lý do (03/12: 30/32 repo có thay đổi chưa commit - gửi phiếu `CT` cho từng phiên)
+
+## Phase CT2 - Công cụ `tsu` (Rust, repo mới `tsumind-org/cli-tsu`)
+
+- [ ] `inventory`, `doctor [--agents]`, `find`, `mv --dry-run` (mặc định), `registry`, `new`, `export --sanitize`; test cây giả; clippy/deny xanh
+- [ ] Cổng 5h `check-standards.sh` (`.tsu/project.json` hợp schema) + nối test vào CI (PR cổng ⇒ 👤)
+- [ ] `akb` nhận bí danh slug (repo agent-kb)
+
+## Phase CT3 - Tầng L1/L1b (`~/projects/CLAUDE.md`, `~/projects/<org>/AGENTS.md`)
+
+- [ ] Tạo tệp theo `templates/projects/AGENTS.workspace.md`, `AGENTS.org.md`; TsuMIND nhận BẢN SAO khối ⛔ 🔑 🏗️ 🤝 từ L0
+- [ ] Kiểm `/memory` trong phiên thử: L0 → L1 → L1b → L2, không trùng
+
+## Phase CT4 - Thí điểm: `tsusync` → `tsumind/arc-sync`, `tsumind-infra` → `tsumind/infra-core`
+
+- [ ] Mục 4 checklist 11 bước; G3: build/test, phiên Claude cũ mở lại được; ghi bài học vào chuẩn
+
+## Phase CT5 - Chuyển theo lô A-G (mỗi lô 3-5 mục, phiếu `CT` + "sẵn sàng" của từng phiên)
+
+- [ ] A worktree + rác · B `std-standards` (TM-L) · C lib/dist/org/web-main · D game · E-F app · G xanuicam/personal/external
+
+## Phase CT6 - Khoá chuẩn
+
+- [ ] Gỡ symlink sau 30 ngày; L0 `~/.claude/CLAUDE.md` <= 120 dòng; `tsu doctor` vào SessionStart + pre-commit; `--tom-tat` thoát 0
+
+## Phase CT7 - (tuỳ chọn) Đổi tên remote repo không có người dùng ngoài
+
+- [ ] Mỗi repo một phiếu; tên cũ vào khối ⛔ bất khả xâm phạm
+
+## Phase CI1 - Sự cố GitHub Actions + lối thư viện cho cổng egress (phiếu 03/12 KN1, KN2 x2, KN3, LO2) - XONG `v12.3.0`
+
+- [x] `AGENT_PROTOCOL.md` mục chờ CI: chờ theo SHA/tên check, 10 phút không run ⇒ `githubstatus.com` trước; `gh workflow run --ref` tạo run kể cả
+      lúc Actions `major_outage` (đã kiểm ở #192 03/12); CẤM commit rỗng/đóng-mở PR lặp/`--admin`/nới ruleset
+- [x] Script chung `scripts/ci-cho.sh` (gộp tsulink `ci-cho.sh` + tsufiles `kich-lai-ci.sh`) qua `sync-scripts.list`; cổng LƯU Ý workflow có
+      `pull_request` thiếu `workflow_dispatch`
+- [x] `GIT_WORKFLOW.md`: test theo đồ thị phụ thuộc trước khi đẩy (KN2 tsumind); nhắc chạy đủ test sau sync đổi nguyên văn (KN1)
+- [x] LO2: `network-egress.json` `"kind": "library"` cho phép `update_hosts` rỗng + test; ADR-0008 2.6
+- [x] KN1: cập nhật `NN1_TRACKER.md` dòng website chính; quyết định cổng `og-image.png`
+
+
+
+## Phase CI1b - Sửa `ci-cho.sh` theo lần chạy thật lúc sự cố (phiếu `20261203-KN4`) - làm TRƯỚC khi tag `v12.3.0` - mã XONG (test 20 ca, cổng đạt; thoát 5 khi thiếu check bắt buộc)
+
+- [x] Kết luận theo check-run MỚI NHẤT theo tên (`group_by(.name) | map(max_by(.started_at))`) + 2 ca test (đỏ cũ/xanh mới, xanh cũ/đỏ mới)
+- [x] Đã dispatch ⇒ sau khi xanh chờ thêm `CI_CHO_SAU_KICH` (mặc định 300s) cho run trễ của sự kiện PR + ca test
+- [x] (Tuỳ chọn) đối chiếu `required_status_checks` của ruleset trong kết luận
+- [x] `GIT_WORKFLOW` 4.6 + `AGENT_PROTOCOL` 4.3.2 + `CHANGELOG` 12.3.0: bằng chứng đo 03/12 (bảng thời gian phiếu KN4 mục 3)
+- [x] Nhắn tsulink/tsufiles/tsumind; điền mục 7 phiếu KN4
+
+Tiêu chí nghiệm thu: `test-ci-cho.sh` đạt mọi ca (cũ + mới), `check-standards.sh` đạt, CI #194 xanh (dùng `ci-cho.sh` để chờ).

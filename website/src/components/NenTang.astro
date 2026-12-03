@@ -1,0 +1,39 @@
+---
+// Khối "Nền tảng" (PRODUCT_POLICY 5.1 điểm 4, ADR-0009 bộ quy ước): trạng thái đúng từng nền tảng + cách cài trên Windows.
+// Nguồn trạng thái: docs/ARCHITECTURE.md mục "Nền tảng". winget: thêm lệnh khi kho winget-pkgs duyệt gói (STATE).
+import CaiLenh from './CaiLenh.astro';
+import { RELEASES_URL, SCOOP_LENH } from '../lib/noi-dung';
+
+interface Props { phienBan?: string; ngay?: string }
+const { phienBan, ngay } = Astro.props;
+
+const nenTang = [
+  { ten: 'Windows 10, 11 (x64)', trangThai: 'Có trên Windows', lop: 'co', ghiChu: phienBan ? `Bản ${phienBan}: tệp .exe chạy thẳng hoặc cài bằng Scoop.` : 'Tệp .exe chạy thẳng hoặc cài bằng Scoop.' },
+  { ten: 'Linux, macOS', trangThai: 'Tạm dừng phát triển', lop: 'dung', ghiChu: 'Phần lõi build và chạy test được, nhưng chưa có bản phát hành.' },
+  { ten: 'Android, iOS', trangThai: 'Không áp dụng', lop: 'khong', ghiChu: 'Điện thoại không cho ứng dụng quản lý phân vùng ổ đĩa.' },
+];
+---
+<section class="muc" aria-labelledby="nen-tang">
+  <div class="khung">
+    <h2 id="nen-tang">Nền tảng</h2>
+    <p class="muc__dan">{phienBan ? `Bản mới nhất ${phienBan}, phát hành ngày ${ngay}.` : 'Bản phát hành đầu tiên đang được chuẩn bị.'} Luôn sao lưu dữ liệu quan trọng trước khi thay đổi ổ đĩa.</p>
+    <ul class="nen-tang">
+      {nenTang.map((n) => (
+        <li class={`nen-tang__muc nen-tang__muc--${n.lop}`}>
+          <h3>{n.ten}</h3>
+          <p class="nen-tang__trang-thai">{n.trangThai}</p>
+          <p>{n.ghiChu}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="cai-lenh">
+      <CaiLenh ten="Scoop (tự kiểm SHA-256, cập nhật bằng scoop update tsudisk)" lenh={SCOOP_LENH} id="lenh-scoop-trang-chu" />
+      <p class="cai-lenh__chu-thich">winget: gói đang chờ kho winget của Microsoft duyệt; lệnh cài sẽ có ở đây khi được duyệt.</p>
+    </div>
+    <div class="mo-dau__nut">
+      <a class="nut nut--chinh" href="/tai-ve/">Tải tsudisk.exe{phienBan ? ` ${phienBan}` : ''}</a>
+      <a class="nut nut--phu" href="/huong-dan/thu-cong/">Làm bằng tay từng lệnh</a>
+      <a class="nut nut--phu" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">Trang phát hành trên GitHub</a>
+    </div>
+  </div>
+</section>

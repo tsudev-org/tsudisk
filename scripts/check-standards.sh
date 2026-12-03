@@ -183,6 +183,29 @@ fi
 
 # ------------------------------------------------------------------
 echo
+echo "3c. Mã nguồn bị .gitignore giấu (GI1)"
+# ------------------------------------------------------------------
+# Mẫu theo TÊN ở base.gitignore (*secret*, .npmrc...) từng nuốt src/secret.rs của tsuguard: build cục bộ xanh, git add -A im
+# lặng, chỉ CI (clone sạch) mới đỏ. Chỉ LƯU Ý (chưa TRƯỢT) để không đỏ hàng loạt; chỉ xét TÊN tệp, không đọc nội dung.
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  SRC_RE='(^|/)(src|lib|crates|app|apps|packages|tools|scripts|workers|cmd|internal)/'
+  EXT_RE='\.(rs|ts|tsx|mts|cts|js|mjs|cjs|dart|cs|go|py|kt|kts|swift|java|sh|ps1|toml|ya?ml)$'
+  SKIP_RE='(^|/)(node_modules|target|build|dist|out|obj|bin|\.next|\.open-next|\.dart_tool|\.venv|venv|__pycache__|\.wrangler|\.gradle|ephemeral|Pods|\.svelte-kit|\.astro|coverage)/|\.g\.dart$|\.freezed\.dart$|(^|/)generated_plugin'
+  an="$(git ls-files --others --ignored --exclude-standard 2>/dev/null | grep -E "$SRC_RE" | grep -E "$EXT_RE" | grep -vE "$SKIP_RE" | head -20 || true)"
+  # Chỉ luật ở .gitignore GỐC (nơi chép mẫu bộ quy ước); .gitignore con do công cụ sinh (Flutter, Gradle) ignore tệp sinh có chủ đích.
+  co=0
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    luat="$(git check-ignore -v -- "$f" 2>/dev/null | cut -f1)"
+    [[ "$luat" == .gitignore:* ]] || continue
+    co=1
+    warn "mã nguồn bị ignore: $f ($luat) - đổi tên tệp, hoặc ngoại lệ hẹp '!$f' SAU mẫu chặn (GITIGNORE_POLICY.md mục 8)"
+  done <<< "$an"
+  [[ $co == 0 ]] && pass "không có tệp mã nguồn bị .gitignore gốc giấu"
+fi
+
+# ------------------------------------------------------------------
+echo
 echo "4. Quy ước gạch ngang (AGENTS.md mục 7.1)"
 # ------------------------------------------------------------------
 if git rev-parse --git-dir >/dev/null 2>&1; then
@@ -349,6 +372,207 @@ if [[ $IS_CENTRAL == 0 && -f packaging/package.json ]] && git rev-parse --git-di
     pass "thẻ mới nhất $latest_tag đúng khuôn vYY.M.DDNN"
   else
     warn "thẻ mới nhất $latest_tag lệch khuôn vYY.M.DDNN - bản phát hành KẾ TIẾP phải theo VERSIONING.md mục 2.2 (đọc mục 2.4 trước khi đổi)"
+  fi
+fi
+
+# 5e. Cổng phát hành "bản cũ thấy yêu cầu cập nhật" (APP_INTEGRITY.md mục 8.1, phiếu CN1). Repo con có workflow phát hành sản phẩm
+# chạy được phải khai app-integrity.json. Mức LƯU Ý (hạn chót = bản phát hành kế tiếp của từng repo, mục 7).
+if [[ $IS_CENTRAL == 0 ]] && git rev-parse --git-dir >/dev/null 2>&1; then
+  echo
+  echo "5e. Cổng phát hành - app-integrity.json (APP_INTEGRITY.md mục 8.1)"
+  REL_RE='gh release create|action-gh-release|tauri-apps/tauri-action|upload-google-play|goreleaser|electron-builder[^#]*--publish'
+  rel_wf="$(grep -lE "$REL_RE" .github/workflows/*.yml .github/workflows/*.yaml 2>/dev/null | head -1 || true)"
+  if [[ -f app-integrity.json ]]; then
+    if ai_err="$(python3 -I - app-integrity.json <<'PY' 2>&1
+import json, os, sys
+try:
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception as e:
+    sys.exit(f"không đọc được JSON: {e}")
+loi = []
+if d.get("v") != 1: loi.append('"v" phải là 1')
+if not isinstance(d.get("product"), str) or not d["product"]: loi.append('thiếu "product"')
+if not isinstance(d.get("channels"), list) or not d["channels"]: loi.append('thiếu "channels"')
+nt = {"windows", "linux", "macos", "android", "ios", "web"}
+if not isinstance(d.get("platforms"), list) or not d["platforms"] or not set(d["platforms"]) <= nt:
+    loi.append('"platforms" phải là danh sách con của ' + ",".join(sorted(nt)))
+g = d.get("update_gate") or {}
+t = g.get("test") if isinstance(g, dict) else None
+if not isinstance(t, str) or not t: loi.append('thiếu "update_gate.test"')
+elif not os.path.exists(t): loi.append(f'"update_gate.test" trỏ tới {t} - không tồn tại')
+if loi: sys.exit("; ".join(loi))
+PY
+)"; then
+      pass "app-integrity.json hợp lệ"
+    else
+      warn "app-integrity.json: $ai_err"
+    fi
+  elif [[ -n "$rel_wf" ]]; then
+    warn "có workflow phát hành ($rel_wf) mà thiếu app-integrity.json - bản kế tiếp phải có cổng phiên bản + test bản cũ thấy yêu cầu cập nhật"
+  else
+    pass "không có workflow phát hành sản phẩm"
+  fi
+
+  # 5f. Dữ liệu tuyệt đối ở thiết bị (ADR-0008 mục 2.6). Có tệp khai ⇒ cổng TRƯỢT được; repo phát hành chưa khai ⇒ LƯU Ý
+  #     (hạn chót = bản phát hành kế tiếp, phiếu con NB1R).
+  echo
+  echo "5f. Đường mạng của sản phẩm - network-egress.json (ADR-0008)"
+  EGRESS_GATE="$STD_DIR/scripts/check-network-egress.sh"
+  if [[ -f network-egress.json ]]; then
+    if [[ ! -f "$EGRESS_GATE" ]]; then
+      fail "có network-egress.json nhưng thiếu $EGRESS_GATE - chạy ./scripts/sync-standards.sh"
+    elif eg_out="$(bash "$EGRESS_GATE" --root "$ROOT" 2>&1)"; then
+      pass "chỉ dùng đường mạng đã khai (E1-E5)"
+    else
+      fail "cổng egress: $(printf '%s' "$eg_out" | tail -6 | tr '\n' ' ')"
+    fi
+  elif [[ -n "$rel_wf" ]]; then
+    warn "có workflow phát hành ($rel_wf) mà thiếu network-egress.json - bản kế tiếp phải khai (ADR-0008, mẫu templates/network-egress.json)"
+  else
+    pass "không có workflow phát hành sản phẩm"
+  fi
+
+  # 5g. Thứ tự nền tảng (ADR-0009 mục 2.5): macOS/iOS dừng từ 02/12/2026 - job CI macOS/iOS TRƯỢT trừ khi ARCHITECTURE có lịch
+  #     chủ dự án ấn định đã tới ngày; đóng gói Linux LƯU Ý (Lotus Share được miễn).
+  echo
+  echo "5g. Thứ tự nền tảng Website → Windows → Android (ADR-0009)"
+  arch_doc="docs/ARCHITECTURE.md"
+  today="$(date +%Y%m%d)"
+  lich_ok() { # lich_ok <nền tảng> ⇒ 0 khi ARCHITECTURE có "Lịch nền tảng (ADR-0009): <nền tảng> từ DD/MM/YYYY" và ngày đã tới
+    local line d
+    [[ -f "$arch_doc" ]] || return 1
+    line="$(grep -iE "Lịch nền tảng \(ADR-0009\): *$1 từ [0-9]{2}/[0-9]{2}/[0-9]{4}" "$arch_doc" | head -1)" || return 1
+    d="$(printf '%s' "$line" | grep -oE '[0-9]{2}/[0-9]{2}/[0-9]{4}' | head -1 | awk -F/ '{print $3$2$1}')"
+    [[ -n "$d" && "$d" -le "$today" ]]
+  }
+  # v12.1.1 (đề xuất tsufiles): workflow CHỈ có `workflow_dispatch` (không push/pull_request/schedule/workflow_call/release...) coi là
+  # đã TẮT - không tự chạy; còn lại giữ (fail-closed: không đọc được khối on: thì coi là đang bật).
+  wf_bat() { # wf_bat <tệp...> ⇒ in các tệp KHÔNG phải chỉ-dispatch
+    python3 -I - "$@" <<'WFPY'
+import re, sys
+for f in sys.argv[1:]:
+    try:
+        lines = open(f, encoding="utf-8", errors="replace").read().splitlines()
+    except OSError:
+        continue
+    trig = None
+    for i, ln in enumerate(lines):
+        m = re.match(r"^(?:on|['\"]on['\"]|true)\s*:\s*(.*?)\s*(?:#.*)?$", ln)
+        if not m:
+            continue
+        v = m.group(1)
+        if v:
+            trig = set(re.findall(r"[A-Za-z_]+", v))
+        else:
+            trig = set()
+            for nx in lines[i + 1:]:
+                if not nx.strip() or nx.lstrip().startswith("#"):
+                    continue
+                if not nx.startswith((" ", "\t")):
+                    break
+                km = re.match(r"^( +|\t+)([A-Za-z_]+)\s*:", nx)
+                if km and len(km.group(1)) <= 2:
+                    trig.add(km.group(2))
+        break
+    if trig != {"workflow_dispatch"}:
+        print(f)
+WFPY
+  }
+  apple_wf="$(grep -lE 'runs-on:.*macos|xcodebuild|xcrun +(notarytool|altool)|flutter build (ios|ipa|macos)|--target +[a-z0-9_]+-apple-' \
+              .github/workflows/*.yml .github/workflows/*.yaml 2>/dev/null || true)"
+  apple_wf="$( [[ -n "$apple_wf" ]] && wf_bat $apple_wf | tr '\n' ' ' || true)"
+  if [[ -n "$apple_wf" ]]; then
+    if lich_ok macOS || lich_ok iOS; then
+      pass "job macOS/iOS có lịch chủ dự án ấn định ($arch_doc)"
+    else
+      fail "workflow dựng macOS/iOS ($apple_wf) - dừng từ 02/12/2026 (ADR-0009 2.4): gỡ/tắt job, hoặc chờ chủ dự án ấn định lịch"
+    fi
+  else
+    pass "không có job dựng macOS/iOS"
+  fi
+  linux_wf="$(grep -lE 'cargo[- ]deb|cargo generate-rpm|appimagetool|linuxdeploy|flatpak-builder|nfpm|dpkg-deb|rpmbuild|flutter build linux|--bundles +[a-z,]*(deb|rpm|appimage)|rid: *linux-(x64|arm64|musl)|(-r|--runtime) +linux-(x64|arm64)|target: *(x86_64|aarch64)-unknown-linux' \
+              .github/workflows/*.yml .github/workflows/*.yaml 2>/dev/null || true)"
+  linux_wf="$( [[ -n "$linux_wf" ]] && wf_bat $linux_wf | tr '\n' ' ' || true)"
+  repo_url="$(git remote get-url origin 2>/dev/null || true)"
+  if [[ -n "$linux_wf" && "$repo_url" != *lotus-share* ]] && ! lich_ok Linux; then
+    warn "workflow đóng gói Linux ($linux_wf) - Linux tạm dừng (ADR-0009 2.4) trừ Lotus Share; tắt job hoặc chờ lịch chủ dự án"
+  elif [[ -n "$linux_wf" ]]; then
+    pass "đóng gói Linux được phép (Lotus Share hoặc đã có lịch)"
+  fi
+fi
+
+# 5h. Đường kích CI thứ hai khi GitHub sự cố (GIT_WORKFLOW 4.6, phiếu KN2/KN3 03/12/2026): workflow chạy cho `pull_request` mà thiếu
+#     `workflow_dispatch` thì lúc Actions/Webhooks sự cố không kích lại được bằng `gh workflow run` (scripts/ci-cho.sh). Mức LƯU Ý.
+echo
+echo "5h. Workflow PR có workflow_dispatch (GIT_WORKFLOW 4.6)"
+pr_khong_dispatch=""
+for wf in .github/workflows/*.yml .github/workflows/*.yaml; do
+  [[ -f "$wf" ]] || continue
+  grep -qE '^\s*pull_request\s*:|^on:\s*\[?.*\bpull_request\b' "$wf" || continue
+  grep -qE '^\s*workflow_dispatch\s*:|^on:\s*\[.*\bworkflow_dispatch\b' "$wf" || pr_khong_dispatch+="$wf "
+done
+if [[ -n "$pr_khong_dispatch" ]]; then
+  warn "workflow chạy cho pull_request mà thiếu workflow_dispatch: ${pr_khong_dispatch% } - thêm 'workflow_dispatch:' để ci-cho.sh kích lại được khi GitHub sự cố"
+else
+  pass "mọi workflow chạy cho pull_request đều có workflow_dispatch (hoặc không có workflow PR)"
+fi
+
+# 5c. CODEOWNERS chỉ team org, không tên người (GIT_WORKFLOW.md mục 7, D-19). Mức LƯU Ý.
+#     Kiểm tĩnh luôn chạy; kiểm GitHub (`codeowners/errors`) chạy khi có `gh` + token (CI: GH_TOKEN=github.token),
+#     không có mạng/token thì bỏ qua - không đổi kết quả cổng.
+co_file=""
+for f in .github/CODEOWNERS CODEOWNERS docs/CODEOWNERS; do
+  [[ -f "$f" ]] && { co_file="$f"; break; }
+done
+if [[ -n "$co_file" ]]; then
+  echo
+  echo "5c. CODEOWNERS (GIT_WORKFLOW.md mục 7)"
+  co_owners="$(sed -e 's/#.*//' "$co_file" | awk 'NF > 1 { for (i = 2; i <= NF; i++) print $i }' | sort -u)"
+  co_people="$(printf '%s\n' "$co_owners" | grep -E '^@[A-Za-z0-9-]+$' | tr '\n' ' ' || true)"
+  co_mail="$(printf '%s\n' "$co_owners" | grep -E '^[^@[:space:]]+@[^@[:space:]]+$' | tr '\n' ' ' || true)"
+  co_legacy="$(printf '%s\n' "$co_owners" | grep -E '^@tsudev-org/' | tr '\n' ' ' || true)"
+  [[ -n "$co_people$co_mail" ]] && warn "$co_file dùng tên người/email: ${co_people}${co_mail}- đổi sang team org (@tsumind-org/chu-so-huu)"
+  [[ -n "$co_legacy" ]] && warn "$co_file trỏ team của org cũ: ${co_legacy}- đổi sang @tsumind-org/..."
+  [[ -z "$co_people$co_mail$co_legacy" ]] && pass "$co_file chỉ dùng team org"
+  co_slug="$(git remote get-url origin 2>/dev/null | sed -nE 's#^(https://|ssh://)?(git@)?github\.com[:/]([^/]+/[^/]+)$#\3#p' | sed 's/\.git$//')"
+  if [[ -n "$co_slug" ]] && command -v gh >/dev/null 2>&1; then
+    co_ref="${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)}"
+    [[ "$co_ref" == "HEAD" ]] && co_ref=""
+    # Nhánh chưa đẩy lên GitHub (404) thì kiểm nhánh mặc định. gh in thân lỗi ra stdout nên không gộp bằng ||.
+    co_n="$(gh api "repos/$co_slug/codeowners/errors${co_ref:+?ref=$co_ref}" -q '.errors | length' 2>/dev/null)" || co_n=""
+    [[ "$co_n" =~ ^[0-9]+$ ]] || { co_n="$(gh api "repos/$co_slug/codeowners/errors" -q '.errors | length' 2>/dev/null)" || co_n=""; }
+    if [[ "$co_n" =~ ^[0-9]+$ ]]; then
+      if [[ "$co_n" == 0 ]]; then
+        pass "GitHub không báo lỗi CODEOWNERS ($co_slug)"
+      else
+        warn "GitHub báo $co_n lỗi CODEOWNERS ($co_slug) - xem: gh api repos/$co_slug/codeowners/errors"
+      fi
+    else
+      printf '  BỎ QUA %s\n' "kiểm codeowners/errors trên GitHub (không có token/mạng)"
+    fi
+  fi
+fi
+
+# 5d. Cổng "Bảo vệ bản quyền" khớp bản chuẩn (ADR-0001, templates/ban-quyen/). Chỉ repo con đã có cổng. Mức LƯU Ý:
+#     nâng cổng là PR riêng chủ dự án duyệt (cổng tự bảo vệ) - không tự chép đè ở đây.
+BQ_STD="$STD_DIR/templates/ban-quyen"
+if [[ $IS_CENTRAL == 0 && -f scripts/bao-ve-ban-quyen.mjs && -f "$BQ_STD/bao-ve-ban-quyen.mjs" ]]; then
+  echo
+  echo "5d. Cổng bảo vệ bản quyền (templates/ban-quyen, ADR-0001)"
+  bq_lech=""
+  for pair in "bao-ve-ban-quyen.mjs:scripts/bao-ve-ban-quyen.mjs" "bao-ve-ban-quyen.test.mjs:scripts/bao-ve-ban-quyen.test.mjs" \
+              "bao-ve-ban-quyen.yml:.github/workflows/bao-ve-ban-quyen.yml" "bao-ve-ban-quyen-tu-kiem.yml:.github/workflows/bao-ve-ban-quyen-tu-kiem.yml"; do
+    src="$BQ_STD/${pair%%:*}"; dst="${pair#*:}"
+    [[ -f "$src" ]] || continue
+    cmp -s "$src" "$dst" 2>/dev/null || bq_lech+="$dst "
+  done
+  if [[ -n "$bq_lech" ]]; then
+    warn "cổng bản quyền lệch bản chuẩn: ${bq_lech}- nâng theo $BQ_STD/README.md (PR riêng, chủ dự án duyệt)"
+  else
+    pass "cổng bản quyền khớp bản chuẩn"
+  fi
+  if [[ -f config/ban-quyen.json ]] && ! grep -q '"doi_ten_duoc_phep"' config/ban-quyen.json; then
+    warn "config/ban-quyen.json chưa có doi_ten_duoc_phep - mọi PR đổi tên máy móc vẫn phải duyệt tay"
   fi
 fi
 
