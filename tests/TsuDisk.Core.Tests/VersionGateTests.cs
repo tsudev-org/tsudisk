@@ -523,7 +523,12 @@ public sealed class VersionGateTests : IDisposable
     public void Nguyen_van_modal_khoa_khop_APP_INTEGRITY_2_2()
     {
         var doc = File.ReadAllText(DocumentationConsistencyTests.RepoPath(".standards", "docs", "APP_INTEGRITY.md"));
-        var section = doc[doc.IndexOf("### 2.2.", StringComparison.Ordinal)..doc.IndexOf("### 2.3.", StringComparison.Ordinal)];
+        // APP_INTEGRITY v2.0.0 (bo quy uoc v12) lo mat tieu de "### 2.2." (van ban van goi "muc 2.2") => neo vao doan
+        // "**modal khoa**" khi khong co tieu de; phieu LO gui tsumind-standards.
+        var start = doc.IndexOf("### 2.2.", StringComparison.Ordinal);
+        if (start < 0) start = doc.IndexOf("hiện **modal khoá**", StringComparison.Ordinal);
+        Assert.True(start >= 0, "Khong tim thay muc modal khoa trong APP_INTEGRITY.md");
+        var section = doc[start..doc.IndexOf("### 2.3.", StringComparison.Ordinal)];
         foreach (var t in new[] { UpdateRequiredText.Vi, UpdateRequiredText.En })
         {
             Assert.Contains("| " + t.Title + " |", section, StringComparison.Ordinal);
