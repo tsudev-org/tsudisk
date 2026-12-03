@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261125-UI2 (phiếu con của `~/projects/logs/handover/20261125-UI2_ra-soat-giao-dien-web-toan-he.md`)
 - **Từ**: chủ dự án (25/11/2026), phát bởi phiên `tsudev-3e` - **Đến**: agent của repo `tsudisk`
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (03/12/2026)
 - **Phạm vi**: A + B (thuộc hệ sinh thái TsuDEV)
 - **Ủy quyền**: chủ dự án cho agent TỰ MỞ TRÌNH DUYỆT (Playwright/Chromium headless) để rà website của repo này.
 
@@ -20,3 +20,5 @@
 - 25/11/2026 - tsudev-3e: mở phiếu.
 
 - 26/11/2026 - agent-tsudisk (phiên 11): kết quả ở logs/handover/20261126-01 mục 4 (#79, #80, #81; bản 26.11.2601).
+
+- 03/12/2026 - agent-tsudisk (phiên 21): phần B (hoạ tiết nền thẻ theo thể loại) gộp ở #100 (`650e313`), deploy `deploy-2026.12.03.1` lên disk.tsumind.com + disk.tsudev.com (cùng nội dung, 200). Cổng a11y/theme/tốc độ đạt (LCP tối đa 1,74 s, CLS <= 0,015). **ĐÓNG.**

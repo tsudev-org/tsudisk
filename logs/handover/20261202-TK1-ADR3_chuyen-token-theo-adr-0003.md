@@ -45,3 +45,14 @@ Repo này đang dùng: Cloudflare (kiểm kê `tsumind-standards/logs/TK1_TOKEN_
 - **KHÔNG thu hồi token cũ trước khi chuyển xong + kiểm chứng** (không gián đoạn dịch vụ); việc thu hồi do chủ dự án làm.
 - Khoá ký phát hành (updater, keystore, code signing, GPG kho gói) ngoài phạm vi: không gộp, không xoay.
 - Kiểm token chỉ bằng `python3 ~/.claude/hooks/noleak-inspect.py <tệp>` (Zero Secret Exposure 12.1).
+
+## 5. Kết quả (phiên repo điền)
+
+- 03/12/2026 (phiên 21): chỗ đọc token: chỉ `website/scripts/deploy.sh` (trước đây `wrangler login` OAuth - đã bỏ). Xếp **tầng 1**
+  `~/.config/tsumind/cloudflare-tsumind-workers.env` (Worker cùng tài khoản TsuMIND, không lý do tầng 2); `account_id` ghim ở
+  `website/wrangler.jsonc` + `deploy.sh` (báo lỗi nếu token khác tài khoản); `--kiem` chỉ đọc (verify token theo tài khoản + dry-run).
+  Không dùng `cloudflare.env`. Deploy thật thành công `deploy-2026.12.03.1`, hai host 200. Sổ hạn: token đã có dòng (hạn 01/01/2027).
+  Workflow CI không đọc token Cloudflare nào.
+- Token cũ hết chỗ dùng: `~/.config/tsudev/cloudflare.env` (đã bị Cloudflare từ chối 9109 từ 26/11) - chủ dự án có thể thu hồi/xoá.
+- Còn: tầng 0 (deploy CI khi merge `main`) = Phase TK1-0 trong `docs/PLAN.md`, chờ 👤 token CI riêng vào Environment `production`.
+
