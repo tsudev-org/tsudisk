@@ -86,7 +86,10 @@ workflows() {
 }
 
 su_co_github() { # in một dòng khi có thành phần liên quan không operational hoặc sự cố chưa giải quyết; im lặng khi ổn
-  curl -fsS --max-time 15 https://www.githubstatus.com/api/v2/summary.json 2>/dev/null | python3 -I -c '
+  # Giữ phản hồi trong biến rồi mới phân tích: không ống `curl | python` (Scorecard Pinned-Dependencies downloadThenRun, phiếu RQ1).
+  local tt
+  tt="$(curl -fsS --max-time 15 https://www.githubstatus.com/api/v2/summary.json 2>/dev/null)" || tt=""
+  python3 -I -c '
 import json, sys
 d = json.load(sys.stdin)
 quan_trong = {"Actions", "Webhooks", "Pull Requests", "API Requests", "Git Operations"}
@@ -94,7 +97,7 @@ loi = ["%s=%s" % (c["name"], c["status"]) for c in d["components"] if c["name"] 
 su_co = ["sự cố: " + i["name"] for i in d.get("incidents", []) if i.get("status") != "resolved"]
 if loi or su_co:
     print("GitHub đang sự cố: " + "; ".join(loi + su_co))
-' 2>/dev/null || echo "không đọc được githubstatus.com"
+' <<<"$tt" 2>/dev/null || echo "không đọc được githubstatus.com"
 }
 
 giai() { # giai <đích> ⇒ "sha nhánh base" (nhánh/base "-" khi không biết; base chỉ có với PR)

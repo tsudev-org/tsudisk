@@ -6,3 +6,4 @@ check-naming.sh
 kiem-tai-khoan-may.sh
 check-network-egress.sh
 ci-cho.sh
+gh-ra-quet.sh

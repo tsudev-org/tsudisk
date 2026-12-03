@@ -419,15 +419,17 @@ và phân loại org; ủy quyền chọn cách thống nhất tên remote.
 - [x] `scripts/projects-inventory.sh` + `scripts/test-projects-inventory.sh` (33 ca); bản đồ máy `~/.local/share/tsumind/projects-map.tsv` (66 dòng, `de-xuat`)
 - [x] NAMING_CONVENTION 1.2.0 mục 6.2, `00-INDEX`, `AGENTS.md`; phát hành `v12.2.0`
 - [ ] Nối `test-projects-inventory.sh` vào `standards.yml` (PR workflow ⇒ chủ dự án duyệt; gộp cùng PR cổng CT2)
-- [ ] **G1 👤**: chủ dự án duyệt bản đồ máy (các dòng `?`: slug `app-compass`/`app-la-ban`, `kind` repo UBND, clone trùng `ban-do-3d`, `ubnd-app-tong`)
+- [x] **G1** (03/12, chủ dự án ủy quyền agent chọn): bản đồ máy 62 dòng `duyet`, cấp `PRJ-0001`..`PRJ-0040`; `tsumind/app-compass`, `xanuicam/web-ubnd`, `xanuicam/web-quansu`; `ban-do-3d` là symlink (gỡ ở CT6); `ubnd-app-tong` → worktree
 
 Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 
-## Phase CT0 - Kiểm kê sâu + sao lưu (chỉ đọc, `PROJECTS_MIGRATION.md` mục 2)
+## Phase CT0 - Kiểm kê sâu + sao lưu (chỉ đọc, `PROJECTS_MIGRATION.md` mục 2) - XONG phần agent 03/12; G0 chờ phiên repo
 
-- [ ] `inventory-<ngày>.tsv`, `agent-config-audit.tsv`, `path-refs.tsv` vào `~/.local/state/tsumind/migration/`
-- [ ] `git bundle --all` mọi repo + bản `age -p` ra ổ ngoài; khôi phục thử 2 bundle và build
-- [ ] G0: mọi repo sạch hoặc phiên chủ ghi lý do (03/12: 30/32 repo có thay đổi chưa commit - gửi phiếu `CT` cho từng phiên)
+- [x] `inventory-20261203.tsv`, `agent-config-audit.tsv`, `path-refs.tsv`, `MIGRATION-LOG.md` ở `~/.local/state/tsumind/migration/`
+- [x] `git bundle --all` 40 repo (589 MiB, verify 40/40) + WIP chưa commit (508 tệp) + `~/.claude/projects`; bản `age -r` ở `/mnt/e/tsudev-sao-luu/`
+      đã giải mã thử (`sha256sum -c` 40/40); khôi phục thử `tsulink` (cargo test) + `tsusync` (npm run check)
+- [ ] G0: 37 repo có thay đổi chưa commit/nhánh chưa đẩy/worktree ⇒ phiếu `20261203-CT0` đã gửi từng repo; chờ "Kết quả" (không trả lời sau 24 giờ ⇒ lô sau). 04:50: 2/37 xong (tsuguard, tsufiles)
+- [x] `PROJECTS_MIGRATION.md` v1.0.1: bài học CT0 (verify trong repo, worktree lồng, chụp WIP, `age -r`, `dd bs=64k` trên drvfs)
 
 ## Phase CT2 - Công cụ `tsu` (Rust, repo mới `tsumind-org/cli-tsu`)
 
@@ -467,6 +469,58 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 - [x] KN1: cập nhật `NN1_TRACKER.md` dòng website chính; quyết định cổng `og-image.png`
 
 
+
+## Phase RQ1 - Rà quét sâu + dọn sạch cảnh báo bảo mật MỌI repo (phiếu `20261203-RQ1` từ tsudisk, chủ dự án yêu cầu 03/12) - ưu tiên CAO - Opus
+
+- [x] Đưa `tsudisk/scripts/gh-ra-quet.sh` vào `scripts/` + `sync-scripts.list` (chỉ đọc; thêm audit theo stack, `gitleaks` ghim sha256, `tsuguard scan`) + test
+- [x] Mục "Dọn sạch cảnh báo" (`SECURITY_BASELINE.md` hoặc `GITHUB_REPO.md`): quy trình 7 bước phiếu RQ1 mục 2.1 (gom PR Dependabot bằng
+      `cherry-pick -x`, `overrides` cho lỗ hổng bắc cầu, dismiss chỉ khi có lý do trong `THREAT_MODEL.md`, secret ⇒ HARD STOP 4(c))
+- [x] Sửa ADR-0002 điểm 4 cho repo chỉ cho squash (bài học RQ1 mục 4)
+- [x] **Chủ dự án CHỐT 03/12/2026**: BẬT bắt buộc người duyệt trên ruleset `main` của MỌI repo; mọi lập trình viên/agent tuân thủ tuyệt đối,
+      bảo mật tối đa. Số người duyệt = 1 (máy chỉ có một tài khoản duyệt khác tác giả, ADR-0005 - 2 người duyệt sẽ khoá mọi PR)
+- [x] ADR ghi quyết định trên: ruleset mẫu (`required_approving_review_count: 1`, bỏ duyệt cũ khi có push mới, người duyệt khác người push
+      cuối, 0 bypass), duyệt PR agent qua tài khoản ADR-0005, tệp nhạy cảm chờ chủ dự án; sửa ADR-0002 (tự gộp) cho khớp; lộ trình áp từng repo
+- [x] Phát phiếu con `20261203-RQ1-<repo>` cho mọi repo trong `~/projects` (kể cả `ubnd*`, `wedding-sumy` - chỉ phần repo) + nhắn phiên đang chạy
+- [x] Bảng tiến độ `logs/RQ1_TRACKER.md` (repo × cảnh báo trước/sau); cổng định kỳ tuần (mục 2.2) - workflow ⇒ 👤 duyệt
+- [x] **Chủ dự án CHỐT 03/12/2026**: KHÔNG dùng GitHub Secret Protection (trả phí). Định hướng toàn hệ: mã nguồn mở, chi phí 0 đồng ⇒ ưu tiên
+      nền tảng/tính năng/cấu hình bảo mật MIỄN PHÍ. Thay `non_provider_patterns`/`validity_checks` bằng `gitleaks` (ghim sha256) toàn lịch sử +
+      pre-commit, `tsuguard scan`, push protection/secret scanning miễn phí (repo công khai), CodeQL/Scorecard/Dependabot miễn phí
+- [x] Ghi nguyên tắc "bảo mật chi phí 0" vào `SECURITY_BASELINE.md` (bảng thay thế tính năng trả phí bằng công cụ miễn phí)
+
+- [ ] Gộp PR RQ1 + tag/release `v13.0.0` (👤 duyệt: PR chạm workflow `standards.yml` + script cổng)
+- [ ] Thí điểm ADR-0011 trên repo này sau gộp: ruleset 1 người duyệt + 3 cờ, gỡ bypass `DeployKey`, branch protection cổ điển
+      `required_approving_review_count: 1`; đo `gh-ra-quet.sh`; dismiss Fuzzing/CII/SAST theo `docs/THREAT_MODEL.md` mục 3.2
+- [ ] Cổng kiểm: mọi tham chiếu "mục X.Y" trong `docs/*.md` trỏ tới tiêu đề có thật (bài học LO3)
+- [ ] 👤 Đăng ký huy hiệu OpenSSF Best Practices (miễn phí, bestpractices.dev - cần chủ dự án đăng nhập)
+- [ ] Theo dõi "Kết quả" 39 phiếu con, cập nhật `logs/RQ1_TRACKER.md`; áp ruleset từng repo khi báo về (quá 48 giờ ⇒ vẫn áp, ADR-0011 2.5);
+      cổng tuần `gh-ra-quet.sh --tom-tat --cong`
+
+Tiến độ 03/12/2026 (phiên `tsudev-standards-87`): `gh-ra-quet.sh` + test 17 ca (CI), ADR-0011, `SECURITY_BASELINE.md` v3.8.0 (4.2, 4.5, 11.1),
+ADR-0002/0004 sửa, `AGENT_PROTOCOL.md` v2.14.0, `THREAT_MODEL.md` repo này, `ci-cho.sh` bỏ ống `curl | python`; đo "trước" 39 repo, phát 39
+phiếu con. Kèm LO3 (tiêu đề `APP_INTEGRITY.md` 2.2). Bộ quy ước `13.0.0`.
+
+Nghiệm thu: mọi repo có phiếu con và báo về 0 cảnh báo chưa có lý do; `check-standards.sh` đạt; CI xanh.
+
+## Phase KN5 - Một target Windows x64, kiến trúc phụ chạy tay, vòng lập trình Debug x64, ưu tiên độ chính xác (phiếu `20261203-KN5` từ tsufiles, chủ dự án yêu cầu MUST) - ưu tiên CAO
+
+- [ ] MUST một target phát hành Windows `x64`; ARM64 chỉ khi ngoại lệ (a) driver nhân/máy in, (b) thành phần nạp vào tiến trình ARM64
+      gốc (shell extension, IME, plugin; lối khác ARM64EC), (c) tải nặng có số đo - kèm ADR repo + 👤 duyệt (`PRODUCT_POLICY.md`/ADR-0009, `LANGUAGE_SELECTION.md`)
+- [ ] Kiến trúc/nền tảng phụ trong CI chỉ `workflow_dispatch` (mặc định tắt) + cổng `check-standards.sh`: job `*-arm`/`windows-11-arm` có
+      trigger `push`/`pull_request` mà không khai ngoại lệ ⇒ TRƯỢT (+ test)
+- [ ] Workflow nền tảng đã dừng: XOÁ (không giữ chạy tay); ghi lệnh khôi phục `git show` vào ADR repo
+- [ ] Vòng lập trình Debug x64 (`TESTING_QUALITY.md`): .NET (IL trung lập, host x64, không `-r` tại chỗ), Rust/Tauri, Flutter; mẫu
+      `docs/vi/PHAT-TRIEN.md` cho mọi repo
+- [ ] Ưu tiên độ chính xác chuyển đổi + nguyên tắc tinh gọn (`TESTING_QUALITY.md` + `PRODUCT_POLICY.md`): bộ so sánh trước/sau trên tệp mẫu thật
+- [ ] Phát hành + phiếu con cho mọi repo có bản Windows; DEC AKB; điền mục 7 phiếu KN5
+
+Nghiệm thu: `check-standards.sh` đạt; test cổng mới đạt; CI xanh; phiếu con đã gửi.
+
+## Phase CI1c - `ci-cho.sh` ở repo fork (phiếu `20261203-LO1` từ tsufiles)
+
+- [ ] Chọn đúng repo khi `gh repo view` trả upstream của fork; mã thoát 4 (không phải 1) cho ca này + ca test
+- [ ] Điền mục 7 phiếu LO1, nhắn tsufiles
+
+Nghiệm thu: `test-ci-cho.sh` đạt mọi ca cũ + mới; `check-standards.sh` đạt.
 
 ## Phase CI1b - Sửa `ci-cho.sh` theo lần chạy thật lúc sự cố (phiếu `20261203-KN4`) - làm TRƯỚC khi tag `v12.3.0` - mã XONG (test 20 ca, cổng đạt; thoát 5 khi thiếu check bắt buộc)
 

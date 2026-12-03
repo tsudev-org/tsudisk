@@ -1,8 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.13.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.14.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.14.0** (03/12/2026, bộ quy ước v13.0.0, phiếu RQ1): mục 6.3 bắt buộc 1 người duyệt mọi repo (ADR-0011), Dependabot gom vào PR
+> của máy, dọn cảnh báo theo `SECURITY_BASELINE.md` 4.5.
 >
 > **v2.13.0** (03/12/2026, bộ quy ước v12.3.0, phiếu KN2/KN3 03/12): mục 4.3.2 chờ CI theo SHA bằng `scripts/ci-cho.sh`, githubstatus
 > trước khi nghi workflow, `gh workflow run --ref` khi Actions sự cố; cấm commit rỗng/đóng-mở PR lặp/`--admin`/nới ruleset.
@@ -314,6 +317,10 @@ Mọi dự án trong hệ TsuDEV do chủ dự án xây dựng, sở hữu và q
   `gh pr diff <n> --name-only | kiem-tai-khoan-may.sh --tep-nhay-cam` thoát 0 (`.standards/` ⇒ đối chiếu MANIFEST với tag). Ghi một
   dòng STATE, rồi gộp bằng tài khoản `agent`. Thoát 1 (workflow, cổng kiểm, `CODEOWNERS`/ruleset, `LICENSE*`/`NOTICE*`/cổng bản quyền,
   phát hành/ký/updater/deploy production, kênh ủng hộ) ⇒ KHÔNG Approve, vào hàng đợi mục 6.2. Không dùng tài khoản này cho việc khác.
+- **Bắt buộc người duyệt** (ADR-0011, 03/12/2026): ruleset nhánh mặc định MỌI repo đòi 1 lượt Approve, bỏ duyệt cũ khi push mới,
+  người duyệt khác người push cuối, 0 bypass. Mọi PR của máy chỉ gộp SAU lượt Approve hợp lệ (ý trên, hoặc chủ dự án). Push thêm sau
+  khi được duyệt ⇒ duyệt lại. `MUST NOT` hạ ruleset, thêm bypass hay `--admin` để gỡ nghẽn. PR Dependabot ⇒ gom vào PR của máy
+  (ADR-0004 2.3.7). Dọn cảnh báo bảo mật theo `SECURITY_BASELINE.md` mục 4.5.
 
 - PR tác giả vai trò `agent` (`tsumind-tsudev`, kể cả PR phiên khác trên máy mở): agent tự sửa check đỏ, giải xung đột, cập nhật
   nhánh khi ruleset `strict`, rồi **tự merge**

@@ -20,6 +20,9 @@
 - [ADR-0010](adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) - **bố cục `~/projects/<org>/<kind>-<slug>`**, tên chuẩn duy nhất,
   `.tsu/project.json`, 5 tầng điều hướng agent (L0 máy → L1 workspace → L1b org → L2 repo → L3 module). Chuẩn
   [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md), kế hoạch chuyển [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) (Phase CT0-CT7).
+- [ADR-0011](adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md) - **bắt buộc 1 người duyệt trên nhánh mặc định MỌI repo** (0 bypass,
+  bỏ duyệt cũ khi push mới, người duyệt khác người push cuối); Dependabot gom vào PR của máy; bảo mật chi phí 0 (không mua Secret Protection).
+  Dọn sạch cảnh báo: [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) mục 4.5, `scripts/gh-ra-quet.sh`.
 - Các ADR khác: [`adr/`](adr/) (0001-0007).
 
 ## Đọc theo vai trò
