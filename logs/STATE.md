@@ -3,17 +3,21 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **NN1-UT1** trong `docs/PLAN.md` (đồng bộ bộ quy ước v12 + khai báo), rồi TM7a -> TM7b -> NB1 -> WR1.
+> **Phiên kế tiếp**: Phase **TM7a** trong `docs/PLAN.md` (đổi tên hiển thị TsuDEV -> TsuMIND; nhớ xoá `TenMoi/TenCu` trong
+> `ProRenewalTests`), rồi TM7b -> NB1 -> WR1 -> WEB1.
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] Phiếu `20261203-RQ1-tsudisk` (điều phối đặt 03/12, chưa commit): rà quét sau bảo mật theo ADR-0011 bộ quy ước v13 (chờ chủ dự án
+      duyệt tsumind-standards#198) - mục 8: Reopen 2 cảnh báo Scorecard Code-Review/Branch-Protection đã dismiss, sửa bằng ruleset;
+      báo điều kiện ADR-0011 2.4. Làm thành Phase riêng sau khi v13.0.0 phát hành. Phiếu LO3 (APP_INTEGRITY 2.2) HOÀN THÀNH ở v13.
 - [ ] winget-pkgs#489979 (26.11.2601) chờ moderator. (PAT winget cũ đã xoá - sự cố 26/11 ĐÓNG.)
 - [ ] Bản phát hành kế tiếp mang `quet-rac` + cửa sổ Tài khoản + `xoa-tai-khoan` (CHANGELOG "Chưa phát hành") - phát hành SAU Phase
       NB1 (bỏ tài khoản, cổng phiên bản không cần đăng nhập) để không phát hành rồi lại gỡ.
 - [ ] 👤 Token CI Cloudflare cho Phase TK1-0 (Workers Scripts + Routes:Edit, Environment `production` chỉ `main`, hạn <= 30 ngày).
 - [ ] winget-pkgs#490479 (26.11.2701) chờ moderator; 26.11.2702: winget-pkgs#490487.
-- [ ] Phase NN1-UT1, TM7a, TM7b, NB1 (⚠ chủ dự án duyệt ADR-0014), WR1, TK1-0 (👤 token CI) - `docs/PLAN.md`.
+- [ ] Phase TM7a, TM7b, NB1 (⚠ chủ dự án duyệt ADR-0014), WR1, WEB1, TK1-0 (👤 token CI) - `docs/PLAN.md`.
 - [ ] 👤 GitHub Scorecard + 77 nhánh cũ trên remote (DD2, lệnh xoá bị chặn quyền).
 - [ ] E2E GUI ca G6 (tạo exFAT trên ổ ảo) chập chờn: lần 1 ở #81; **lần 2 ở #99** (PR chỉ sửa tài liệu, run 45967653422,
       27/11 08:48 UTC): "Het 240s cho: nhat ky tao phan vung ket thuc" sau "go so dia 2 -> nut xac nhan bat". Run lỗi KHÔNG
@@ -35,6 +39,13 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 03/12/2026 (phiên 22) - Phase NN1-UT1 XONG: #110 (`e28a44a`, tự merge ADR-0002, CI 9/9 xanh) - bộ quy ước **v12.3.0** (ba lượt sync,
+  thay script sync cũ); `ARCHITECTURE.md` mục 8 Nền tảng (Website -> Windows, cổng hoàn thiện CHƯA đạt: winget, NB1, bộ cài ký; Android/iOS
+  không áp dụng; Linux/macOS tạm dừng), 9 Website sản phẩm, 10 đối chiếu 5.2; `AGENTS.md` B.1 ba dòng mới; website khối "Nền tảng" + lệnh
+  Scoop `tsumind/tsudisk` có nút sao chép (deploy-2026.12.03.2, hai host 200). CI đỏ lần đầu: 4 test nguyên văn sau sync (TsuMIND + mất
+  tiêu đề APP_INTEGRITY 2.2) ⇒ sửa test, phiếu LO3 cho bộ quy ước, AKB LES-20261203-1035. Phase WEB1 mới (TS strict, JSON-LD, FAQ, hero
+  ảnh, `/privacy` `/terms`, hreflang). Phiếu NN1, UT1 ĐÓNG; phiếu WEB2 gửi website chính.
 
 - 03/12/2026 (phiên 21, chủ dự án ủy quyền) - Dọn sạch bảo mật repo: Dependabot #101 gộp, #102/#103/#107 gom vào #108 (một vòng CI);
   vá GHSA-37g9-w4hg-h9qr (`overrides.ws = 8.23.1`, `npm audit` 0); Scorecard Pinned-Dependencies (`deploy.sh` bỏ `curl | node`); 4 cảnh
