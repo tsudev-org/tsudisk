@@ -62,7 +62,8 @@ Script: `.standards/scripts/gh-ra-quet.sh` sau khi sync `v13.0.0`; trước đó
   trước `1 · 0 · 0 · 0 · 0 · 0 (npm + dotnet) · 0 · 0` ⇒ sau gộp PR: `2 · 0 · 0 · 0 · 0 · 0 · 0 · 0`. Code scanning #22 (Scorecard
   Pinned-Dependencies, `.standards/scripts/ci-cho.sh:89` bản v12.3.0 dùng `curl | python3`) hết nhờ sync v13.0.0; 2 cảnh báo còn mở là
   #7 Branch-Protection + #11 Code-Review đã Reopen theo mục 8 - tự đóng khi ruleset ADR-0011 được áp. Không có PR Dependabot.
-- **PR**: nhánh `rq1-ra-quet-sau-bao-mat` (sync bộ quy ước v13.0.0 + `docs/THREAT_MODEL.md` 3.4 + PLAN/STATE).
+- **PR**: #112 (`816dd61`, gộp 03/12/2026, CI xanh). Sau gộp + Scorecard trên `main`: #22 đã đóng; `gh-ra-quet.sh --cong` thoát 4 CHỈ vì
+  #7/#11 (Scorecard high, ngày tạo cũ nên bị tính quá hạn) - đúng ngoại lệ mục 6 "trừ dòng ruleset"; hết khi ruleset được áp.
 - **Dismiss có lý do**: không dismiss thêm. Giữ dismiss cũ: Fuzzing #10, Maintained #12 (`THREAT_MODEL.md` 3.4), CodeQL #1-#4
   (đã giải trình 03/12). Đã Reopen #7, #11.
 - **Điều kiện ADR-0011 2.4**: `nguyentrangtinhsu` (`nguoi-duyet`) quyền **admin** trên repo ⇒ đạt. PR mở: 0 ⇒ không PR nào bị chặn.
