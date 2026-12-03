@@ -226,6 +226,20 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 
 **Nghiệm thu**: PR xanh; `check-standards.sh` đạt; hai phiếu ĐÓNG.
 
+## Phase RQ1 - Rà quét sâu bảo mật theo ADR-0011 (phiếu `20261203-RQ1-tsudisk`, bộ quy ước v13.0.0)
+
+- [x] Đồng bộ bộ quy ước **v13.0.0** (ba lượt `sync-standards.sh --ref v13.0.0`; có `gh-ra-quet.sh`, ADR-0011, `THREAT_MODEL.md`
+      mẫu); 637 test + `check-standards.sh` đạt.
+- [x] Kiểm kê `gh-ra-quet.sh --sau`: 0 workflow đỏ, 0 Dependabot, 0 secret, 0 PR, `npm audit` 0, `dotnet --vulnerable` 0, gitleaks 0,
+      tsuguard 0; code scanning 1 (#22 Scorecard Pinned-Dependencies `.standards/scripts/ci-cho.sh:89` `curl | python3` - bản v13 đã
+      sửa, tự đóng khi gộp PR này).
+- [x] Mở lại (Reopen) cảnh báo #11 Code-Review, #7 Branch-Protection; `docs/THREAT_MODEL.md` mục 3.4 bỏ khỏi rủi ro chấp nhận.
+- [x] Điều kiện ADR-0011 2.4: `nguyentrangtinhsu` quyền `admin` trên repo, 0 PR mở, ruleset `Bao ve main` (id 27380272) chưa có người
+      duyệt ⇒ phiên điều phối áp; repo cho squash + rebase.
+- [x] Điền mục 7 phiếu, nhắn phiên điều phối.
+
+**Nghiệm thu**: PR xanh; sau gộp `gh-ra-quet.sh --cong` thoát 0, code scanning chỉ còn #7/#11 (chờ ruleset).
+
 ## Phase WEB1 - Khoảng trống website theo PRODUCT_POLICY 5.1 + LANGUAGE_SELECTION 5.2 (từ đối chiếu NN1)
 
 - [ ] `website/tsconfig.json` kế thừa `astro/tsconfigs/strictest` (hoặc `strict` + `noUncheckedIndexedAccess`), `astro check` vào

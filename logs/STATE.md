@@ -9,9 +9,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] Phiếu `20261203-RQ1-tsudisk` (điều phối đặt 03/12, chưa commit): rà quét sau bảo mật theo ADR-0011 bộ quy ước v13 (chờ chủ dự án
-      duyệt tsumind-standards#198) - mục 8: Reopen 2 cảnh báo Scorecard Code-Review/Branch-Protection đã dismiss, sửa bằng ruleset;
-      báo điều kiện ADR-0011 2.4. Làm thành Phase riêng sau khi v13.0.0 phát hành. Phiếu LO3 (APP_INTEGRITY 2.2) HOÀN THÀNH ở v13.
+- [ ] Sau khi phiên điều phối áp ruleset ADR-0011 (1 người duyệt): PR của agent cần `nguyentrangtinhsu` Approve theo ADR-0005 trước khi gộp;
+      kiểm lại `gh-ra-quet.sh --cong` + cảnh báo #7/#11 tự đóng.
 - [ ] winget-pkgs#489979 (26.11.2601) chờ moderator. (PAT winget cũ đã xoá - sự cố 26/11 ĐÓNG.)
 - [ ] Bản phát hành kế tiếp mang `quet-rac` + cửa sổ Tài khoản + `xoa-tai-khoan` (CHANGELOG "Chưa phát hành") - phát hành SAU Phase
       NB1 (bỏ tài khoản, cổng phiên bản không cần đăng nhập) để không phát hành rồi lại gỡ.
@@ -39,6 +38,11 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 03/12/2026 (phiên 23) - Phase RQ1 XONG: bộ quy ước **v13.0.0** (ADR-0011, `gh-ra-quet.sh`); quét sâu: 0 Dependabot/secret/PR/workflow
+  đỏ, audit npm + dotnet 0, gitleaks 0, tsuguard 0; code scanning #22 (Pinned-Dependencies trong `ci-cho.sh` v12.3.0) hết nhờ sync;
+  Reopen #7 Branch-Protection, #11 Code-Review, `THREAT_MODEL.md` 3.4 cập nhật. ADR-0011 2.4 đạt (`nguyentrangtinhsu` admin, 0 PR mở).
+  Phiếu RQ1-tsudisk ĐÓNG phía repo.
 
 - 03/12/2026 (phiên 22) - Phase NN1-UT1 XONG: #110 (`e28a44a`, tự merge ADR-0002, CI 9/9 xanh) - bộ quy ước **v12.3.0** (ba lượt sync,
   thay script sync cũ); `ARCHITECTURE.md` mục 8 Nền tảng (Website -> Windows, cổng hoàn thiện CHƯA đạt: winget, NB1, bộ cài ký; Android/iOS

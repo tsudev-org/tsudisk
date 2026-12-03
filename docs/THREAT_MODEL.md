@@ -47,10 +47,11 @@ Ranh giới: (A) tiến trình `tsudisk.exe` (có thể chạy quản trị) ↔
 2. Chạy `tsudisk` bằng tài khoản quản trị khác (UAC "over-the-shoulder"): phiên nằm trong `%LOCALAPPDATA%` của tài khoản
    đó - đúng hành vi DPAPI CurrentUser.
 3. Mở trình duyệt ở quyền thường cần explorer.exe làm shell; không có thì người dùng tự dán liên kết đã in.
-4. **Cảnh báo OpenSSF Scorecard về quy trình** (code scanning, đóng có lý do 03/12/2026, xem lại khi đổi quy ước):
-   - *Code-Review*, *Branch-Protection* (`main` không bắt buộc người duyệt): hệ sinh thái một chủ dự án, PR của agent tự merge
-     khi mọi check xanh (bộ quy ước ADR-0002/0004/0005); ruleset `Bao ve main` vẫn bắt PR + 6 check + cấm force-push/xoá, 0 bypass.
-     Bật "bắt buộc người duyệt" là quyết định toàn hệ - đã đề xuất cho phiên điều phối (phiếu `20261203-RQ1`).
+4. **Cảnh báo OpenSSF Scorecard về quy trình** (code scanning, Fuzzing/Maintained đóng có lý do 03/12/2026, xem lại khi đổi quy ước):
+   - *Code-Review*, *Branch-Protection*: **KHÔNG còn là rủi ro chấp nhận** (ADR-0011 bộ quy ước v13.0.0, chủ dự án chốt 03/12/2026).
+     Hai cảnh báo đã mở lại (Reopen) ngày 03/12/2026; phiên điều phối áp ruleset mẫu ADR-0011 mục 2.1 cho `main` (1 người duyệt,
+     `require_last_push_approval`, `dismiss_stale_reviews_on_push`, 0 bypass) - khi đó hai cảnh báo tự đóng. Agent repo KHÔNG tự
+     sửa ruleset, KHÔNG dismiss lại (phiếu `20261203-RQ1-tsudisk` mục 8).
    - *Fuzzing*: bộ đọc dữ liệu không tin cậy (GPT/MBR thô) có fuzz test ngẫu nhiên `tests/TsuDisk.Core.Tests/GptFuzzTests.cs`
      chạy trong CI; Scorecard chỉ nhận OSS-Fuzz/ClusterFuzzLite (chưa hỗ trợ .NET gọn) - chuyển ClusterFuzzLite + SharpFuzz khi
      bộ quy ước có mẫu.
