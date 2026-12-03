@@ -46,4 +46,4 @@ Riêng **Lotus Share** làm song song Linux.
   dụng" (điện thoại không cho quản lý phân vùng - lệch câu chữ mẫu "Android: sắp có" có chủ ý, ghi ở `ARCHITECTURE.md` mục 8); `.exe` +
   `scoop install tsumind/tsudisk` có nút sao chép; winget ghi "chờ kho duyệt" (winget-pkgs #489979/#490479/#490487 chưa merge).
 - `ARCHITECTURE.md` mục 8: thứ tự + checklist cổng Windows (chưa đạt: winget, NB1, bộ cài ký). Lịch Linux/macOS: chưa có, không tự chọn.
-- PR: (điền sau)
+- PR: #110 (tự merge theo ADR-0002 khi xanh)

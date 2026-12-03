@@ -47,7 +47,7 @@
 - Khoảng trống → Phase **WEB1** trong `docs/PLAN.md`: website TypeScript strict + `astro check` (quy tắc 5.2 điểm 1/4), JSON-LD, FAQ,
   hero có ảnh, 301 `/privacy` `/terms`, `hreflang` (hỏi chủ dự án về bản tiếng Anh). C#: nullable + cảnh báo = lỗi, fuzz GPT, THREAT_MODEL,
   định dạng `tsudisk-export/1` đã đạt.
-- PR: (điền sau)
+- PR: #110 (tự merge theo ADR-0002 khi xanh)
 
 ## Bài học rút ra
 
