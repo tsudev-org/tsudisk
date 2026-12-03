@@ -45,10 +45,11 @@ kiem() {
   fi
   export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID_GHIM"
   # Token Account: kiểm qua /accounts/<id>/tokens/verify (header đọc từ biến, không -v, không in).
-  local trang_thai
-  trang_thai=$(curl -sS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-    "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID_GHIM}/tokens/verify" \
-    | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(j.success?(j.result&&j.result.status)||"?":"loi")}catch{console.log("loi")}})')
+  # Phản hồi giữ trong biến rồi mới phân tích (không `curl | trình thông dịch` - Scorecard Pinned-Dependencies).
+  local phan_hoi trang_thai
+  phan_hoi=$(curl -sS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+    "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID_GHIM}/tokens/verify")
+  trang_thai=$(PHAN_HOI="$phan_hoi" node -e 'try{const j=JSON.parse(process.env.PHAN_HOI);console.log(j.success?(j.result&&j.result.status)||"?":"loi")}catch{console.log("loi")}')
   if [ "$trang_thai" != "active" ]; then
     echo "LOI: token không hợp lệ với tài khoản ghim (trạng thái: $trang_thai)." >&2; exit 4
   fi
