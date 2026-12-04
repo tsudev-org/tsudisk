@@ -38,4 +38,7 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
   N6 liên kết mở trình duyệt trang tĩnh ⇒ giữ, gỡ `id.tsumind.com`). Không telemetry, báo lỗi mạng, SDK mạng, phông CDN, cấu hình từ xa.
   Cổng tĩnh với tệp khai nháp: 1 vi phạm (`website/src/pages/tai-ve.astro:99` `docs.sigstore.dev` - khai `allow_open_in_browser`).
   Lưu ý cho bộ quy ước: cổng tĩnh không thấy N1-N4 vì cùng máy chủ `tsumind.com` với E1 - repo phải gỡ bằng mã + test kiến trúc.
-- Phase gỡ: `docs/PLAN.md` Phase NB1; ADR-0014 bản **Đề xuất**, chờ chủ dự án duyệt rồi mới sửa mã.
+- Phase gỡ: `docs/PLAN.md` Phase NB1; ADR-0014 **Chấp nhận** 04/12/2026 (chủ dự án ủy quyền).
+- 05/12/2026: mã xong trên nhánh `refactor/nb1-bo-tai-khoan` - gỡ N1-N4 + N7, N5 cho mọi bản (chỉ `X-Tsu-App`), Pro `.tsulic`, dọn dấu vết
+  bản cũ; `network-egress.json` + cổng 5f ĐẠT; test chế độ máy bay = E2E ca 16; `/privacy` câu chuẩn. Phía máy chủ: phiếu `tsumind` XD-0005.
+  Còn: E2E Windows xanh + đo proxy trước phát hành ⇒ ĐÓNG phiếu.

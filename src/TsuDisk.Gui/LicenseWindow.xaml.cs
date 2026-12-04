@@ -28,12 +28,14 @@ internal sealed partial class LicenseWindow : Window
         Render();
     }
 
+    private static IReadOnlySet<string> Revoked() => RevokedLicenses.FromCache(VersionGateFactory.VersionsDirectory, DateTimeOffset.UtcNow);
+
     private void OnLanguageChanged(object? sender, EventArgs e) => Render();
 
     private TsuLicense? Current()
     {
         if (_sample) return null;
-        try { return _store.Current(_verifier); }
+        try { return _store.Current(_verifier, Revoked()); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
@@ -79,7 +81,7 @@ internal sealed partial class LicenseWindow : Window
     {
         if (_sample) return;
         TsuLicenseResult result;
-        try { result = _store.Import(text, _verifier); }
+        try { result = _store.Import(text, _verifier, Revoked()); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Show(Loc.Instance["LicenseErr_Read"]);

@@ -3,11 +3,15 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **NB1** - 👤 chủ dự án duyệt `docs/adr/0014-bo-tai-khoan-du-lieu-o-thiet-bi.md` (bản Đề xuất, kiểm kê xong) rồi mới sửa mã; gộp TM7b B8 -> WR1. WEB1 xong phần repo; winget-pkgs gộp ⇒ đổi `WINGET_DA_DUYET = true` ở `website/goi-cai.mjs`. TM7b B10 xong phần repo (PR phiên 26).
+> **Phiên kế tiếp**: PR NB1 (`refactor/nb1-bo-tai-khoan`) chờ CI Windows E2E + duyệt; xanh ⇒ đo proxy, đóng NB1R. Sau đó WR1. 👤 khoá công khai `tsu-lic-2026`.
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] 👤 [OWNER] Cấp khoá CÔNG KHAI Ed25519 `tsu-lic-2026` cho `.tsulic` (ADR-0014 mục 2.5) - chưa có thì `kich-hoat` từ chối mọi mã
+      (fail-closed, TsuDisk vẫn đủ tính năng). Ghim vào `src/TsuDisk.Core/Pro/License/LicenseKeys.cs`. Cấp `.tsulic` cho người đã mua Pro.
+- [ ] Phiếu `tsumind` XD-0005 (MỞ, 05/12): máy chủ ngừng client OIDC `tsudisk`, thông báo + xoá dữ liệu tài khoản (không có phiên repo
+      `tsumind` đang chạy để nhắn - phiếu là nguồn sự thật).
 - [ ] HD-0019 (bộ quy ước, chủ dự án chốt phương án A 04/12/2026): URL website tiếng Anh thuật ngữ ngành (`/download/`, `/docs/`,
       `/changelog/`, `/privacy/`, `/terms/`, `/security/`, `/license/`) + bảng thuật ngữ giao diện. Chờ phiếu con khi bộ quy ước phát hành
       ⇒ PR riêng: đảo các 301 của WEB1, sửa liên kết trong exe/README/ADR-0014 (`/quyen-rieng-tu` → `/privacy/`). KHÔNG làm trước phiếu con.
@@ -53,6 +57,10 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 05/12/2026 (phiên 29) - Phase NB1 phần mã (nhánh `refactor/nb1-bo-tai-khoan`, ADR-0014 Chấp nhận - chủ dự án ủy quyền 04/12): gỡ
+  OIDC/DPoP/mã cài đặt/426, cổng phiên bản cho mọi bản (chỉ `X-Tsu-App`), Pro = `.tsulic` (vector chuẩn bộ quy ước, `revoked_lic`),
+  CLI `kich-hoat`, GUI cửa sổ Mã kích hoạt, dọn dấu vết bản cũ, thư mục `tsumind\tsudisk` (TM7b B8), `network-egress.json` (5f ĐẠT),
+  E2E ca 16 + G12 mới. 529 test, build CLI/GUI, website, check-standards, check-naming đạt.
 - 04/12/2026 (phiên 29) - Phase NB1 bước 1: kiểm kê đường mạng (7 đường, N1-N4 + N7 gỡ, N5 = E1 giữ), soạn ADR-0014 bản Đề xuất, ghi
   kết quả vào phiếu NB1R (ĐANG XỬ LÝ). Cổng egress chạy thử với tệp khai nháp: 1 vi phạm (liên kết `docs.sigstore.dev`).
 - 04/12/2026 (phiên 29) - Chủ dự án yêu cầu: gửi phiếu HD-0019 sang bộ quy ước (quy ước URL + thuật ngữ menu/bố cục/modal/nút toàn hệ);

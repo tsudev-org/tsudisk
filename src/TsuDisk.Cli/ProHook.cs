@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.Versioning;
 using TsuDisk.Core.Pro;
 using TsuDisk.Core.Pro.License;
+using TsuDisk.Windows;
 
 namespace TsuDisk.Cli;
 
@@ -20,6 +21,9 @@ internal static class ProHook
 
     private static LicenseStore Store() => new(ProContract.DefaultStateDirectory());
 
+    /// <summary><c>revoked_lic</c> tu ban ke da dem (khong mang).</summary>
+    private static IReadOnlySet<string> Revoked() => RevokedLicenses.FromCache(VersionGateFactory.VersionsDirectory, DateTimeOffset.UtcNow);
+
     /// <summary>Lenh in ket qua cho may doc hoac chay tu dong thi khong hien nhac Pro.</summary>
     public static bool IsInteractive(CliArgs cli) =>
         !cli.Has("json") && !cli.Has("dong-y") && !cli.Has("xac-nhan")
@@ -37,7 +41,7 @@ internal static class ProHook
         {
             var store = Store();
             if (store.Read() is null) return;
-            var source = new StoredLicenseSource(store, Verifier());
+            var source = new StoredLicenseSource(store, Verifier(), Revoked());
             var state = new LocalStateStore(ProContract.DefaultStateDirectory());
             new ProRenewalPrompt(source, state, ProContract.ClientId, Console.Out, readLine: null, _ => { }).Run(DateTimeOffset.UtcNow, true);
         }
@@ -63,7 +67,7 @@ internal static class ProHook
         var verifier = Verifier();
         if (cli.Positionals.Count == 0)
         {
-            PrintStatus(store.Current(verifier));
+            PrintStatus(store.Current(verifier, Revoked()));
             return ExitCodes.Ok;
         }
         if (cli.Positionals.Count != 1)
@@ -85,7 +89,7 @@ internal static class ProHook
             text = input;
         }
 
-        var result = store.Import(text, verifier);
+        var result = store.Import(text, verifier, Revoked());
         if (!result.IsValid)
         {
             Console.Error.WriteLine(ErrorText(result.Error));

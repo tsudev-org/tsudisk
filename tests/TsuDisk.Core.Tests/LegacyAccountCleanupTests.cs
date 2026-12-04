@@ -44,4 +44,21 @@ public sealed class LegacyAccountCleanupTests
         Assert.EndsWith(Path.Combine("tsumind", "tsudisk"), ProContract.DefaultStateDirectory(), StringComparison.Ordinal);
         Assert.EndsWith(Path.Combine("tsudev", "tsudisk"), ProContract.LegacyStateDirectory(), StringComparison.Ordinal);
     }
+
+    /// <summary>ADR-0014 muc 2.7: test kien truc - Core khong con kieu/hang so tai khoan, ma nguon khong con dich OIDC/quyen loi.</summary>
+    [Fact]
+    public void Khong_con_kieu_va_duong_mang_tai_khoan()
+    {
+        var banned = new[] { "Dpop", "ProAccount", "Oidc", "IdToken", "Jwks", "InstallationId", "Loopback", "EntitlementVerifier", "ServerLock" };
+        var types = typeof(ProContract).Assembly.GetTypes().Select(t => t.Name);
+        Assert.DoesNotContain(types, n => banned.Any(b => n.Contains(b, StringComparison.OrdinalIgnoreCase)));
+
+        var src = DocumentationConsistencyTests.RepoPath("src");
+        var code = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Select(File.ReadAllText);
+        foreach (var text in code)
+            foreach (var url in new[] { "tsumind.com/oidc", "/api/me/", "id.tsumind.com", "X-Tsu-Installation" })
+                Assert.DoesNotContain(url, text, StringComparison.Ordinal);
+    }
 }

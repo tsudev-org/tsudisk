@@ -21,3 +21,24 @@ public sealed class NoLicenseSource : ILicenseSource
     public static readonly NoLicenseSource Instance = new();
     public TsuLicense? Current(DateTimeOffset now) => null;
 }
+
+/// <summary>
+/// <c>revoked_lic</c> tu ban ke phien ban DA DEM tren may (ADR-0014 muc 2.5): doc tep, kiem LAI chu ky, khong mang. Khong co dem/het han/
+/// sai chu ky ⇒ tap rong (khong thu hoi gi - giay phep van kiem chu ky binh thuong).
+/// </summary>
+public static class RevokedLicenses
+{
+    public static IReadOnlySet<string> FromCache(string versionsDirectory, DateTimeOffset now)
+    {
+        try
+        {
+            if (new Integrity.VersionManifestCache(versionsDirectory).Load() is { } doc
+                && Integrity.VersionManifestVerifier.Verify(doc.Manifest, doc.Signature, now, null, Integrity.VersionKeys.Production).Manifest is { } m)
+                return m.RevokedLicenses;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+        return new HashSet<string>(StringComparer.Ordinal);
+    }
+}
