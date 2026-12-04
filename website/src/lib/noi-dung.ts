@@ -214,6 +214,18 @@ export const mb = (b: number) => `${(b / 1048576).toFixed(1).replace('.', ',')} 
 
 export interface HoiDap { hoi: string; traLoiHtml: string; traLoiChu: string }
 
+/** Chữ thuần của một đoạn Markdown, lấy từ token lá (không bóc thẻ HTML bằng regex). Dùng cho JSON-LD. */
+function chuThuanMd(md: string): string {
+  const la: string[] = [];
+  const m = new Marked({ gfm: true });
+  m.walkTokens(m.lexer(md), (t) => {
+    const coCon = 'tokens' in t && Array.isArray(t.tokens) && t.tokens.length > 0;
+    if (!coCon && (t.type === 'text' || t.type === 'codespan' || t.type === 'escape')) la.push(String(t.text));
+    else if (t.type === 'space' || t.type === 'br') la.push(' ');
+  });
+  return la.join('').replace(/\s+/g, ' ').trim();
+}
+
 /** Mục `## <ten>` của README: mỗi `### câu hỏi` + đoạn trả lời thành một cặp hỏi-đáp (giữ thứ tự). */
 export function hoiDapMd(tepMd: string, ten: string): HoiDap[] {
   const md = mucMd(tepMd, [ten]);
@@ -221,9 +233,7 @@ export function hoiDapMd(tepMd: string, ten: string): HoiDap[] {
     const hoi = (k.match(/^### (.+)$/m)?.[1] ?? '').trim();
     const traLoi = k.replace(/^### .+\n/, '').trim();
     const { html } = renderMd(tepMd, { md: traLoi });
-    const traLoiChu = html.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-    return { hoi, traLoiHtml: html, traLoiChu };
+    return { hoi, traLoiHtml: html, traLoiChu: chuThuanMd(traLoi) };
   });
   if (ds.length === 0 || ds.some((x) => !x.hoi || !x.traLoiChu)) throw new Error(`${tepMd}: mục "${ten}" không có câu hỏi hợp lệ`);
   return ds;
