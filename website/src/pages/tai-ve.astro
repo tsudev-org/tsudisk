@@ -2,15 +2,18 @@
 import Trang from '../layouts/Trang.astro';
 import { Picture } from 'astro:assets';
 import CaiLenh from '../components/CaiLenh.astro';
-import { banMoiNhat, mb, RELEASES_URL, REPO, REPO_URL, SCOOP_LENH } from '../lib/noi-dung';
+import JsonLd from '../components/JsonLd.astro';
+import { banMoiNhat, jsonLdUngDung, mb, RELEASES_URL, REPO, REPO_URL, SCOOP_LENH } from '../lib/noi-dung';
 // Ảnh giao diện lấy thẳng từ nguồn trong repo lúc build (CI Windows chụp bằng `tsudisk-gui.exe --chup-man-hinh`).
 import guiSang from '../../../docs/ui/gui-chi-doc/tsudisk-gui_vi_sang.png';
 import guiToi from '../../../docs/ui/gui-chi-doc/tsudisk-gui_vi_toi.png';
 
 const ban = await banMoiNhat();
+const moTa = 'Tải TsuDisk cho Windows 10, 11: một tệp tsudisk.exe chạy thẳng, mã SHA-256 từng gói, chứng thực nguồn gốc build và cách tự build từ mã nguồn.';
 const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe';
 ---
-<Trang tieuDe="Tải về" moTa="Tải TsuDisk cho Windows 10, 11: một tệp tsudisk.exe chạy thẳng, mã SHA-256 từng gói, chứng thực nguồn gốc build và cách tự build từ mã nguồn." duongDan="/tai-ve/">
+<Trang tieuDe="Tải về" moTa={moTa} duongDan="/tai-ve/">
+  <JsonLd slot="head" duLieu={jsonLdUngDung(ban, moTa)} />
   <div class="khung tai-lieu">
     <nav class="tai-lieu__menu" aria-label="Tải về">
       <p>Tải về</p>
@@ -89,8 +92,8 @@ const vd = ban?.goi[0]?.ten ?? 'tsudisk_<phiên bản>_windows-x64-portable.exe'
 
       <h2 id="kiem-tra">Kiểm tra tệp trước khi chạy</h2>
       <p>Mỗi bản phát hành có tệp <code>SHA256SUMS.txt</code> và chứng thực nguồn gốc build của GitHub. PowerShell:</p>
-      <pre tabindex="0"><code>Get-FileHash .\{vd} -Algorithm SHA256
-gh attestation verify .\{vd} --repo {REPO}</code></pre>
+      <pre tabindex="0"><code>{`Get-FileHash .\\${vd} -Algorithm SHA256
+gh attestation verify .\\${vd} --repo ${REPO}`}</code></pre>
       <p>Từ bản 26.11.1801, <code>SHA256SUMS.txt</code> còn được ký bằng Sigstore (không khóa riêng, danh tính là quy trình phát hành công khai của repo) và mỗi bản kèm danh mục thành phần phần mềm (SBOM, định dạng SPDX). Kiểm chữ ký bằng <a href="https://docs.sigstore.dev/cosign/system_config/installation/" target="_blank" rel="noopener noreferrer">cosign</a>:</p>
       <pre tabindex="0"><code>cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
   --certificate-identity-regexp '^https://github.com/{REPO}/\.github/workflows/release\.yml@refs/tags/v' `

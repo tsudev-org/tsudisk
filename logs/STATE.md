@@ -3,7 +3,7 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **NB1** (⚠ cần chủ dự án duyệt ADR-0014; gộp TM7b B8) -> WR1 -> WEB1. TM7b B10 xong phần repo (PR phiên 26).
+> **Phiên kế tiếp**: Phase **NB1** (⚠ cần chủ dự án duyệt ADR-0014; gộp TM7b B8) -> WR1. WEB1 còn `hreflang` (👤 phạm vi) + winget. TM7b B10 xong phần repo (PR phiên 26).
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
@@ -46,6 +46,11 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 (phiên 27) - Phase WEB1 5/7 mục: `tsconfig` strictest + `astro check` trong `npm run build` (6 lỗi kiểu, dist trước/sau
+  giống hệt); JSON-LD `SoftwareApplication` (trang chủ + `/tai-ve/`) + `FAQPage`; khối "Câu hỏi thường gặp" (nguồn README mới);
+  hero có ảnh GUI Sáng/Tối; 301 `/privacy`, `/terms` (+ test). `check:toc-do` (LCP `/` 2,22 s), a11y, theme, knip, biểu tượng, 15 test
+  worker đạt. Còn: `hreflang` (chờ chủ dự án chốt phạm vi bản tiếng Anh), winget (chờ winget-pkgs merge). Website CHƯA deploy.
 
 - 04/12/2026 (phiên 26) - TM7b B10 (phần repo, phiếu DP-0006): mã winget `tsumind.TsuDisk` ở `packaging/package.json`, gợi ý cập nhật,
   `raise-latest`, CI; manifest 26.11.2702 `winget validate` đạt; Scoop đã là `tsumind/tsudisk`. 639 test .NET + 12 test packaging +

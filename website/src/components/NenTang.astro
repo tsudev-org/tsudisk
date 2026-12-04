@@ -4,7 +4,7 @@
 import CaiLenh from './CaiLenh.astro';
 import { RELEASES_URL, SCOOP_LENH } from '../lib/noi-dung';
 
-interface Props { phienBan?: string; ngay?: string }
+interface Props { phienBan?: string | undefined; ngay?: string | undefined }
 const { phienBan, ngay } = Astro.props;
 
 const nenTang = [

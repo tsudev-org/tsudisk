@@ -242,14 +242,14 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 
 ## Phase WEB1 - Khoảng trống website theo PRODUCT_POLICY 5.1 + LANGUAGE_SELECTION 5.2 (từ đối chiếu NN1)
 
-- [ ] `website/tsconfig.json` kế thừa `astro/tsconfigs/strictest` (hoặc `strict` + `noUncheckedIndexedAccess`), `astro check` vào
+- [x] `website/tsconfig.json` kế thừa `astro/tsconfigs/strictest` (hoặc `strict` + `noUncheckedIndexedAccess`), `astro check` vào
       `npm run build`/CI, sửa hết lỗi trước khi bật (PR riêng nếu nhiều).
-- [ ] JSON-LD `SoftwareApplication` (tên, hệ điều hành Windows 10/11, giá 0, phiên bản mới nhất, liên kết tải) ở trang chủ + `/tai-ve/`;
+- [x] JSON-LD `SoftwareApplication` (tên, hệ điều hành Windows 10/11, giá 0, phiên bản mới nhất, liên kết tải) ở trang chủ + `/tai-ve/`;
       cổng `check-dist` cho phép `<script type="application/ld+json">` (đã miễn trong bộ lọc).
-- [ ] Khối "Câu hỏi thường gặp" (`<details>`, không JS) trên trang chủ, nội dung từ README.
-- [ ] Hero có hình: ảnh GUI Sáng/Tối (đã có ở `/tai-ve/`) cạnh bảng thao tác, giữ LCP <= 2,5 s.
-- [ ] 301 `/privacy` -> `/quyen-rieng-tu/`, `/terms` -> `/dieu-khoan/` trong `worker/chuan-hoa-url.mjs` + test.
-- [ ] `hreflang` vi/en: cần bản tiếng Anh - hỏi chủ dự án phạm vi trước khi làm.
+- [x] Khối "Câu hỏi thường gặp" (`<details>`, không JS) trên trang chủ, nội dung từ README.
+- [x] Hero có hình: ảnh GUI Sáng/Tối (đã có ở `/tai-ve/`) cạnh bảng thao tác, giữ LCP <= 2,5 s.
+- [x] 301 `/privacy` -> `/quyen-rieng-tu/`, `/terms` -> `/dieu-khoan/` trong `worker/chuan-hoa-url.mjs` + test.
+- [ ] `hreflang` vi/en: cần bản tiếng Anh - hỏi chủ dự án phạm vi trước khi làm (đã hỏi 04/12/2026, phiên 27).
 - [ ] winget merge ⇒ thêm `winget install --id tsumind.TsuDisk -e` vào `NenTang.astro` + `/tai-ve/`.
 
 **Nghiệm thu**: `npm run build` + mọi `check:*` đạt; `ARCHITECTURE.md` mục 9/10 hết ❌.

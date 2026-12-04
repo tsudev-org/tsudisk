@@ -49,7 +49,7 @@ function slug(text: string): string {
 function viTriLienKet(href: string, tepMd: string): string {
   if (/^(https?:|mailto:|#)/.test(href)) return href;
   const [duong, neo] = href.split('#', 2);
-  const tuyetDoi = normalize(join(dirname(tepMd), decodeURI(duong))).replace(/\\/g, '/').replace(/\/$/, '');
+  const tuyetDoi = normalize(join(dirname(tepMd), decodeURI(duong ?? ''))).replace(/\\/g, '/').replace(/\/$/, '');
   const trang = TRANG_MD[tuyetDoi];
   if (trang) return neo ? `${trang.split('#')[0]}#${neo}` : trang;
   const loai = /\.[A-Za-z0-9_-]+$/.test(tuyetDoi) ? 'blob' : 'tree';
@@ -117,7 +117,7 @@ export function renderMd(tepMd: string, opts: { boTieuDeDau?: boolean; md?: stri
 export function mucMd(tepMd: string, ten: string[]): string {
   const md = docTep(tepMd).replace(/<!--[\s\S]*?-->/g, '');
   const khoi = md.split(/^(?=## )/m).filter((k) => k.startsWith('## '));
-  const chon = khoi.filter((k) => ten.includes(k.match(/^## (.+)$/m)![1].trim()));
+  const chon = khoi.filter((k) => ten.includes((k.match(/^## (.+)$/m)?.[1] ?? '').trim()));
   if (chon.length !== ten.length) throw new Error(`${tepMd}: thiếu mục ${ten.filter((t) => !chon.some((k) => k.startsWith(`## ${t}`))).join(', ')}`);
   return chon.join('\n');
 }
@@ -185,7 +185,7 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
       if (!res2.ok) throw new Error(`Tải ${s.name}: ${res2.status}`);
       for (const dong of (await res2.text()).split('\n')) {
         const m = dong.trim().match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
-        if (m) bang.set(m[2].trim(), m[1].toLowerCase());
+        if (m?.[1] && m[2]) bang.set(m[2].trim(), m[1].toLowerCase());
       }
     }
     const tao = (a: { name: string; browser_download_url: string; size: number }, ma: string, tieuDe: string, moTa: string): GoiTai =>
@@ -208,3 +208,63 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
 /** Kích thước kiểu Việt Nam: dấu phẩy thập phân. */
 export const mb = (b: number) => `${(b / 1048576).toFixed(1).replace('.', ',')} MB`;
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// Câu hỏi thường gặp + dữ liệu có cấu trúc (JSON-LD)
+
+export interface HoiDap { hoi: string; traLoiHtml: string; traLoiChu: string }
+
+/** Mục `## <ten>` của README: mỗi `### câu hỏi` + đoạn trả lời thành một cặp hỏi-đáp (giữ thứ tự). */
+export function hoiDapMd(tepMd: string, ten: string): HoiDap[] {
+  const md = mucMd(tepMd, [ten]);
+  const ds = md.split(/^(?=### )/m).filter((k) => k.startsWith('### ')).map((k) => {
+    const hoi = (k.match(/^### (.+)$/m)?.[1] ?? '').trim();
+    const traLoi = k.replace(/^### .+\n/, '').trim();
+    const { html } = renderMd(tepMd, { md: traLoi });
+    const traLoiChu = html.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    return { hoi, traLoiHtml: html, traLoiChu };
+  });
+  if (ds.length === 0 || ds.some((x) => !x.hoi || !x.traLoiChu)) throw new Error(`${tepMd}: mục "${ten}" không có câu hỏi hợp lệ`);
+  return ds;
+}
+
+/** JSON-LD `SoftwareApplication` (schema.org). `ban` null (chưa phát hành) ⇒ bỏ phiên bản/liên kết tải. */
+export function jsonLdUngDung(ban: BanPhatHanh | null, moTa: string): Record<string, unknown> {
+  const d: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: SAN_PHAM,
+    description: moTa,
+    url: `${SITE}/`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Windows 10, Windows 11',
+    isAccessibleForFree: true,
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    inLanguage: 'vi',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+    publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
+    sameAs: [REPO_URL],
+  };
+  if (ban) {
+    d['softwareVersion'] = ban.phienBan;
+    d['datePublished'] = ban.ngay.split('/').reverse().join('-');
+    d['downloadUrl'] = `${SITE}/tai-ve/`;
+    const goc = ban.goi.find((g) => g.ma === 'portable');
+    if (goc) { d['fileSize'] = mb(goc.kichThuoc).replace(',', '.'); }
+  }
+  return d;
+}
+
+/** JSON-LD `FAQPage` từ danh sách hỏi-đáp (câu trả lời dạng chữ thuần). */
+export function jsonLdHoiDap(ds: HoiDap[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: ds.map((x) => ({ '@type': 'Question', name: x.hoi, acceptedAnswer: { '@type': 'Answer', text: x.traLoiChu } })),
+  };
+}
+
+/** Chuỗi JSON an toàn để đặt trong `<script type="application/ld+json">`: thoát `<`, `>`, `&` (không đóng thẻ sớm được). */
+export const jsonAnToan = (d: unknown) =>
+  JSON.stringify(d).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
