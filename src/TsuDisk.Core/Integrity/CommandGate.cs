@@ -54,7 +54,7 @@ public static class CommandGate
     public static string UpdateHint(string channel, Uri? url) => channel switch
     {
         "scoop" => "scoop update tsudisk",
-        "winget" => "winget upgrade tsudev.TsuDisk",
+        "winget" => "winget upgrade tsumind.TsuDisk",
         _ => (url ?? new Uri("https://github.com/tsumind-org/tsudisk/releases/latest")).AbsoluteUri,
     };
 

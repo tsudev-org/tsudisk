@@ -3,7 +3,7 @@
 //
 //   WINGET_TOKEN=... node packaging/tools/winget-submit.mjs --root <thu-muc-goc-manifest> --version 26.11.1802 [--dry-run]
 //
-// <thu-muc-goc-manifest> chua `manifests/t/tsudev/TsuDisk/<phien-ban>/*.yaml` (giai nen tu
+// <thu-muc-goc-manifest> chua `manifests/t/tsumind/TsuDisk/<phien-ban>/*.yaml` (giai nen tu
 // tsudisk_<ver>_winget-manifest.zip). WINGET_TOKEN: PAT classic `public_repo` cua tai khoan dong goi; chua co fork
 // `<tai-khoan>/winget-pkgs` thi tao. Da co PR (dang mo hoac da gop) cho dung phien ban thi bo qua. Khong in token.
 import { readFileSync, readdirSync } from 'node:fs';

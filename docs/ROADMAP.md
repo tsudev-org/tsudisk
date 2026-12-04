@@ -52,7 +52,7 @@ trống (`tao-phan-vung`). Đã xong ở 26.11.1704: thu nhỏ ổ NTFS tổng q
 
 ### Giai đoạn 3 - Phân phối
 
-- Bộ cài + bản di động, ký số SignPath, winget (`tsudev.TsuDisk`), Scoop (`tsumind-org/scoop-bucket`)
+- Bộ cài + bản di động, ký số SignPath, winget (`tsumind.TsuDisk`), Scoop (`tsumind-org/scoop-bucket`)
 - Giao diện tiếng Anh; xuất báo cáo bố cục HTML
 - Gói vào danh bạ tsumind.com/apps (phiếu gửi repo `tsumind`)
 

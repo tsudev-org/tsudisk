@@ -122,7 +122,7 @@ public sealed partial class GuiGateTests : IDisposable
         var url = new Uri("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701");
         Assert.Equal(new UpdateAction(url, null), UpdateAction.For("github", url));
         Assert.Equal(new UpdateAction(null, "scoop update tsudisk"), UpdateAction.For("scoop", url));
-        Assert.Equal(new UpdateAction(null, "winget upgrade tsudev.TsuDisk"), UpdateAction.For("winget", url));
+        Assert.Equal(new UpdateAction(null, "winget upgrade tsumind.TsuDisk"), UpdateAction.For("winget", url));
         Assert.Equal(UpdateAction.ReleasesPage, UpdateAction.For("github", null).OpenUrl);
         Assert.Equal(UpdateAction.ReleasesPage, UpdateAction.For("github", new Uri("http://evil.test/x")).OpenUrl);
         Assert.Equal(UpdateAction.ReleasesPage, UpdateAction.For("github", new Uri("file:///C:/x.exe")).OpenUrl);
