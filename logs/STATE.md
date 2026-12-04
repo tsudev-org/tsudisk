@@ -12,7 +12,8 @@
 - [ ] 13 phiếu MỞ 03-04/12 chưa xử lý (đã commit vào `logs/handover/`): HD-0007 (đổi hết sang TsuMIND - gộp TM7a), DP-0005/DP-0006
       (khoá ký, gói winget/Scoop tsumind - TM7b B10), DP-0003 (cập nhật một chạm), DP-0001 (sổ định danh), HD3/KN9R/XD1 (tự duyệt/gộp,
       PR tài khoản `cam`), HH1/HD4R/HD9R (kế hoạch huy hiệu), KN5R (một target x64), FM1 (phông Chivo Mono).
-- [ ] 👤 Bật sparse VHDX WSL: `C:\Users\tsumind\bat-sparse-wsl.ps1` (ổ C còn 37 GB; phiếu bộ quy ước KN-0016).
+- [ ] 👤 Ổ C còn 37 GB (9%), VHDX WSL 262 GB. KHÔNG bật sparse hay thu nhỏ VHDX lúc này (trái `DISK_AND_WSL_SAFETY.md` D1, D2.3, D2.4).
+      Cần ổ ngoài trống >= 300 GB để `wsl --export` trước, rồi mới bàn chuyển hoặc thu nhỏ VHDX.
 
 - [ ] Sau khi phiên điều phối áp ruleset ADR-0011 (1 người duyệt): PR của agent cần `nguyentrangtinhsu` Approve theo ADR-0005 trước khi gộp;
       kiểm lại `gh-ra-quet.sh --cong` + cảnh báo #7/#11 tự đóng.
@@ -47,8 +48,8 @@
 - 04/12/2026 (phiên 24) - LO-0006 + TM7b B9 (phần host website): địa chỉ chuẩn `disk.tsumind.com` gom ở `website/site.mjs` +
   `TsuDisk.Core.ProductLinks` (test đối chiếu hai nơi); worker 301 `disk.tsudev.com` SANG host mới; canonical/robots/security.txt kiểm
   bằng `check-dist` theo `SITE`; liên kết CLI/GUI/README/PRIVACY đổi. 639 test + mọi `check:*` xanh. PR #114 (`9ffae04`, làn B: check-dist chỉ chặt hơn), deploy-2026.12.04.1
-  18:55 +07, curl đạt; phiếu LO-0006 ĐÓNG; phiếu KN-0020 (Approve bằng quy tắc `$(...)` vẫn bị chặn) gửi bộ quy ước. Ngoài repo: dọn ổ đĩa máy (phiếu
-  bộ quy ước KN-0016, `tsu-don-build.timer`, 👤 chạy `C:\Users\tsumind\bat-sparse-wsl.ps1`).
+  18:55 +07, curl đạt; phiếu LO-0006 ĐÓNG; PR #115 thử lại lỗi tạm GitHub lúc build. Agent Approve PR CHỈ qua `duyet-pr.py`
+  (ADR-0015 bộ quy ước). Ngoài repo: phiếu KN-0016, `tsu-don-build.timer`; script bật sparse VHDX đã RÚT vì không an toàn, chưa ai chạy.
 
 - 03/12/2026 (phiên 23) - Phase RQ1 XONG: bộ quy ước **v13.0.0** (ADR-0011, `gh-ra-quet.sh`); quét sâu: 0 Dependabot/secret/PR/workflow
   đỏ, audit npm + dotnet 0, gitleaks 0, tsuguard 0; code scanning #22 (Pinned-Dependencies trong `ci-cho.sh` v12.3.0) hết nhờ sync;
