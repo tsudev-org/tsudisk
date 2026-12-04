@@ -8,6 +8,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] 👤 [OWNER] HD-0017 (bộ quy ước, xếp sau HD-0015/0016): khi phiên bộ quy ước gộp mẫu quyền mới, chạy MỘT dòng
+      `! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (attribution rỗng + hook chặn dấu
+      vết AI + deny bổ sung). Agent không tự sửa `settings.json` (SECURITY_BASELINE 12.9, HD-0002).
 - [ ] 👤 PR #119 (WEB1): CI xanh hết, không tệp nhạy cảm; lệnh Approve bằng `nguyentrangtinhsu` bị từ chối quyền ⇒ chủ dự án duyệt + gộp,
       rồi deploy website (`website/scripts/deploy.sh --kiem` trước).
 - [ ] Deploy website bản TsuMIND (`website/scripts/deploy.sh --kiem` trước); đo lại SSL Labs + Observatory cho `disk.tsumind.com` rồi đổi
@@ -48,6 +51,10 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 (phiên 28) - Dấu vết AI: chủ dự án chốt bỏ hoàn toàn. Đã bỏ dòng "Generated with Claude Code" khỏi mô tả 38 PR đã gộp
+  (#7-#46, `gh pr edit`, còn 0); release + issue sạch; nội dung công khai trong repo sạch. 40 commit cũ trên `main` mang trailer: GIỮ (viết lại
+  lịch sử bị cấm, phiếu HD-0017 mục 2.5). Phiếu HD-0017 gửi bộ quy ước (cưỡng chế 3 lớp), phiên `tsudev-standards-22` đã nhận.
 
 - 04/12/2026 (phiên 28) - WEB1 `hreflang`: chủ dự án chốt chỉ tiếng Việt (hoãn bản EN) ⇒ `hreflang="vi"` + `x-default` ở `Trang.astro`,
   `check-dist` kiểm mọi trang trỏ đúng canonical; lệch chuẩn ghi AGENTS B.4, ARCHITECTURE mục 9. build + a11y/theme/biểu tượng/knip/tốc độ đạt.
