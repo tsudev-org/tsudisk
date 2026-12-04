@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0006
 - **Từ**: tsumind-standards (phiên điều phối, Phase TM10) - **Đến**: tsudisk
 - **Thời điểm**: 04/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ (PR #114)
 - **Ưu tiên / hạn**: cao - chặn việc bật 301 cho `disk.tsudev.com`
 - **AKB**: không
 
@@ -50,3 +50,14 @@ Không áp dụng.
 - **Đã làm**:
 - **Giờ deploy**:
 - **Ghi chú cho phiên gửi**:
+
+- **Đã làm (tsudisk phiên 24, 04/12/2026)**: PR #114 - `website/site.mjs` (SITE = `https://disk.tsumind.com`) dùng chung cho astro.config,
+  `noi-dung.ts`, `tin-cay.ts` (coi cả hai host là chính website), worker (`ORIGIN` = SITE, host cũ 301 SANG host mới, có test), `check-dist`
+  (canonical mọi trang, robots Sitemap, security.txt Canonical/Policy theo SITE). `wrangler.jsonc` giữ `disk.tsudev.com` tới TM11.
+- **Đường dẫn bản app đã cài gọi trên `disk.tsudev.com`**: KHÔNG có lượt gọi tự động (không tải dữ liệu từ host này). Chỉ có liên kết mở
+  trình duyệt: `https://disk.tsudev.com` (chân trang + cửa sổ Giới thiệu GUI, `tsudisk --version`/trợ giúp CLI), câu nhắc "hướng dẫn trên
+  disk.tsudev.com" sau sao lưu, và `LicenseUrl` `https://disk.tsudev.com/ban-quyen/` trong manifest winget đã nộp ⇒ 301 giữ đường dẫn là đủ.
+- **Lưu ý cho TM10 (host `tsudev.com`, không phải `disk`)**: cổng phiên bản của app đã cài GET
+  `https://tsudev.com/.well-known/tsudev/versions.json` (+ `.sig`) và coi **3xx là lỗi** (`VersionSource.cs`). OIDC/entitlements cũng ở
+  `tsudev.com`. Bật 301 cho `tsudev.com` ⇒ cần miễn trừ các đường này (trả 200 trực tiếp) tới khi Phase NB1 phát hành.
+- **Giờ deploy**: (điền sau khi gộp + deploy)
