@@ -1,6 +1,6 @@
 # ADR-0014: Bỏ tài khoản - dữ liệu tuyệt đối ở thiết bị, cổng phiên bản không cần đăng nhập, Pro bằng mã kích hoạt `.tsulic`
 
-- **Trạng thái**: Đề xuất - 04/12/2026 (chờ chủ dự án duyệt; Phase NB1 trong `docs/PLAN.md`)
+- **Trạng thái**: Chấp nhận - 04/12/2026 (chủ dự án ủy quyền agent tự chọn phương án tối ưu; Phase NB1 trong `docs/PLAN.md`)
 - **Thay thế**: ADR-0007 mục 4 (nguồn quyền lợi = phiên đăng nhập) và mọi phần đăng nhập/OIDC/DPoP; ADR-0012 điều kiện "chỉ kiểm khi đã
   đăng nhập" + mục khoá thiết bị/DPoP. GIỮ: ADR-0007 mục 1-3 (bản miễn phí đủ tính năng, CLI chỉ in, nhắc gia hạn), ADR-0012 phần bản kê
   ký Ed25519, khoá bản cũ, modal `UpdateRequiredWindow`, `xuat-du-lieu`.

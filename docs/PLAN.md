@@ -290,6 +290,16 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 - [x] (04/12/2026) Kiểm kê mọi đường mạng (bảng ở ADR-0014 mục 1.1, tóm tắt vào phiếu NB1R): `ProHttp`/OIDC đăng nhập + DPoP (INT6), `ProAccount` (`tai-khoan`,
       `dang-nhap`, `xoa-tai-khoan`), kiểm bản kê `versions` (E1), liên kết tài liệu, `mbr2gpt`/aka.ms (chỉ liên kết).
 - [ ] ADR-0014 (bản Đề xuất đã viết 04/12/2026, chờ chủ dự án duyệt) thay ADR-0007/0012 phần tài khoản: bỏ đăng nhập/tài khoản/DPoP; Pro = mã kích hoạt ngoại tuyến `.tsulic`.
+- [ ] Mã (nhánh `refactor/nb1-bo-tai-khoan`, ADR-0014 Chấp nhận 04/12/2026 - chủ dự án ủy quyền):
+  - [x] a. Core `Pro/License`: kiểm `.tsulic` (`b64url(payload).b64url(sig).kid`, JSON chuẩn hoá 6 trường, Ed25519 BouncyCastle, khoá bậc
+        nhỏ, S<L), kho tệp `license.tsulic`, bảng khoá ghim RỖNG (👤 chờ `tsu-lic-2026`); test bằng `templates/tsulic/vectors.json` bộ quy ước.
+  - [ ] b. Core gỡ OIDC/DPoP/InstallationId/JWKS/EntitlementVerifier/ServerLock(426); `CommandGate` bỏ `isSignedIn`; `VersionGate` bỏ
+        `serverLock`/`FromServer`; `ProContract` còn định danh sản phẩm + kênh + thư mục `tsumind\tsudisk`; `ProRenewal` đọc `.tsulic`;
+        `LegacyAccountCleanup` dọn `%LOCALAPPDATA%\tsudev\tsudisk` (phiên, `*.dpapi`, `installation-id`, `session.lock`).
+  - [ ] c. Windows/CLI/GUI: gỡ `DpopKeyStore` (giữ hàm xoá khoá CNG cũ), `ProAdapters` phần tài khoản; CLI `kich-hoat` + lệnh cũ báo một
+        dòng + mã 2; GUI bỏ `AccountWindow`, thêm "Nhập mã kích hoạt" ở Giới thiệu; `GuiGate`/`CliGate` kiểm mọi lúc.
+  - [ ] d. GET bản kê gửi `X-Tsu-App` đúng khuôn E1, không header khác (test).
+  - [ ] e. `network-egress.json` + cổng trong CI; CHANGELOG/PRIVACY/README; test kiến trúc (không còn kiểu OIDC/DPoP); phiếu XD sang `tsumind`.
 - [ ] **Cổng phiên bản KHÔNG cần đăng nhập** (chủ dự án chốt 03/12/2026, thay quyết định 26/11): mọi bản đã cài, khi máy có
       internet, GET bản kê có chữ ký (E1, không gửi định danh/dữ liệu người dùng) lúc mở + chu kỳ của `GuiGate`; có bản mới bắt buộc
       ⇒ modal yêu cầu cập nhật (GUI `UpdateRequiredWindow`, CLI mã thoát 6 trừ `phien-ban`/`tro-giup`/`xuat-du-lieu`). Không có mạng
