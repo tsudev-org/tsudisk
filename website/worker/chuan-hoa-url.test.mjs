@@ -1,8 +1,8 @@
 // Chạy: node --test worker/   (không phụ thuộc thư viện nào)
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { chuanHoa, HEADER_BAO_MAT, MAX_URL, ORIGIN } from './chuan-hoa-url.mjs';
+import { BI_DANH, chuanHoa, HEADER_BAO_MAT, MAX_URL, ORIGIN } from './chuan-hoa-url.mjs';
 import worker from './index.mjs';
 
 const chuyen = (url) => {
@@ -25,6 +25,24 @@ test('bỏ index.html và đuôi .html', () => {
   assert.equal(chuyen(`${ORIGIN}/tai-ve/index.html`), `${ORIGIN}/tai-ve/`);
   assert.equal(chuyen(`${ORIGIN}/an-toan.html`), `${ORIGIN}/an-toan/`);
   assert.equal(chuyen(`${ORIGIN}/Index.HTML`), `${ORIGIN}/`);
+});
+
+test('bí danh /privacy, /terms -> trang tiếng Việt (mọi biến thể, giữ tham số không theo dõi)', () => {
+  for (const u of ['/privacy', '/privacy/', '/PRIVACY', '/privacy.html', '//privacy/', '/privacy/index.html'])
+    assert.equal(chuyen(`${ORIGIN}${u}`), `${ORIGIN}/quyen-rieng-tu/`, u);
+  for (const u of ['/terms', '/terms/', '/Terms.html'])
+    assert.equal(chuyen(`${ORIGIN}${u}`), `${ORIGIN}/dieu-khoan/`, u);
+  assert.equal(chuyen('https://disk.tsudev.com/privacy?utm_source=x&a=1'), `${ORIGIN}/quyen-rieng-tu/?a=1`);
+  // Không khớp một phần, không phải bí danh của thuộc tính kế thừa.
+  assert.equal(chuanHoa('GET', `${ORIGIN}/privacy/x/`).kind, 'not-found');
+  assert.equal(chuyen(`${ORIGIN}/__proto__`), `${ORIGIN}/__proto__/`);
+});
+
+test('đích bí danh là trang có thật trong src/pages', () => {
+  for (const dich of Object.values(BI_DANH)) {
+    const ten = dich.slice(1, -1);
+    assert.ok(existsSync(new URL(`../src/pages/${ten}.astro`, import.meta.url)), `${dich} không có trang`);
+  }
 });
 
 test('host lạ chuyển về tên miền chuẩn', () => {
@@ -101,4 +119,15 @@ test('header bảo mật của Worker khớp từng dòng với khối /* của 
   const khoi = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8').split(/\n(?=\/)/)[0];
   const tuTep = Object.fromEntries([...khoi.matchAll(/^\s+([A-Za-z-]+):\s*(.+)$/gm)].map((m) => [m[1], m[2].trim()]));
   assert.deepEqual(tuTep, HEADER_BAO_MAT);
+});
+
+test('/en và /en/* (không có bản tiếng Anh - ADR-0021) -> trang tiếng Việt, 301', () => {
+  for (const u of ['/en', '/en/', '/EN/', '/en/index.html', '/en/x/y/'])
+    assert.equal(chuyen(`${ORIGIN}${u}`), `${ORIGIN}/`, u);
+  assert.equal(chuyen(`${ORIGIN}/en/privacy`), `${ORIGIN}/quyen-rieng-tu/`);
+  assert.equal(chuyen(`${ORIGIN}/en/download/?utm_source=x`), `${ORIGIN}/tai-ve/`);
+  assert.equal(chuyen(`${ORIGIN}/download`), `${ORIGIN}/tai-ve/`);
+  assert.equal(chuyen(`${ORIGIN}/changelog/`), `${ORIGIN}/nhat-ky/`);
+  // Không nhầm trang có tiền tố "en" khác.
+  assert.equal(chuanHoa('GET', `${ORIGIN}/english/`).kind, 'not-found');
 });

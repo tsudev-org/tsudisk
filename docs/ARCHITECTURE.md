@@ -113,9 +113,10 @@ Ngày đạt cổng Windows: _chưa đạt_ (ghi DD/MM/YYYY khi đủ các ô tr
 - **Host**: `disk.tsumind.com` (chuẩn, canonical từ 04/12/2026, LO-0006); `disk.tsudev.com` song song tới TM11. Astro tĩnh trên
   Cloudflare Workers Static Assets (`website/wrangler.jsonc`, `account_id` ghim), deploy `npm run deploy` (token tầng 1).
 - **Kiểu hero**: *bảng thao tác dòng lệnh* - tiêu đề một câu + bảng "Bắt đầu trong 3 bước" mỗi bước có nút/lệnh thật, nằm trên hoạ
-  tiết chữ ký `khoi-phan-vung` (thanh chia phân vùng SVG tĩnh). Không ảnh lớn, không thiết bị đặt nghiêng.
+  tiết chữ ký `khoi-phan-vung` (thanh chia phân vùng SVG tĩnh); từ 1024px ảnh GUI Sáng/Tối (cắt phần bản đồ đĩa, khung tỉ lệ cố định)
+  đứng cạnh bảng, màn hẹp xếp xuống dưới. Không thiết bị đặt nghiêng.
 - **Thứ tự khối trang chủ**: hero bảng thao tác → "Một lần chạy thật" (bản ghi terminal của `ke-hoach C:`) → "Làm được gì" (lưới thẻ,
-  hoạ tiết nền theo thể loại) → "An toàn trước hết" (4 cam kết) → "Nền tảng" (trạng thái 3 nhóm + lệnh Scoop có nút sao chép + tải
+  hoạ tiết nền theo thể loại) → "An toàn trước hết" (4 cam kết) → "Câu hỏi thường gặp" (`<details>` không JS, nguồn README) → "Nền tảng" (trạng thái 3 nhóm + lệnh Scoop có nút sao chép + tải
   `.exe`) → chân trang (pháp lý + khối hệ sinh thái).
 - **Điểm nhấn riêng**: bản ghi terminal thật thay ảnh minh hoạ; màu nhấn `disk`; trang `/an-toan/` giải thích bất biến an toàn.
 
@@ -123,20 +124,20 @@ Ngày đạt cổng Windows: _chưa đạt_ (ghi DD/MM/YYYY khi đủ các ô tr
 
 | Yêu cầu | Trạng thái |
 | --- | --- |
-| Hero có hình | ⚠ hoạ tiết SVG + bảng lệnh, chưa có ảnh sản phẩm - Phase WEB1 |
+| Hero có hình | ✅ ảnh GUI Sáng/Tối cạnh bảng thao tác (WEB1), `check:toc-do` đạt |
 | Tính năng · bảo mật/quyền riêng tư (`/an-toan/`, `/quyen-rieng-tu/`, `/security/`) · nhật ký (`/nhat-ky/`) · `/dieu-khoan/` · hệ sinh thái | ✅ |
-| Nền tảng + tải về, nút sao chép | ✅ (winget thêm khi kho duyệt) |
-| Câu hỏi thường gặp | ❌ Phase WEB1 |
+| Nền tảng + tải về, nút sao chép | ✅ Scoop; winget sẵn sàng sau cờ `website/goi-cai.mjs` `WINGET_DA_DUYET` (bật khi winget-pkgs gộp, `check-dist` giữ khớp) |
+| Câu hỏi thường gặp | ✅ `<details>` không JS, một nguồn: README mục "Câu hỏi thường gặp" (+ JSON-LD `FAQPage`) |
 | Ngân sách tốc độ, CSP/HSTS/`nosniff`/`frame-ancestors`, `canonical`, `/og-image.png`, `sitemap.xml` | ✅ (`check-dist`, `check-toc-do`) |
-| JSON-LD `SoftwareApplication` | ❌ Phase WEB1 |
-| `hreflang` vi/en | ❌ chỉ có tiếng Việt - Phase WEB1 |
-| Đường dẫn `/privacy`, `/terms` | ⚠ đang là `/quyen-rieng-tu/`, `/dieu-khoan/` - Phase WEB1 thêm 301 |
+| JSON-LD `SoftwareApplication` | ✅ trang chủ + `/tai-ve/` (`components/JsonLd.astro`, chuỗi thoát `<`/`>`/`&`) |
+| Ngôn ngữ (`hreflang`) | ✅ chỉ tiếng Việt theo ADR-0021 (bộ quy ước 13.37.0, phiếu HD-0018): `lang="vi"`, không `hreflang`, `/en/*` 301 về trang tiếng Việt (`worker/chuan-hoa-url.mjs` 4c); `check-dist` giữ |
+| Đường dẫn `/privacy`, `/terms`, `/download`, `/changelog` | ✅ 301 -> `/quyen-rieng-tu/`, `/dieu-khoan/`, `/tai-ve/`, `/nhat-ky/` (`worker/chuan-hoa-url.mjs` `BI_DANH`, có test) |
 
 ## 10. Đối chiếu `LANGUAGE_SELECTION.md` 5.2 (03/12/2026)
 
 | Quy tắc | Trạng thái |
 | --- | --- |
-| 1. Kiểu tĩnh chặt | C# `Nullable=enable` (Directory.Build.props) ✅; website TypeScript: **chưa có `tsconfig.json` strict + `noUncheckedIndexedAccess`, chưa `astro check` trong CI** - Phase WEB1 |
+| 1. Kiểu tĩnh chặt | C# `Nullable=enable` (Directory.Build.props) ✅; website TypeScript: `tsconfig.json` kế thừa `astro/tsconfigs/strictest`, `astro check` chạy trong `npm run build` (CI) ✅ |
 | 2. Mã đọc dữ liệu không tin cậy an toàn bộ nhớ + fuzz | C# ✅; bộ đọc GPT thô có fuzz cấu trúc `GptFuzzTests` (5000 vòng, seed cố định) + rác ngẫu nhiên ✅; MBR không tự phân tích (đọc qua Windows, `mbr2gpt`) |
 | 3. Rust `forbid(unsafe_code)` | Không áp dụng (không có Rust) |
 | 4. Cảnh báo = lỗi | `TreatWarningsAsErrors` + `EnforceCodeStyleInBuild` ✅; website: Phase WEB1 (cùng mục 1) |

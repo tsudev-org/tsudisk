@@ -1,0 +1,9 @@
+---
+// Dữ liệu có cấu trúc schema.org. `type="application/ld+json"` là khối dữ liệu, trình duyệt không chạy nên CSP
+// `script-src 'self'` không chặn; check-dist miễn riêng loại này. Chuỗi đã thoát `<`/`>`/`&` (jsonAnToan).
+import { jsonAnToan } from '../lib/noi-dung';
+
+interface Props { duLieu: Record<string, unknown> }
+const { duLieu } = Astro.props;
+---
+<script type="application/ld+json" is:inline set:html={jsonAnToan(duLieu)} />

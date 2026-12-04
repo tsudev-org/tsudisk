@@ -131,6 +131,48 @@ Bí danh tiếng Anh: `list`, `analyze`, `plan`, `extend`, `plan-winre`, `grow-w
 TsuDisk **từ chối có giải thích** mọi bố cục cần dời dữ liệu (vùng trống không liền kề), ổ FAT32/exFAT, ổ động, đĩa
 chỉ-đọc, và Recovery không chứa WinRE đang dùng (trừ khi bạn chủ động chọn `--recovery tao-lai-rong`).
 
+## Câu hỏi thường gặp
+
+<!-- Website hiện mục này trên trang chủ: mỗi "### câu hỏi" thành một khối <details>. Giữ câu trả lời ngắn. -->
+
+### TsuDisk có miễn phí không?
+
+Có. Mọi chức năng dùng được không cần tài khoản, không cần trả phí; mã nguồn mở Apache 2.0, không quảng cáo. TsuMIND
+Pro chỉ là tuỳ chọn để ủng hộ tác giả.
+
+### Vì sao Disk Management làm mờ nút Extend Volume?
+
+Extend Volume chỉ dùng được vùng trống nằm ngay sau ổ. Trên nhiều máy, phân vùng Recovery (WinRE) nằm giữa ổ C: và
+vùng trống. TsuDisk dời Recovery ra sau ổ C: theo quy trình Microsoft KB5028997 rồi mới mở rộng.
+
+### Mở rộng ổ có làm mất dữ liệu không?
+
+TsuDisk không dời dữ liệu của phân vùng nào: chỉ gộp vùng trống liền kề, mô phỏng kế hoạch trước và từ chối mọi bố cục
+cần dời dữ liệu. Lỗi giữa chừng thì tự hoàn tác. Dù vậy, hãy luôn sao lưu dữ liệu quan trọng trước khi thay đổi ổ đĩa.
+
+### Có phải khởi động lại máy không?
+
+Không. Ổ NTFS được mở rộng khi Windows đang chạy; máy ảo, WSL hay chương trình đang mở không bị gián đoạn.
+
+### Có cần quyền quản trị không?
+
+Lệnh chỉ đọc (`danh-sach`, `phan-tich`, `ke-hoach`) chạy với quyền thường. Lệnh ghi đĩa cần **Terminal (Admin)** và
+bắt bạn gõ lại chữ cái ổ (hoặc từ khoá) để xác nhận.
+
+### Mất điện giữa chừng thì sao?
+
+Nhật ký `journal.json` được ghi sau từng bước. Chạy `tsudisk nhat-ky` để biết bước nào đã xong và việc cần làm tiếp.
+
+### Sửa lỗi Windows Update 0x80070643 (KB5034441) thế nào?
+
+Lỗi này do phân vùng Recovery thiếu chỗ cho bản vá WinRE. Lệnh `tsudisk mo-rong-winre` nhường đúng phần thiếu từ cuối
+ổ đứng trước, tạo Recovery lớn hơn và bật lại WinRE.
+
+### TsuDisk có gửi dữ liệu đi đâu không?
+
+Không. TsuDisk không đồng bộ hay gửi thông tin đĩa, nhật ký, bản sao lưu lên internet. Xem
+[chính sách quyền riêng tư](PRIVACY.md).
+
 ## Kiểm thử
 
 - **Test đơn vị** trên Linux/Windows: mô phỏng đĩa trong bộ nhớ, tiêm lỗi từng bước để kiểm hoàn tác, và một ca

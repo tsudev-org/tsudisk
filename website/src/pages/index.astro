@@ -1,9 +1,17 @@
 ---
 import Trang from '../layouts/Trang.astro';
 import NenTang from '../components/NenTang.astro';
-import { banMoiNhat } from '../lib/noi-dung';
+import JsonLd from '../components/JsonLd.astro';
+import { Picture } from 'astro:assets';
+// Ảnh giao diện lấy thẳng từ nguồn trong repo lúc build (cùng ảnh với /tai-ve/; CI Windows chụp bằng --chup-man-hinh).
+import guiSang from '../../../docs/ui/gui-chi-doc/tsudisk-gui_vi_sang.png';
+import guiToi from '../../../docs/ui/gui-chi-doc/tsudisk-gui_vi_toi.png';
+import { banMoiNhat, hoiDapMd, jsonLdHoiDap, jsonLdUngDung } from '../lib/noi-dung';
 
 const ban = await banMoiNhat();
+const moTa = 'TsuDisk quản lý phân vùng ổ cứng Windows an toàn: phân tích vùng trống, xem kế hoạch trước, mở rộng ổ C: kể cả khi Recovery chắn đường.';
+// Một nguồn: mục "Câu hỏi thường gặp" của README.md.
+const hoiDap = hoiDapMd('README.md', 'Câu hỏi thường gặp');
 
 const tinhNang = [
   { t: 'Phân tích vùng trống', d: 'Liệt kê mọi đĩa, phân vùng và vùng chưa phân bổ. Với từng vùng trống, chỉ ra ổ nào gộp được mà không phải dời dữ liệu, và vì sao các ổ khác thì không.' },
@@ -35,7 +43,9 @@ const camKet = [
   { t: 'Kiểm chứng được', d: 'Mã nguồn mở, bộ test đơn vị có tiêm lỗi từng bước, kiểm thử đầu-cuối trên ổ ảo VHDX trong CI Windows ở mọi thay đổi.' },
 ];
 ---
-<Trang moTa="TsuDisk quản lý phân vùng ổ cứng Windows an toàn: phân tích vùng trống, xem kế hoạch trước, mở rộng ổ C: kể cả khi Recovery chắn đường." duongDan="/">
+<Trang moTa={moTa} duongDan="/">
+  <JsonLd slot="head" duLieu={jsonLdUngDung(ban, moTa)} />
+  <JsonLd slot="head" duLieu={jsonLdHoiDap(hoiDap)} />
   <section class="mo-dau">
     <div class="khung">
       <!-- Hoạ tiết chữ ký `khoi-phan-vung` (bản sắc disk, DESIGN_SYSTEM 1.2.4): thanh chia phân vùng tĩnh, vẽ bằng
@@ -47,6 +57,7 @@ const camKet = [
       <h1>Mở rộng ổ C: <span class="chu-tim">không dời một byte dữ liệu nào</span></h1>
       <p class="mo-dau__phu">Phân tích bố cục đĩa, xem trước kế hoạch, rồi gộp vùng trống vào ổ cần thêm dung lượng - kể cả khi phân vùng Recovery nằm chắn đường. Mỗi bước được kiểm lại, ghi nhật ký và tự hoàn tác khi lỗi.</p>
 
+      <div class="mo-dau__hai-cot">
       <div class="ban-thao-tac" role="region" aria-labelledby="ba-buoc">
         <h2 id="ba-buoc" class="ban-thao-tac__tieu-de">Bắt đầu trong 3 bước</h2>
         <ol class="ban-thao-tac__buoc">
@@ -76,6 +87,14 @@ const camKet = [
           </li>
         </ol>
         <p class="ban-thao-tac__chan"><a href="/huong-dan/">Hướng dẫn sử dụng</a><span aria-hidden="true"> · </span><a href="/an-toan/">Cơ chế an toàn</a></p>
+      </div>
+        <!-- Ảnh theo chế độ Sáng/Tối của trang; lazy để ảnh của chế độ đang ẩn không bị tải (ảnh đang hiện vẫn nạp ngay vì
+             nằm trong khung nhìn). Cắt phần đầu (bản đồ đĩa + bảng phân vùng) bằng CSS, không đổi ảnh gốc. -->
+        <figure class="mo-dau__anh anh-gui">
+          <Picture class="anh-gui__sang" src={guiSang} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 1023px) 100vw, 30rem" loading="lazy" alt="Cửa sổ TsuDisk chế độ Sáng: bản đồ đĩa và bảng phân vùng, phân vùng Recovery nằm giữa ổ C: và vùng trống 60 GB" />
+          <Picture class="anh-gui__toi" src={guiToi} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 1023px) 100vw, 30rem" loading="lazy" alt="Cửa sổ TsuDisk chế độ Tối: bản đồ đĩa và bảng phân vùng, phân vùng Recovery nằm giữa ổ C: và vùng trống 60 GB" />
+          <figcaption>Giao diện cửa sổ (xem trước), dữ liệu mẫu. <a href="/tai-ve/#giao-dien-cua-so">Xem đầy đủ</a></figcaption>
+        </figure>
       </div>
       <p class="mo-dau__ghi-chu">Hạng sản phẩm C: chạy trọn vẹn không cần Internet, không tài khoản, không gửi dữ liệu đi đâu.</p>
     </div>
@@ -116,6 +135,20 @@ KẾ HOẠCH: mở rộng C: trên đĩa 0, tăng 59,9 GB
       <ul class="the-luoi">
         {camKet.map((x) => <li class="the the--cam-ket"><h3>{x.t}</h3><p>{x.d}</p></li>)}
       </ul>
+    </div>
+  </section>
+
+  <section class="muc" aria-labelledby="hoi-dap">
+    <div class="khung">
+      <h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+      <div class="hoi-dap">
+        {hoiDap.map((x) => (
+          <details class="hoi-dap__muc">
+            <summary>{x.hoi}</summary>
+            <div class="hoi-dap__tra-loi" set:html={x.traLoiHtml} />
+          </details>
+        ))}
+      </div>
     </div>
   </section>
 

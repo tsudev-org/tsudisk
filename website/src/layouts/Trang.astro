@@ -66,6 +66,8 @@ const dangO = (href: string) => duongDan.startsWith(href);
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest">
+    <!-- Dữ liệu có cấu trúc riêng của trang (JSON-LD, components/JsonLd.astro) -->
+    <slot name="head" />
   </head>
   <body data-platform="web">
     <a class="bo-qua" href="#noi-dung">Bỏ qua tới nội dung</a>

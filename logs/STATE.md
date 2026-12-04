@@ -3,14 +3,22 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **NB1** (⚠ cần chủ dự án duyệt ADR-0014; gộp TM7b B8) -> WR1 -> WEB1. TM7b B10 xong phần repo (PR phiên 26).
+> **Phiên kế tiếp**: Phase **NB1** (⚠ cần chủ dự án duyệt ADR-0014; gộp TM7b B8) -> WR1. WEB1 xong phần repo; winget-pkgs gộp ⇒ đổi `WINGET_DA_DUYET = true` ở `website/goi-cai.mjs`. TM7b B10 xong phần repo (PR phiên 26).
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] HD-0018 (ADR-0021, chỉ tiếng Việt) - PR riêng `refactor(i18n)`, phát hành cùng bản kế: đồng bộ bộ quy ước 13.37.0; GUI gỡ chuỗi EN +
+      mục chọn Ngôn ngữ, máy `en` ⇒ vẫn tiếng Việt (sửa test khởi động, ảnh chụp chỉ vi); `packaging/package.json` + manifest winget/Scoop
+      mặc định `vi-VN`; README/ghi chú phát hành chỉ tiếng Việt. Website đã xong trong WEB1. Từ nay chuỗi mới KHÔNG dịch EN.
+- [ ] 👤 [OWNER] HD-0017 (bộ quy ước, xếp sau HD-0015/0016): khi phiên bộ quy ước gộp mẫu quyền mới, chạy MỘT dòng
+      `! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (attribution rỗng + hook chặn dấu
+      vết AI + deny bổ sung). Agent không tự sửa `settings.json` (SECURITY_BASELINE 12.9, HD-0002).
+- [ ] 👤 PR #119 (WEB1): CI xanh hết, không tệp nhạy cảm; lệnh Approve bằng `nguyentrangtinhsu` bị từ chối quyền ⇒ chủ dự án duyệt + gộp,
+      rồi deploy website (`website/scripts/deploy.sh --kiem` trước).
 - [ ] Deploy website bản TsuMIND (`website/scripts/deploy.sh --kiem` trước); đo lại SSL Labs + Observatory cho `disk.tsumind.com` rồi đổi
       `docs/security/trust.json`.
-- [ ] HD-0007 còn lại: B8 (làm cùng NB1); 👤 G8 phiếu DP-0006: đổi mã PR winget #490487 sang `tsumind.TsuDisk`, đóng 7 PR cũ; dòng bản quyền LICENSE/NOTICE còn `tsudev` (👤 tệp bản quyền, mục 21.2 cho giữ).
+- [ ] HD-0007 còn lại: B8 (làm cùng NB1); 👤 G8 phiếu DP-0006: chạy `! bash packaging/tools/winget-g8.sh` (nộp 1 PR `tsumind.TsuDisk`, đóng 8 PR mã cũ); dòng bản quyền LICENSE/NOTICE còn `tsudev` (👤 tệp bản quyền, mục 21.2 cho giữ).
 - [ ] 12 phiếu MỞ 03-04/12 chưa xử lý (đã commit vào `logs/handover/`): DP-0005/DP-0006
       (khoá ký, gói winget/Scoop tsumind - TM7b B10), DP-0003 (cập nhật một chạm), DP-0001 (sổ định danh), HD3/KN9R/XD1 (tự duyệt/gộp,
       PR tài khoản `cam`), HH1/HD4R/HD9R (kế hoạch huy hiệu), KN5R (một target x64), FM1 (phông Chivo Mono).
@@ -46,6 +54,23 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 (phiên 28) - Phase WEB1 xong phần repo: lệnh winget trên website bật bằng cờ `website/goi-cai.mjs` (`check-dist` giữ khớp, build
+  thử cả hai trạng thái); script chủ dự án `packaging/tools/winget-g8.sh` (G8 DP-0006). build + a11y/theme/biểu tượng/knip/tốc độ, 15 test
+  worker, 12 test đóng gói, check-naming đạt.
+
+- 04/12/2026 (phiên 28) - Dấu vết AI: chủ dự án chốt bỏ hoàn toàn. Đã bỏ dòng "Generated with Claude Code" khỏi mô tả 38 PR đã gộp
+  (#7-#46, `gh pr edit`, còn 0); release + issue sạch; nội dung công khai trong repo sạch. 40 commit cũ trên `main` mang trailer: GIỮ (viết lại
+  lịch sử bị cấm, phiếu HD-0017 mục 2.5). Phiếu HD-0017 gửi bộ quy ước (cưỡng chế 3 lớp), phiên `tsudev-standards-22` đã nhận.
+
+- 04/12/2026 (phiên 28) - WEB1 ngôn ngữ: theo HD-0018/ADR-0021 (chỉ tiếng Việt) gỡ `hreflang` vừa thêm, `/en/*` + `/download`, `/changelog`
+  301 về trang tiếng Việt (worker 4c, 16 test); `check-dist` chặn `hreflang`. Phần còn lại HD-0018 (GUI bỏ EN, manifest `vi-VN`, đồng bộ
+  bộ quy ước 13.37.0) = PR riêng `refactor(i18n)` ở lần phát hành kế.
+
+- 04/12/2026 (phiên 27) - Phase WEB1 5/7 mục: `tsconfig` strictest + `astro check` trong `npm run build` (6 lỗi kiểu, dist trước/sau
+  giống hệt); JSON-LD `SoftwareApplication` (trang chủ + `/tai-ve/`) + `FAQPage`; khối "Câu hỏi thường gặp" (nguồn README mới);
+  hero có ảnh GUI Sáng/Tối; 301 `/privacy`, `/terms` (+ test). `check:toc-do` (LCP `/` 2,22 s), a11y, theme, knip, biểu tượng, 15 test
+  worker đạt. Còn: `hreflang` (chờ chủ dự án chốt phạm vi bản tiếng Anh), winget (chờ winget-pkgs merge). Website CHƯA deploy.
 
 - 04/12/2026 (phiên 26) - TM7b B10 (phần repo, phiếu DP-0006): mã winget `tsumind.TsuDisk` ở `packaging/package.json`, gợi ý cập nhật,
   `raise-latest`, CI; manifest 26.11.2702 `winget validate` đạt; Scoop đã là `tsumind/tsudisk`. 639 test .NET + 12 test packaging +
