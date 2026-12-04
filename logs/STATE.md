@@ -3,7 +3,7 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **NB1** (⚠ cần chủ dự án duyệt ADR-0014; gộp TM7b B8) -> WR1. WEB1 còn `hreflang` (👤 phạm vi) + winget. TM7b B10 xong phần repo (PR phiên 26).
+> **Phiên kế tiếp**: Phase **NB1** (⚠ cần chủ dự án duyệt ADR-0014; gộp TM7b B8) -> WR1. WEB1 chỉ còn winget (chờ winget-pkgs merge). TM7b B10 xong phần repo (PR phiên 26).
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
@@ -48,6 +48,10 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 (phiên 28) - WEB1 `hreflang`: chủ dự án chốt chỉ tiếng Việt (hoãn bản EN) ⇒ `hreflang="vi"` + `x-default` ở `Trang.astro`,
+  `check-dist` kiểm mọi trang trỏ đúng canonical; lệch chuẩn ghi AGENTS B.4, ARCHITECTURE mục 9. build + a11y/theme/biểu tượng/knip/tốc độ đạt.
+  WEB1 còn mỗi mục winget (winget-pkgs #490487 chưa merge).
 
 - 04/12/2026 (phiên 27) - Phase WEB1 5/7 mục: `tsconfig` strictest + `astro check` trong `npm run build` (6 lỗi kiểu, dist trước/sau
   giống hệt); JSON-LD `SoftwareApplication` (trang chủ + `/tai-ve/`) + `FAQPage`; khối "Câu hỏi thường gặp" (nguồn README mới);

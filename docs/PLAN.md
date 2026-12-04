@@ -249,8 +249,9 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 - [x] Khối "Câu hỏi thường gặp" (`<details>`, không JS) trên trang chủ, nội dung từ README.
 - [x] Hero có hình: ảnh GUI Sáng/Tối (đã có ở `/tai-ve/`) cạnh bảng thao tác, giữ LCP <= 2,5 s.
 - [x] 301 `/privacy` -> `/quyen-rieng-tu/`, `/terms` -> `/dieu-khoan/` trong `worker/chuan-hoa-url.mjs` + test.
-- [ ] `hreflang` vi/en: cần bản tiếng Anh - hỏi chủ dự án phạm vi trước khi làm (đã hỏi 04/12/2026, phiên 27).
-- [ ] winget merge ⇒ thêm `winget install --id tsumind.TsuDisk -e` vào `NenTang.astro` + `/tai-ve/`.
+- [x] `hreflang`: chủ dự án chốt chỉ tiếng Việt, hoãn bản tiếng Anh (04/12/2026, phiên 28) ⇒ `hreflang="vi"` + `x-default` mọi trang,
+      cổng `check-dist`, lệch chuẩn ghi AGENTS B.4.
+- [ ] ⏳ winget merge (winget-pkgs #490487 còn mở 04/12) ⇒ thêm `winget install --id tsumind.TsuDisk -e` vào `NenTang.astro` + `/tai-ve/`.
 
 **Nghiệm thu**: `npm run build` + mọi `check:*` đạt; `ARCHITECTURE.md` mục 9/10 hết ❌.
 

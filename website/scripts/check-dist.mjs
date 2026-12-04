@@ -23,6 +23,11 @@ function kiemTra(tep, html) {
   if (!/^(.+ - )?TsuDisk \| TsuMIND$/.test(title)) loi.push(`${ten}: title sai khuôn: ${title}`);
   if (!html.includes('<meta property="og:site_name" content="TsuMIND">')) loi.push(`${ten}: thiếu og:site_name TsuMIND`);
   if (!html.includes(`<link rel="canonical" href="${SITE}/`)) loi.push(`${ten}: thiếu canonical`);
+  // hreflang (PRODUCT_POLICY 5.1): vi + x-default trỏ đúng canonical của trang.
+  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1] ?? '';
+  for (const ngonNgu of ['vi', 'x-default']) {
+    if (!html.includes(`<link rel="alternate" hreflang="${ngonNgu}" href="${canonical}"`)) loi.push(`${ten}: thiếu hreflang ${ngonNgu} trỏ canonical`);
+  }
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);

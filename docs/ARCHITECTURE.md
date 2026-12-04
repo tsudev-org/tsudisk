@@ -130,7 +130,7 @@ Ngày đạt cổng Windows: _chưa đạt_ (ghi DD/MM/YYYY khi đủ các ô tr
 | Câu hỏi thường gặp | ✅ `<details>` không JS, một nguồn: README mục "Câu hỏi thường gặp" (+ JSON-LD `FAQPage`) |
 | Ngân sách tốc độ, CSP/HSTS/`nosniff`/`frame-ancestors`, `canonical`, `/og-image.png`, `sitemap.xml` | ✅ (`check-dist`, `check-toc-do`) |
 | JSON-LD `SoftwareApplication` | ✅ trang chủ + `/tai-ve/` (`components/JsonLd.astro`, chuỗi thoát `<`/`>`/`&`) |
-| `hreflang` vi/en | ❌ chỉ có tiếng Việt - Phase WEB1 |
+| `hreflang` vi/en | ⚠ lệch chuẩn đã chốt: chỉ bản tiếng Việt (chủ dự án 04/12/2026) - `hreflang="vi"` + `x-default` mọi trang (`check-dist`); thêm `en` khi có bản tiếng Anh (AGENTS B.4) |
 | Đường dẫn `/privacy`, `/terms` | ✅ 301 -> `/quyen-rieng-tu/`, `/dieu-khoan/` (`worker/chuan-hoa-url.mjs` `BI_DANH`, có test) |
 
 ## 10. Đối chiếu `LANGUAGE_SELECTION.md` 5.2 (03/12/2026)
