@@ -2,7 +2,7 @@
   "$schema": "./product.schema.json",
   "id": "files",
   "name": "TsuFiles",
-  "repo": "tsudev-org/tsufiles",
+  "repo": "tsumind-org/tsufiles",
   "seed": {
     "hex": "#8339FA",
     "source": "assets/brand/source/tsufiles-1.webp",
@@ -15,6 +15,7 @@
   "shape": "mem",
   "motif": "quy-dao",
   "fontDisplay": "Lexend",
+  "fontMono": "Chivo Mono",
   "locked": true,
   "lockedNote": "Bảng tím logo cú của ECOSYSTEM_IDENTITY.md mục 4.2.1 (chủ dự án chốt 19/11/2026)",
   "colors": {

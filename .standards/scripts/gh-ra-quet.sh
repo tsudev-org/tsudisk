@@ -3,7 +3,7 @@
 #
 # Dùng:  scripts/gh-ra-quet.sh [tuỳ chọn] [owner/repo]       (mặc định: repo của thư mục hiện tại)
 #   --sau            thêm quét cục bộ trong thư mục repo (--thu-muc, mặc định thư mục hiện tại): audit phụ thuộc theo stack
-#                    (npm/cargo/dotnet/flutter), gitleaks toàn lịch sử (binary ghim sha256), tsuguard scan --history --all
+#                    (npm/cargo ở gốc và thư mục con <= 4 cấp, dotnet, flutter), gitleaks toàn lịch sử (binary ghim sha256), tsuguard scan --history --all
 #   --thu-muc DIR    thư mục bản sao cục bộ của repo cho --sau
 #   --tom-tat        in MỘT dòng TSV (cho logs/RQ1_TRACKER.md, cổng định kỳ) thay vì báo cáo đầy đủ
 #   --cong           thoát 4 khi vi phạm ngưỡng RQ1 mục 2.2: cảnh báo cao/nghiêm trọng mở > NGAY_TRAN ngày, PR Dependabot mở
@@ -111,14 +111,27 @@ AUDIT="-"; GL="-"; TG="-"
 quet_sau() {
   [ -d "$THU_MUC/.git" ] || { echo "(--sau: $THU_MUC không phải bản sao git - bỏ qua)"; return; }
   local tong=0 co=0 n
-  if [ -f "$THU_MUC/package-lock.json" ] && command -v npm >/dev/null; then
-    n=$( (cd "$THU_MUC" && npm audit --json 2>/dev/null) | jq '.metadata.vulnerabilities.total // 0' 2>/dev/null || echo 0)
-    echo "npm audit: $n lỗ hổng"; tong=$((tong + n)); co=1
-  fi
-  if [ -f "$THU_MUC/Cargo.lock" ] && command -v cargo-audit >/dev/null; then
-    n=$( (cd "$THU_MUC" && cargo audit --json 2>/dev/null) | jq '.vulnerabilities.count // 0' 2>/dev/null || echo 0)
-    echo "cargo audit: $n lỗ hổng"; tong=$((tong + n)); co=1
-  fi
+  # npm/cargo audit thoát khác 0 khi CÓ lỗ hổng: với pipefail, `... | jq ... || echo 0` NỐI thêm "0" (phiếu LO4).
+  # Lấy mặc định SAU khi gán và chỉ nhận số nguyên không âm.
+  so_nguyen() { local -n _v="$1"; _v="${_v:-0}"; [[ "$_v" =~ ^[0-9]+$ ]] || _v=0; }
+  # Tệp khoá ở gốc VÀ thư mục con (vd. website/, ui/, crates/x) - bỏ node_modules, target, .git; sâu tối đa 4 cấp.
+  tim_khoa() { find "$THU_MUC" -maxdepth 4 \( -name node_modules -o -name .git -o -name target -o -name vendor \) -prune \
+      -o -type f -name "$1" -print 2>/dev/null | LC_ALL=C sort; }
+  local f d rel
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    command -v npm >/dev/null || { echo "npm: có $f nhưng máy thiếu npm - bỏ qua"; break; }
+    d="$(dirname "$f")"; rel="${d#"$THU_MUC"}"; rel="${rel#/}"; rel="${rel:-.}"
+    n=$( (cd "$d" && npm audit --json 2>/dev/null) | jq '.metadata.vulnerabilities.total // 0' 2>/dev/null); so_nguyen n
+    echo "npm audit ($rel): $n lỗ hổng"; tong=$((tong + n)); co=1
+  done < <(tim_khoa package-lock.json)
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    command -v cargo-audit >/dev/null || { echo "cargo-audit: có $f nhưng máy thiếu cargo-audit - bỏ qua"; break; }
+    d="$(dirname "$f")"; rel="${d#"$THU_MUC"}"; rel="${rel#/}"; rel="${rel:-.}"
+    n=$( (cd "$d" && cargo audit --json 2>/dev/null) | jq '.vulnerabilities.count // 0' 2>/dev/null); so_nguyen n
+    echo "cargo audit ($rel): $n lỗ hổng"; tong=$((tong + n)); co=1
+  done < <(tim_khoa Cargo.lock)
   if compgen -G "$THU_MUC/*.sln" >/dev/null || [ -n "$(find "$THU_MUC" -maxdepth 3 -name '*.csproj' -print -quit 2>/dev/null)" ]; then
     if command -v dotnet >/dev/null; then
       n=$( (cd "$THU_MUC" && dotnet list package --vulnerable --include-transitive 2>/dev/null) | grep -c '^ *> ' || true)
@@ -127,7 +140,7 @@ quet_sau() {
   fi
   if [ -f "$THU_MUC/pubspec.lock" ]; then
     if command -v flutter >/dev/null; then
-      n=$( (cd "$THU_MUC" && flutter pub outdated --json 2>/dev/null) | jq '[.packages[]?|select(.isDiscontinued==true or (.advisories//[]|length>0))]|length' 2>/dev/null || echo 0)
+      n=$( (cd "$THU_MUC" && flutter pub outdated --json 2>/dev/null) | jq '[.packages[]?|select(.isDiscontinued==true or (.advisories//[]|length>0))]|length' 2>/dev/null); so_nguyen n
       echo "flutter pub outdated: $n gói ngừng/có cảnh báo"; tong=$((tong + n)); co=1
     else echo "flutter: có pubspec.lock nhưng máy thiếu flutter - bỏ qua"; fi
   fi
@@ -149,6 +162,14 @@ quet_sau() {
     (cd "$THU_MUC" && tsuguard scan --history --all --json > "$TMP/tg.json" 2>/dev/null)
     TG=$(jq -e '(.report.findings // .findings)|length' "$TMP/tg.json" 2>/dev/null || echo "-")
     echo "tsuguard scan --history --all: $TG phát hiện (chỉ đếm)"
+    if [[ "$TG" =~ ^[1-9][0-9]*$ ]]; then
+      # KN-0010: chỉ in vị trí (luật, tệp, dòng, commit) - KHÔNG in masked/context/giá trị - để phân biệt dương tính giả
+      jq -r '(.report.findings // .findings)[] | "  - \(.rule // .rule_id // "?")  \(.path // .file // "?"):\(.line // "?")  \((.commit // "") | tostring | .[0:12])"' \
+        "$TMP/tg.json" 2>/dev/null | head -50
+      if [ -f "$THU_MUC/.gitleaks.toml" ] && grep -q '^\[\[allowlists\]\]\|^\[allowlist\]' "$THU_MUC/.gitleaks.toml" && [ ! -f "$THU_MUC/.tsuguard.toml" ]; then
+        echo "  GỢI Ý: .gitleaks.toml có allowlist nhưng thiếu .tsuguard.toml tương ứng (SECURITY_BASELINE 4.5 điểm 5, KN-0010) - tsuguard không đọc allowlist gitleaks"
+      fi
+    fi
   else echo "tsuguard: không có trên máy - bỏ qua"; fi
   case "$GL" in -|0) ;; sai-sha) VI_PHAM+=("gitleaks sai sha256 ghim") ;; *) VI_PHAM+=("gitleaks: $GL phát hiện trong lịch sử (HARD STOP 4(c))") ;; esac
   case "$TG" in -|0) ;; *) VI_PHAM+=("tsuguard: $TG phát hiện trong lịch sử (HARD STOP 4(c))") ;; esac
@@ -176,6 +197,10 @@ else
   for k in secret_scanning secret_scanning_push_protection dependabot_security_updates secret_scanning_non_provider_patterns secret_scanning_validity_checks; do
     printf '%-40s %s\n' "$k" "$(cfg "$k")"
   done
+  if [ -f "$TMP/repo.json" ]; then  # HD-0006: siêu dữ liệu ngoài git, check-naming.sh không thấy
+    echo; echo "-- Tên cũ trong mô tả/trang chủ/nhãn repo (NAMING_CONVENTION mục 21; chuẩn: không có)"
+    jq -r '[.description, .homepage, (.topics[]?)] | map(select(. != null and test("tsudev"; "i"))) | if length == 0 then "không có" else .[] end' "$TMP/repo.json"
+  fi
   if [ "$SAU" = 1 ]; then echo; echo "-- Quét cục bộ ($THU_MUC)"; quet_sau; fi
   echo
   if [ "${#VI_PHAM[@]}" -gt 0 ]; then echo "VI PHẠM NGƯỠNG (${#VI_PHAM[@]}):"; printf '  - %s\n' "${VI_PHAM[@]}"

@@ -1,4 +1,4 @@
-# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.0.0)
+# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.1.1)
 
 > Bài học từ sự cố 27-28/11/2026 (phiếu `logs/handover/20261128-WR1_*`): `ext4.vhdx` của WSL bị hỏng sau một script thu nhỏ
 > VHDX chạy dở trên ổ `C:` còn 7% trống; 346 tệp giữ nguyên kích thước nhưng toàn byte 0, kể cả object git cũ hàng tháng.
@@ -7,8 +7,8 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.0.0 (02/12/2026, bộ quy ước v11.5.0, phiếu `20261128-WR1`) |
-| **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent |
+| **Phiên bản** | 1.1.1 (04/12/2026, bộ quy ước v13.29.0, phiếu `KN-0012`, `BG-0001`) |
+| **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent; mục 5 cho mọi lập trình viên, agent và máy WSL |
 | **Liên quan** | `SECURITY_BASELINE.md` mục 12.2 (bí mật lúc lưu trữ), `AGENT_PROTOCOL.md` mục 6, `TESTING_QUALITY.md` |
 
 ## 1. Nguyên tắc chung cho sản phẩm (MUST)
@@ -94,8 +94,68 @@ Mỗi nguyên tắc D1-D4 sản phẩm đã cài `MUST` có test tích hợp tro
 | tsuguard | WR1-GUARD | Cảnh báo bí mật chép không mã hoá ra ổ rời/bản nén; phát hiện tệp toàn byte 0 trước commit/sao lưu (D5) |
 | tsutramon | WR1-TRAMON | Cảnh báo ổ hệ thống dưới 15% trống, `ext4.vhdx` tăng nhanh; hiển thị `HealthStatus` (không cần Admin) |
 
+## 5. Terminal và tải máy (từ v1.1.0)
+
+> Nguồn: phiếu `KN-0012` (phương án, phản biện) và `BG-0001` (chạy thử 04/12/2026: giữ phiên khi đóng mọi cửa sổ ĐẠT; hai `cargo check`
+> gọi cùng lúc chạy nối tiếp, không lúc nào chồng, load tối đa 4,10 trên 4 luồng, áp lực CPU avg10 tối đa 9%). Tải máy đến từ build chạy
+> chồng nhau và số tiến trình `claude`, không phải số cửa sổ terminal. Công cụ, cài đặt, hoàn tác: [`scripts/terminal/`](../scripts/terminal/README.md).
+
+### 5.1. Hàng đợi build/test nặng `nang` (MUST - agent và lập trình viên)
+
+1. Build/test nặng `MUST` chạy qua `nang <lệnh>`: `flutter build|test`, `dotnet build|test|publish`, `cargo build|check|test|clippy`,
+   `./gradlew`, `scripts/check-standards.sh`, và lệnh tương đương (bundler lớn, liên kết Rust, build Tauri). Mỗi lúc chỉ một lệnh qua
+   `nang` chạy trên cả máy; lệnh sau in `nang: đang chờ lượt` rồi tự chạy khi tới lượt.
+2. `MUST NOT` dùng `nang` cho lệnh chỉ chờ mạng: `ci-cho.sh`, `gh`, `git push|fetch`, `akb sync` - chúng giữ lượt hàng chục phút và chặn
+   mọi build. `MUST NOT` gắn `nang` vào git hook (commit treo khi build khác đang chạy).
+3. Agent `MUST` chạy `nang` ở **chế độ nền** (tiến trình nền tự báo khi xong): thời gian chờ lượt cộng thời gian build dễ vượt thời hạn
+   lệnh của agent. Không vòng `sleep` để chờ (`AGENT_PROTOCOL.md` mục 4.3.1).
+4. Đọc mã thoát:
+
+   | Mã | Nghĩa | Làm gì |
+   | --- | --- | --- |
+   | mã của lệnh | Lệnh đã chạy, mã giữ nguyên | Xử lý như chạy trực tiếp |
+   | `75` | Hết hạn chờ lượt (mặc định 1800 giây, `-c <giây>`) - lệnh **CHƯA chạy** | KHÔNG coi là build lỗi; xem ai giữ lượt (`cat "$XDG_RUNTIME_DIR/nang.lock"`), chạy lại |
+   | `137` | Bị giết, thường do vượt trần RAM (mặc định 7G) | Chạy lại với `-r` lớn hơn, vd. `nang -r 10G ./gradlew assembleRelease` |
+
+5. Gọi lồng (script đã chạy qua `nang` lại gọi `nang`) tự chạy thẳng nhờ biến `NANG_GIU`; tiến trình nền của build (Gradle daemon,
+   `dotnet build-server`) không giữ lượt. Huỷ (Ctrl+C, agent bị dừng) nhả lượt và dừng cả cây tiến trình.
+6. `MUST NOT` tắt tiến trình theo tên (`pkill`, `killall`) để giải phóng lượt: máy có nhiều phiên khác. Chỉ dừng đơn vị của chính mình
+   (`systemctl --user stop nang-<pid>.scope`).
+
+### 5.2. Terminal cho lập trình viên (SHOULD)
+
+1. Dùng **một** cửa sổ Windows Terminal + tmux thay vì nhiều cửa sổ: mở dự án bằng `da` (trong tmux: **F9** chọn, **F8** quay lại dự án
+   trước), mỗi dự án một phiên tmux. Đóng cửa sổ không tắt phiên; gõ `da` để vào lại.
+2. Đóng phiên Claude Code đang rảnh (mỗi tiến trình `claude` khoảng 350 MB); việc dở đã chốt vào `PLAN.md`/`STATE.md` thì mở lại bằng
+   `claude --continue`.
+3. Tiền tố tmux là `Ctrl+Space`; `Ctrl+B` để dành cho Claude Code.
+
+### 5.3. Cấu hình máy WSL (việc 👤 của chủ dự án, một lần mỗi máy)
+
+1. `sudo loginctl enable-linger "$USER"`: không có linger, systemd tắt phiên tmux khi đóng cửa sổ cuối cùng.
+2. `%UserProfile%\.wslconfig` (`instanceIdleTimeout` thuộc mục `[general]`, KHÔNG phải `[wsl2]` - đặt sai mục thì WSL bỏ qua):
+
+   ```ini
+   [wsl2]
+   memory=9GB            ; máy 16 GB: khoảng 55-60% RAM Windows, chừa Windows >= 6 GB
+   processors=3          ; số luồng logic - 1 (tối thiểu 2), chừa 1 luồng cho giao diện Windows
+   vmIdleTimeout=-1
+
+   [general]
+   instanceIdleTimeout=-1
+   ```
+
+   Công thức: `memory` = RAM Windows x 0,55-0,6 làm tròn xuống, nhưng chừa Windows ít nhất 6 GB; `processors` = số luồng logic - 1.
+   Giá trị lớn hơn số luồng thật bị WSL cắt bớt, không có tác dụng. Hai mốc `-1` giữ VM và distro chạy khi không còn cửa sổ nào.
+3. `.wslconfig` chỉ có hiệu lực sau `wsl --shutdown`, lệnh tắt MỌI phiên: chủ dự án tự chạy khi mọi phiên đã bàn giao (agent `MUST NOT`,
+   mục 2). Sao lưu tệp cũ (`.wslconfig.bak-<YYYYMMDD>`) trước khi sửa; đổi `memory`/`processors` riêng với hai mốc idle để đo được tác dụng.
+4. **Giới hạn**: Windows khởi động lại (cập nhật, mất điện) thì mất mọi phiên tmux. Vào lại bằng `da`, rồi `claude --continue` ở thư mục
+   dự án (thư mục không còn hội thoại ⇒ `claude` mở phiên mới). Phiên có thể mất bất cứ lúc nào nên chốt tiến độ vào tệp ngay mỗi mốc.
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.1.1 | 04/12/2026 | Mục 5.3: `instanceIdleTimeout` nằm ở `[general]` (theo `.wslconfig` đã chạy đạt ở BG-0001) |
+| 1.1.0 | 04/12/2026 | Mục 5 "Terminal và tải máy": hàng đợi `nang`, tmux + `da`, cấu hình `.wslconfig`/linger (phiếu KN-0012, BG-0001) |
 | 1.0.0 | 02/12/2026 | Tạo mới từ phiếu WR1 (sự cố VHDX 27-28/11/2026) |

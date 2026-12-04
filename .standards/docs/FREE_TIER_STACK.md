@@ -1,6 +1,6 @@
 # HẠ TẦNG 0 ĐỒNG - nhà cung cấp và hạn mức được duyệt (v2.2.0)
 
-> Hệ sinh thái tsudev xây dựng và phát triển theo hướng **chi phí 0 đồng**. Mọi
+> Hệ sinh thái TsuMIND xây dựng và phát triển theo hướng **chi phí 0 đồng**. Mọi
 > project/tool/phần mềm `MUST` chọn giải pháp miễn phí phù hợp nhất. Đề xuất trả
 > phí chỉ được xem xét khi đã chứng minh gói miễn phí không đủ, **kèm số liệu đo
 > được**, và phải qua quy trình tại mục 6.
@@ -97,7 +97,7 @@ chính thức trước khi ra quyết định kiến trúc.
 
 Đồng bộ/sao lưu đám mây và TsuDEV Sync **đã bỏ** ([`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 7): dữ liệu người dùng
 chỉ ở thiết bị, đồng bộ trực tiếp giữa thiết bị qua [`LOCAL_SYNC.md`](LOCAL_SYNC.md) - không máy chủ, không băng thông
-internet, 0 đồng. Máy chủ chỉ còn tài khoản/quyền lợi (tsudev.com) và bản kê phiên bản/chứng thực
+internet, 0 đồng. Máy chủ chỉ còn tài khoản/quyền lợi (tsumind.com) và bản kê phiên bản/chứng thực
 ([`APP_INTEGRITY.md`](APP_INTEGRITY.md)): giới hạn tần suất theo khoá thiết bị + tài khoản + IP, giới hạn thân yêu cầu,
 đặt trước khi chạm hạn mức miễn phí của nhà cung cấp.
 
@@ -123,7 +123,7 @@ internet, 0 đồng. Máy chủ chỉ còn tài khoản/quyền lợi (tsudev.co
 
 ## 6. Khi cần đề xuất trả phí
 
-Mở Issue tại `tsudev-standards` theo mẫu `Đề xuất quy ước`, nội dung `MUST` có:
+Mở Issue tại `tsumind-standards` theo mẫu `Đề xuất quy ước`, nội dung `MUST` có:
 
 1. **Số đo thực tế** cho thấy đã chạm hạn mức: biểu đồ mức dùng, thời điểm, tần suất.
 2. **Các phương án 0 đồng đã thử** và vì sao không đạt.

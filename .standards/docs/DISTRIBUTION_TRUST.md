@@ -1,6 +1,6 @@
-# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.4.0)
+# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.6.0)
 
-> Mọi sản phẩm tsudev phát hành thành tệp cài `MUST` đến tay người dùng qua kênh mà hệ điều hành, trình duyệt và
+> Mọi sản phẩm TsuMIND phát hành thành tệp cài `MUST` đến tay người dùng qua kênh mà hệ điều hành, trình duyệt và
 > phần mềm diệt virus đã tin, với chữ ký và nguồn gốc kiểm chứng được. Tài liệu này quy định kênh theo từng nền tảng
 > (Windows, macOS, Linux, Android, iOS), cách chống báo nhầm, hồ sơ phải đăng ký và thứ tự làm. Kênh cài bằng lệnh
 > (winget, Scoop, APT/RPM, Homebrew) chi tiết ở [`PACKAGING.md`](PACKAGING.md); bảo mật mã ở
@@ -35,7 +35,7 @@
 ### 1.1. Windows
 
 1. App có giao diện `SHOULD` có gói **MSIX** nộp lên Microsoft Store: Store ký lại gói, người dùng không thấy
-   SmartScreen. Nộp bộ cài EXE/MSI lên Store thì Microsoft **không** ký lại - bộ cài đó vẫn cần chữ ký của tsudev.
+   SmartScreen. Nộp bộ cài EXE/MSI lên Store thì Microsoft **không** ký lại - bộ cài đó vẫn cần chữ ký của TsuMIND.
 2. Tệp tải trực tiếp (bộ cài, bản portable, tệp cho winget/Scoop) `MUST` ký **Authenticode** khi đã có chứng chỉ, ký
    TRƯỚC khi tính `SHA256SUMS.txt`, có dấu thời gian (RFC 3161). Phương án theo thứ tự:
    - **SignPath Foundation** (0 đồng, chỉ mã nguồn mở thuần, không thành phần đóng; người phát hành hiển thị là
@@ -47,14 +47,14 @@
 3. Chưa có chứng chỉ: phát hành qua Store (MSIX) và winget/Scoop là chính; trang tải về ghi trung thực rằng tệp tải
    trực tiếp có thể hiện SmartScreen, kèm SHA-256 và link VirusTotal (mục 3). KHÔNG hướng dẫn người dùng tắt
    SmartScreen hay Defender.
-4. Thông tin phiên bản trong tệp `MUST` đủ: `CompanyName` = `TsuDEV`, `ProductName`, `FileDescription`,
+4. Thông tin phiên bản trong tệp `MUST` đủ: `CompanyName` = `TsuMIND`, `ProductName`, `FileDescription`,
    `FileVersion`/`ProductVersion` = `YY.M.DDNN.0`, `LegalCopyright`; manifest `asInvoker` trừ khi thật sự cần quyền
    quản trị (ghi lý do trong ADR).
 
 ### 1.2. macOS (trước khi có tài khoản Apple)
 
 Từ Homebrew 5, cờ `--no-quarantine` bị bỏ và cask không ký/không notarize bị gỡ khỏi kho cask chính thức (mốc 09/2026).
-Tap riêng `tsudev-org/homebrew-tap` vẫn cài được, nhưng Gatekeeper sẽ chặn app chưa notarize khi mở lần đầu. Vì vậy
+Tap riêng `tsumind-org/homebrew-tap` vẫn cài được, nhưng Gatekeeper sẽ chặn app chưa notarize khi mở lần đầu. Vì vậy
 cho tới khi có Apple Developer Program:
 
 - Công cụ dòng lệnh `SHOULD` phát hành qua **Homebrew formula** (dựng từ mã nguồn hoặc bottle) thay vì cask - formula
@@ -73,12 +73,12 @@ cho tới khi có Apple Developer Program:
 1. **Google Play là kênh chính.** Phát hành **AAB**, bật **Play App Signing**, khoá upload giữ ngoài repo (bí mật CI).
    `targetSdkVersion` theo mức Play yêu cầu tại thời điểm nộp (đo lại mỗi lần - Play nâng mức hằng năm).
 2. **Xác minh nhà phát triển Android:** từ 30/09/2026 thiết bị được chứng nhận ở Brazil, Indonesia, Singapore, Thái Lan
-   chỉ cài app của nhà phát triển đã đăng ký; mở rộng toàn cầu dự kiến 2027. Mọi package name của tsudev - kể cả app chỉ
+   chỉ cài app của nhà phát triển đã đăng ký; mở rộng toàn cầu dự kiến 2027. Mọi package name của TsuMIND - kể cả app chỉ
    phát hành APK ngoài Play - `MUST` được đăng ký trong Play Console / Android Developer Console cùng chứng chỉ ký của
    nó, để APK trên GitHub Release không bị chặn khi chính sách tới Việt Nam.
 3. APK ngoài Play: ký bằng khoá **riêng** đã đăng ký ở bước 2, `versionCode` theo `VERSIONING.md` mục 2.2. Ghi rõ
    trên trang tải về: bản Play và bản APK dùng khoá khác nhau nên KHÔNG cập nhật chéo được.
-4. Hồ sơ Play `MUST` đủ: chính sách quyền riêng tư (URL `https://tsudev.com/...`), mục **An toàn dữ liệu**, xếp hạng
+4. Hồ sơ Play `MUST` đủ: chính sách quyền riêng tư (URL `https://tsumind.com/...`), mục **An toàn dữ liệu**, xếp hạng
    nội dung (IARC), đối tượng mục tiêu, quyền truy cập app cho người duyệt, tuyên bố quyền nhạy cảm (nếu xin).
 5. Tài khoản Play cá nhân mới phải qua **thử nghiệm kín** trước bản chính thức; hồ sơ điền theo
    [`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) mục 4.1. Không SDK quảng cáo, không quyền `AD_ID`
@@ -92,33 +92,50 @@ Từ v1.1.0: mọi app di động `MUST` (không còn là `SHOULD`) được ph�
 theo [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 2.1, để đầu 2027 chỉ còn bước nộp:
 
 - Mã đa nền tảng dựng được cho iOS trên CI macOS (không ký), `PrivacyInfo.xcprivacy` (privacy manifest) khai đủ API
-  có lý do bắt buộc, bundle id `com.tsudev.<ten>` cố định, không dùng API riêng/bị cấm.
+  có lý do bắt buộc, bundle id `com.tsumind.<ten>` cố định, không dùng API riêng/bị cấm.
 - Soạn sẵn: nhãn quyền riêng tư App Store, tuyên bố mã hoá (export compliance), xếp hạng tuổi, ảnh màn hình.
-- Trong lúc chờ: chức năng nào làm được trên web `MAY` cung cấp dưới dạng PWA tại tsudev.com. KHÔNG dùng chứng chỉ
+- Trong lúc chờ: chức năng nào làm được trên web `MAY` cung cấp dưới dạng PWA tại tsumind.com. KHÔNG dùng chứng chỉ
   doanh nghiệp, ad-hoc hay dịch vụ "ký IPA" bên thứ ba - vi phạm điều khoản Apple và bị thu hồi hàng loạt.
 - `MUST NOT` phát `.ipa` qua GitHub Release, nguồn AltStore/SideStore hay bất kỳ kênh ngoài App Store/TestFlight
   (v1.3.0). `.ipa` không ký của CI chỉ là artifact ngắn hạn để chủ dự án tự ký cho máy của mình.
 - Ngày có tài khoản: dựng, ký, tải lên TestFlight theo [`APPLE_CICD.md`](APPLE_CICD.md) (workflow dùng chung
-  `tsudev-org/.github`, script `scripts/apple/setup_apple_signing.sh`, phiếu toàn hệ `20261125-AP2`).
+  `tsumind-org/.github`, script `scripts/apple/setup_apple_signing.sh`, phiếu toàn hệ `20261125-AP2`).
 
 ### 1.5. Tải từ trình duyệt
 
-- Tệp tải `MUST` đến từ HTTPS trên tên miền của hệ (GitHub Releases của `tsudev-org`, `pkg.tsudev.com`, URL presign
-  của tsudev.com). Không dùng dịch vụ rút gọn link, không nén lồng có mật khẩu, không đổi đuôi tệp để lách.
-- `tsudev.com` và các tên miền tải `SHOULD` có trong **Google Search Console** (theo dõi Safe Browsing) và Bing Webmaster
-  Tools. Bị gắn cờ ⇒ yêu cầu xem xét ngay (mục 3).
+- Tệp tải `MUST` đến từ HTTPS trên tên miền của hệ (GitHub Releases của `tsumind-org`, `pkg.tsudev.com`, URL presign
+  của tsumind.com). Không dùng dịch vụ rút gọn link, không nén lồng có mật khẩu, không đổi đuôi tệp để lách.
+- `tsumind.com` (thuộc tính Domain, phủ mọi tên miền con kể cả tên miền tải) `MUST` có trong **Google Search Console** (theo dõi
+  Safe Browsing) và Bing Webmaster Tools - một lần cho cả hệ, `CERTIFICATION.md` mục 2.2. Bị gắn cờ ⇒ yêu cầu xem xét ngay (mục 3).
 
-## 2. Chuỗi cung ứng - chứng minh tệp là của tsudev (MUST)
+## 2. Chuỗi cung ứng - chứng minh tệp là của TsuMIND (MUST)
 
 1. `SHA256SUMS.txt` + `SHA256SUMS.txt.sigstore.json` (ký keyless Sigstore) trên mọi Release.
 2. **Chứng thực nguồn gốc dựng** (GitHub artifact attestations / SLSA provenance) cho mọi tệp: người dùng kiểm bằng
-   `gh attestation verify <tệp> --repo tsudev-org/<repo>`.
+   `gh attestation verify <tệp> --repo tsumind-org/<repo>`.
 3. **SBOM** (CycloneDX hoặc SPDX) đính kèm Release.
 4. Dựng trên runner GitHub sạch từ thẻ bất biến; action ghim SHA; khoá ký nằm ở dịch vụ ký/HSM hoặc bí mật môi trường có
    người duyệt - KHÔNG trong repo, KHÔNG trên máy dev.
 5. Trình cập nhật trong app `MUST` kiểm chữ ký (hoặc SHA-256 từ nguồn đã ký) trước khi chạy tệp tải về, chỉ tải qua
    HTTPS, không hạ cấp phiên bản.
 6. OpenSSF Scorecard >= 7 và OpenSSF Best Practices "passing" cho repo mã nguồn mở.
+
+### 2.1. Tuyên bố liên tục khoá ký (`MUST` khi đổi tên/định danh, từ v1.6.0, P7-T03, D-06)
+
+Đổi tên (TsuDEV ⇒ TsuMIND, đổi repo/định danh gói) `MUST NOT` đổi khoá ký. Để người dùng tin bản phát hành dưới tên mới
+là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá ký phát hành `MUST` công bố một **Tuyên bố liên tục khoá**:
+
+1. Tệp `<ma-san-pham>.json` theo khuôn [`templates/lien-tuc-khoa/`](../templates/lien-tuc-khoa/README.md) (`v: 1`,
+   `type: tsumind-key-continuity`): tên cũ/mới, repo cũ/mới, ngày hiệu lực, câu tuyên bố, và MỌI khoá ký công khai
+   đang dùng (`minisign` - updater Tauri, `ed25519` - khoá thô, `openpgp` - kho gói) kèm vân tay, `changed: false`.
+2. Tệp được ký bằng **chính từng khoá** nó liệt kê (chữ ký tách `<ma>.json.<id-khoá>.sig`), chạy trong CI với
+   Environment `production` (chủ dự án duyệt) hoặc do chủ dự án ký bằng khoá ngoại tuyến. Agent `MUST NOT` chạm khoá riêng.
+3. Công bố tại `https://tsumind.com/.well-known/tsumind/key-continuity/` (tên cũ `tsudev.com` chuyển hướng 301 giữ đường
+   dẫn - đăng song song G7) và tóm tắt vân tay + lệnh kiểm trên `/security` (phiếu `WEB` tới repo website chính).
+4. Cổng: `scripts/kiem-lien-tuc-khoa.py <tệp>` thoát 0 (khuôn, vân tay tính lại, đủ chữ ký đúng từng byte) - website
+   chạy trong CI trước khi deploy; repo sản phẩm chạy `--nhap` khi soạn. Sửa tệp sau khi ký ⇒ ký lại toàn bộ.
+5. Không dùng tuyên bố để xoay khoá; xoay khoá là việc riêng, ký chéo khoá cũ ⇒ khoá mới (P7-T08), chủ dự án quyết.
+6. Sản phẩm chỉ phát hành qua cửa hàng (khoá do cửa hàng giữ) ghi "không áp dụng" trong phiếu, không cần tệp.
 
 ## 3. Chống và gỡ báo nhầm antivirus (MUST)
 
@@ -151,7 +168,7 @@ theo [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 2.1, để đầu 2027 chỉ
 
 - Mỗi hồ sơ gồm: tên sản phẩm + phiên bản, **SHA-256**, link GitHub Release + commit + `gh attestation verify`, link
   báo cáo VirusTotal, tên người ký trong chứng chỉ (khi có), link SBOM, mô tả mục đích + hành vi mạng thật (ví dụ
-  "chạy hoàn toàn cục bộ, chỉ gọi tsudev.com khi người dùng bật đồng bộ Pro"), link chính sách quyền riêng tư +
+  "chạy hoàn toàn cục bộ, chỉ gọi tsumind.com khi người dùng bật đồng bộ Pro"), link chính sách quyền riêng tư +
   `SECURITY.md`. Agent soạn sẵn trong `docs/store/antivirus.md` (mẫu `docs/templates/TRUST_TICKET.md` mục D).
 - **Hạn nội bộ:** phát hiện cờ mới ⇒ nộp hồ sơ trong **≤ 48 giờ**; Release giữ ở nháp tới khi gỡ hoặc 👤 chấp nhận.
 
@@ -165,7 +182,7 @@ Bổ sung cho [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md), áp cho mọi app/
   token ở dạng rõ.
 - **Mạng:** chỉ TLS 1.2+; không tắt kiểm chứng chỉ; webview có CSP chặt, không nạp nội dung từ xa vào ngữ cảnh có quyền.
 - **Dữ liệu:** không thu thập/telemetry khi người dùng chưa đồng ý; chính sách quyền riêng tư của từng app công khai ở
-  tsudev.com và khớp với tờ khai cửa hàng.
+  tsumind.com và khớp với tờ khai cửa hàng.
 - **Cập nhật:** mục 2.5; có kênh báo lỗ hổng (`SECURITY.md`) và cam kết thời gian phản hồi.
 
 ### 4.1. Mô hình mối đe doạ và ứng phó sự cố (MUST cho sản phẩm có người dùng)
@@ -193,18 +210,19 @@ Mọi hồ sơ dưới đây có biểu mẫu trên web: agent đề xuất và 
 | --- | --- | --- | --- | --- |
 | Microsoft Partner Center (Store, tài khoản cá nhân) | mọi app Windows | 👤 đăng ký, agent soạn mô tả/ảnh | 0 đồng | Xếp hạng tuổi IARC + URL chính sách quyền riêng tư |
 | winget-pkgs (PR theo từng bản) | app Windows | agent (komac/wingetcreate trong CI) | 0 đồng | Cần `WINGET_TOKEN` (👤 tạo) |
-| SignPath Foundation hoặc Certum OSS | tệp Windows tải trực tiếp | 👤 | 0 đồng / khoảng 49-69 EUR/năm | Trang chính sách ký mã công khai tại tsudev.com |
+| SignPath Foundation | tệp Windows tải trực tiếp | 👤 | 0 đồng | Trang chính sách ký mã công khai; chứng thư có phí (Certum...) không áp dụng - nguyên tắc chi phí 0 (`CERTIFICATION.md` mục 1 điểm 5) |
 | Google Play Console + xác minh nhà phát triển | mọi app Android, mọi package name | 👤 (đã có tài khoản) | đã trả | An toàn dữ liệu, IARC, đối tượng, quyền truy cập app |
 | Apple Developer Program | macOS (notarize) + iOS (App Store) | 👤 | 99 USD/năm | **Đầu 2027** - một tài khoản cho cả hai nền tảng |
-| Flathub (xác minh tên miền tsudev.com) | app Linux có giao diện | agent soạn manifest, 👤 xác minh tên miền | 0 đồng | Tuỳ chọn, sau APT/RPM |
-| Google Search Console + Bing Webmaster Tools | tsudev.com, pkg.tsudev.com | 👤 xác minh DNS | 0 đồng | Theo dõi Safe Browsing |
+| Flathub (xác minh tên miền tsumind.com) | app Linux có giao diện | agent soạn manifest, 👤 xác minh tên miền | 0 đồng | Tuỳ chọn, sau APT/RPM |
+| Google Search Console + Bing Webmaster Tools | thuộc tính Domain `tsumind.com` (một lần cho cả hệ) | phiên điều phối xác minh DNS + nộp sitemap | 0 đồng | Sản phẩm hiện ra khi tìm kiếm + theo dõi Safe Browsing (`CERTIFICATION.md` mục 2.2) |
 | VirusTotal (tài khoản + API key) | mọi tệp phát hành | 👤 tạo khoá, agent lắp CI | 0 đồng | Bí mật tổ chức `VT_API_KEY` |
-| OpenSSF Best Practices (bestpractices.dev) | MỌI repo Public | agent điền bảng tiêu chí (👤 đăng nhập GitHub) | 0 đồng | Đạt "passing" ⇒ gắn huy hiệu README; tiến tới silver |
-| OpenSSF Scorecard | MỌI repo Public | agent (workflow `scorecard.yml` ghim SHA, mẫu ở `tsudev-org/.github`) | 0 đồng | Mục tiêu ≥ 7 |
+| OpenSSF Best Practices (bestpractices.dev) | MỌI repo Public | agent điền + nộp (`CERTIFICATION.md`, ADR-0012) | 0 đồng | Đạt "passing" ⇒ gắn huy hiệu README; tiến tới silver |
+| OpenSSF Scorecard | MỌI repo Public | agent (workflow `scorecard.yml` ghim SHA, mẫu ở `tsumind-org/.github`) | 0 đồng | Mục tiêu ≥ 7 |
 | Microsoft Security Intelligence (WDSI) | tệp Windows mỗi bản lớn + khi bị gắn cờ | agent soạn + điền, 👤 đăng nhập tài khoản Microsoft | 0 đồng | Chọn "Software developer", kèm gói hồ sơ mục 3.1 |
 
 Xác minh Google Search Console / Bing **bằng bản ghi DNS TXT** trên Cloudflare (thuộc tính kiểu *Domain* phủ mọi tên
-miền con `*.tsudev.com` một lần) - agent tạo bản ghi qua API Cloudflare khi 👤 cấp token tạm có quyền `DNS:Edit`.
+miền con `*.tsumind.com` một lần) - phiên điều phối tạo bản ghi qua API Cloudflare khi 👤 cấp token tạm có quyền `DNS:Edit`; repo sản phẩm
+không thêm bản ghi xác minh riêng.
 
 ## 6. Thứ tự làm cho mỗi sản phẩm
 
@@ -235,8 +253,8 @@ trên `vbpl.vn` / Công báo, ghi số hiệu + ngày tra vào hồ sơ. Nhóm v
 
 | Nhóm | Ảnh hưởng kỹ thuật |
 | --- | --- |
-| Luật An ninh mạng (bản sửa đổi/hợp nhất mới nhất) + nghị định hướng dẫn | Lưu nhật ký hệ thống; phối hợp/cung cấp thông tin khi có yêu cầu hợp pháp; dịch vụ có người dùng VN thuộc diện phải lưu trữ dữ liệu trong nước hay không (dịch vụ tsudev phần lớn lưu CỤC BỘ trên máy người dùng - `PRODUCT_POLICY.md` mục 7 - nên giảm phạm vi) |
-| Luật Bảo vệ dữ liệu cá nhân + nghị định hướng dẫn | Tối thiểu hoá dữ liệu; đồng ý rõ ràng; quyền xoá/truy cập (tsudev.com: xoá tài khoản, xuất dữ liệu); thông báo vi phạm; đánh giá tác động khi xử lý dữ liệu nhạy cảm |
+| Luật An ninh mạng (bản sửa đổi/hợp nhất mới nhất) + nghị định hướng dẫn | Lưu nhật ký hệ thống; phối hợp/cung cấp thông tin khi có yêu cầu hợp pháp; dịch vụ có người dùng VN thuộc diện phải lưu trữ dữ liệu trong nước hay không (dịch vụ TsuMIND phần lớn lưu CỤC BỘ trên máy người dùng - `PRODUCT_POLICY.md` mục 7 - nên giảm phạm vi) |
+| Luật Bảo vệ dữ liệu cá nhân + nghị định hướng dẫn | Tối thiểu hoá dữ liệu; đồng ý rõ ràng; quyền xoá/truy cập (tsumind.com: xoá tài khoản, xuất dữ liệu); thông báo vi phạm; đánh giá tác động khi xử lý dữ liệu nhạy cảm |
 | Luật An toàn thông tin mạng + quy định cấp độ hệ thống thông tin | Phân loại hệ thống; biện pháp kỹ thuật theo cấp độ (repo UBND: áp dụng riêng, không thuộc tài liệu này) |
 | Luật Giao dịch điện tử, quy định thanh toán | Pro/Ủng hộ: biên nhận, điều khoản trước nút mua (`PRODUCT_POLICY.md` 7.5), không lưu dữ liệu thẻ |
 | Điều khoản nền tảng (Google Play, Microsoft Store, Apple, GitHub, winget...) | `STORE_SUBMISSION.md` mục 3 |

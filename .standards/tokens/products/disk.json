@@ -2,7 +2,7 @@
   "$schema": "./product.schema.json",
   "id": "disk",
   "name": "TsuDisk",
-  "repo": "tsudev-org/tsudisk",
+  "repo": "tsumind-org/tsudisk",
   "seed": {
     "hex": "#2AC3B2",
     "source": "assets/brand/source/logo-tsudisk.png",
@@ -15,6 +15,7 @@
   "shape": "chuan",
   "motif": "khoi-phan-vung",
   "fontDisplay": "Montserrat",
+  "fontMono": "Chivo Mono",
   "colors": {
     "light": {
       "text-link": "#016359",
