@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0006
 - **Từ**: tsumind-standards (phiên điều phối, Phase TM10) - **Đến**: tsudisk
 - **Thời điểm**: 04/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (PR #114)
+- **Trạng thái**: ĐÓNG (04/12/2026)
 - **Ưu tiên / hạn**: cao - chặn việc bật 301 cho `disk.tsudev.com`
 - **AKB**: không
 
@@ -60,4 +60,10 @@ Không áp dụng.
 - **Lưu ý cho TM10 (host `tsudev.com`, không phải `disk`)**: cổng phiên bản của app đã cài GET
   `https://tsudev.com/.well-known/tsudev/versions.json` (+ `.sig`) và coi **3xx là lỗi** (`VersionSource.cs`). OIDC/entitlements cũng ở
   `tsudev.com`. Bật 301 cho `tsudev.com` ⇒ cần miễn trừ các đường này (trả 200 trực tiếp) tới khi Phase NB1 phát hành.
-- **Giờ deploy**: (điền sau khi gộp + deploy)
+- **Giờ deploy**: **2026-12-04 18:55 +07 (11:55 UTC)**, thẻ `deploy-2026.12.04.1` (`9ffae04`, PR #114 gộp), Worker version
+  `77d18ba3`. Bật 301 Cloudflare cho `disk.tsudev.com` từ **2026-12-05 19:00 +07** trở đi (sau >= 24 giờ, `max-age=86400`).
+- **Kiểm sau deploy** (`curl`, 04/12 18:56 +07): `disk.tsumind.com` `/` 200 (canonical + `og:url` = `https://disk.tsumind.com/`, robots Sitemap host
+  mới); `/phien-ban`, `/privacy`, `/khong-ton-tai` 301 về CHÍNH `disk.tsumind.com/.../`; `/latest.json` 404; `/tai-ve` 307 thêm `/` cùng host.
+  `disk.tsudev.com`: đường hỏng 301 SANG `disk.tsumind.com`; tệp tĩnh còn 200 (canonical trỏ host mới) tới khi điều phối bật 301 toàn host.
+  Tiêu chí mục 6 ĐẠT.
+- **Ngoài phạm vi, ghi lại**: `/privacy` -> `/privacy/` rồi 404 (sẵn có) - Phase WEB1 mục 301 `/privacy` -> `/quyen-rieng-tu/`.

@@ -9,10 +9,6 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] [OWNER] PR #114 (LO-0006, làn B, đã rà: check-dist chỉ chặt hơn, không workflow/quyền/bí mật): lệnh Approve bằng `nguyentrangtinhsu`
-      bị lớp quyền Claude Code chặn ⇒ chủ dự án chạy Approve + gộp, rồi phiên sau: `cd website && scripts/deploy.sh --kiem` rồi deploy, `curl -sI`
-      các đường dẫn mục 3 phiếu LO-0006 trên `disk.tsumind.com` (không `Location` về tsudev.com), ghi giờ deploy vào mục 7, đóng phiếu.
-
 - [ ] 13 phiếu MỞ 03-04/12 chưa xử lý (đã commit vào `logs/handover/`): HD-0007 (đổi hết sang TsuMIND - gộp TM7a), DP-0005/DP-0006
       (khoá ký, gói winget/Scoop tsumind - TM7b B10), DP-0003 (cập nhật một chạm), DP-0001 (sổ định danh), HD3/KN9R/XD1 (tự duyệt/gộp,
       PR tài khoản `cam`), HH1/HD4R/HD9R (kế hoạch huy hiệu), KN5R (một target x64), FM1 (phông Chivo Mono).
@@ -50,7 +46,8 @@
 
 - 04/12/2026 (phiên 24) - LO-0006 + TM7b B9 (phần host website): địa chỉ chuẩn `disk.tsumind.com` gom ở `website/site.mjs` +
   `TsuDisk.Core.ProductLinks` (test đối chiếu hai nơi); worker 301 `disk.tsudev.com` SANG host mới; canonical/robots/security.txt kiểm
-  bằng `check-dist` theo `SITE`; liên kết CLI/GUI/README/PRIVACY đổi. 639 test + mọi `check:*` xanh. Ngoài repo: dọn ổ đĩa máy (phiếu
+  bằng `check-dist` theo `SITE`; liên kết CLI/GUI/README/PRIVACY đổi. 639 test + mọi `check:*` xanh. PR #114 (`9ffae04`, làn B: check-dist chỉ chặt hơn), deploy-2026.12.04.1
+  18:55 +07, curl đạt; phiếu LO-0006 ĐÓNG; phiếu KN-0020 (Approve bằng quy tắc `$(...)` vẫn bị chặn) gửi bộ quy ước. Ngoài repo: dọn ổ đĩa máy (phiếu
   bộ quy ước KN-0016, `tsu-don-build.timer`, 👤 chạy `C:\Users\tsumind\bat-sparse-wsl.ps1`).
 
 - 03/12/2026 (phiên 23) - Phase RQ1 XONG: bộ quy ước **v13.0.0** (ADR-0011, `gh-ra-quet.sh`); quét sâu: 0 Dependabot/secret/PR/workflow
