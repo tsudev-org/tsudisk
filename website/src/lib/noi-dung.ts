@@ -147,6 +147,25 @@ const PHU: { tieuDe: string; moTa: string; mau: RegExp }[] = [
 let boNho: Promise<BanPhatHanh | null> | undefined;
 
 /**
+ * fetch có thử lại cho lỗi TẠM của GitHub (403/429 giới hạn tần suất hoặc CDN tệp đính kèm, 5xx, lỗi mạng): 4 lần, giãn 2-4-8 s.
+ * Mã khác (404...) trả ngay cho bên gọi xử lý. Hết lượt vẫn lỗi ⇒ trả phản hồi/ném lỗi cuối - build dừng như trước (CI 04/12/2026:
+ * "Tải SHA256SUMS.txt: 403" một lần ở PR #115, lần sau đạt).
+ */
+async function taiCoThuLai(url: string, init?: RequestInit, soLan = 4): Promise<Response> {
+  for (let lan = 1; ; lan++) {
+    try {
+      const res = await fetch(url, init);
+      if (lan >= soLan || !(res.status === 403 || res.status === 429 || res.status >= 500)) return res;
+      console.warn(`[noi-dung] ${url}: ${res.status}, thử lại lần ${lan + 1}/${soLan}`);
+    } catch (e) {
+      if (lan >= soLan) throw e;
+      console.warn(`[noi-dung] ${url}: ${(e as Error).message}, thử lại lần ${lan + 1}/${soLan}`);
+    }
+    await new Promise((r) => setTimeout(r, 2000 * 2 ** (lan - 1)));
+  }
+}
+
+/**
  * Bản phát hành mới nhất, lấy lúc build từ GitHub (SHA-256 từ SHA256SUMS.txt đính kèm).
  * Trả null khi repo chưa có bản phát hành nào (API trả 404). Lỗi mạng/API khác: dừng build, đừng đưa lên trang một
  * danh sách tải sai.
@@ -155,14 +174,14 @@ export function banMoiNhat(): Promise<BanPhatHanh | null> {
   boNho ??= (async () => {
     const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'tsudisk-website' };
     if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
+    const res = await taiCoThuLai(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
     const r = await res.json() as { tag_name: string; published_at: string; html_url: string; assets: { name: string; browser_download_url: string; size: number }[] };
     const bang = new Map<string, string>();
     const tepSums = r.assets.filter((a) => a.name.endsWith('SHA256SUMS.txt'));
     for (const s of tepSums) {
-      const res2 = await fetch(s.browser_download_url);
+      const res2 = await taiCoThuLai(s.browser_download_url);
       if (!res2.ok) throw new Error(`Tải ${s.name}: ${res2.status}`);
       for (const dong of (await res2.text()).split('\n')) {
         const m = dong.trim().match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
