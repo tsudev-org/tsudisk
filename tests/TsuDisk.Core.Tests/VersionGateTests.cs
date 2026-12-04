@@ -8,7 +8,7 @@ using Ed25519 = Org.BouncyCastle.Math.EC.Rfc8032.Ed25519;
 
 namespace TsuDisk.Core.Tests;
 
-/// <summary>Bo khoa Ed25519 thu + ky ban ke giong content-service cua tsudev.com (JWS tach noi dung, EdDSA).</summary>
+/// <summary>Bo khoa Ed25519 thu + ky ban ke giong content-service cua tsumind.com (JWS tach noi dung, EdDSA).</summary>
 internal sealed class ManifestSigner
 {
     private readonly byte[] secret = new byte[32];
@@ -124,9 +124,9 @@ public sealed class VersionGateTests : IDisposable
     }
 
     [Fact]
-    public void URL_ban_ke_la_https_tsudev_com_co_dinh()
+    public void URL_ban_ke_la_https_tsumind_com_co_dinh()
     {
-        Assert.Equal("https://tsudev.com/.well-known/tsudev/versions.json", VersionKeys.ManifestUrl);
+        Assert.Equal("https://tsumind.com/.well-known/tsudev/versions.json", VersionKeys.ManifestUrl);
         Assert.Equal(VersionKeys.ManifestUrl + ".sig", VersionKeys.SignatureUrl);
         Assert.Equal("tsudisk", VersionKeys.Product);
     }

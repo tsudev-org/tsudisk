@@ -1,0 +1,38 @@
+# Tên cũ ĐƯỢC GIỮ (NAMING_CONVENTION.md mục 21.2, phiếu HD-0007). Mỗi dòng: GNU grep BRE khớp "<tệp>:<số dòng>:<nội dung>".
+# Mẫu theo NỘI DUNG (không miễn cả tệp) để tên cũ mới thêm vẫn bị bắt.
+
+# Lịch sử và hồ sơ đúng tại thời điểm ghi
+^logs/
+^CHANGELOG.md:
+^docs/adr/
+^docs/PLAN.md:
+# Thông báo bản quyền (21.2)
+^LICENSE:
+^NOTICE:
+# Script của bộ quy ước (sync từ trung tâm)
+^scripts/check-standards.sh:
+^scripts/sync-standards.sh:
+
+# Phase TM7b B8: thư mục dữ liệu, khoá DPAPI/CNG đang lưu trên máy người dùng
+^[^:]*:[0-9]*:.*%LOCALAPPDATA%\\tsudev\\tsudisk
+^src/TsuDisk.Core/Pro/ProContract.cs:[0-9]*:.*"tsudev", "tsudisk"
+^[^:]*:[0-9]*:.*tsudev\.tsudisk\.\(dpop\|refresh-token\)\.v1
+# Phase TM7b B10: mã gói winget đang công bố (tsudev.TsuDisk)
+^[^:]*:[0-9]*:.*tsudev\.TsuDisk
+^[^:]*:[0-9]*:.*manifests/t/tsudev/TsuDisk
+
+# Hợp đồng chung còn mang tên cũ: bản kê phiên bản (APP_INTEGRITY 2.1), giao diện (ECOSYSTEM_IDENTITY), số bản ghi (DATA_TABLE)
+^[^:]*:[0-9]*:.*\.well-known/tsudev/versions
+^[^:]*:[0-9]*:.*tsudev-theme
+^[^:]*:[0-9]*:.*tsudev\.pagesize
+
+# Host cũ disk.tsudev.com còn chuyển hướng tới TM11
+^website/\(site.mjs\|wrangler.jsonc\|worker/[a-z.-]*\|scripts/deploy.sh\):[0-9]*:.*disk\.tsudev\.com
+^website/scripts/check-dist.mjs:[0-9]*:.*host cũ disk\.tsudev\.com
+^src/TsuDisk.Core/ProductLinks.cs:[0-9]*:.*Host cu <c>disk\.tsudev\.com
+^\(AGENTS\|docs/ARCHITECTURE\).md:[0-9]*:.*disk\.tsudev\.com.*tới TM11
+^docs/security/trust.json:[0-9]*:.*\(host cũ disk\.tsudev\.com\|tên miền gốc tsudev\.com\|.domain=tsudev\.com\)
+# Số đo SSL Labs/Observatory đã chạy trên host cũ (đo lại host mới rồi mới đổi)
+^docs/security/trust.json:[0-9]*:.*\(analyze.html.d=\|analyze.host=\|TLS của \)disk\.tsudev\.com
+# Danh tính ký (Sigstore/attestation) của bản phát hành trước 30/11/2026
+^[^:]*:[0-9]*:.*--repo tsudev-org/tsudisk

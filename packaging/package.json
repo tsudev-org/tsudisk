@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "tsudisk",
   "winget": "tsudev.TsuDisk",
-  "publisher": "TsuDEV",
+  "publisher": "TsuMIND",
   "homepage": "https://disk.tsumind.com",
   "license": "Apache-2.0",
   "description": {

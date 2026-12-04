@@ -1,4 +1,4 @@
-/* Be Vietnam Pro tự host (SIL OFL 1.1, xem /fonts/OFL-BeVietnamPro.txt). Sao từ tsudev/apps/frontend-main/styles/fonts.css */
+/* Be Vietnam Pro tự host (SIL OFL 1.1, xem /fonts/OFL-BeVietnamPro.txt). Sao từ tsumind/apps/frontend-main/styles/fonts.css */
 @font-face {
   font-family: 'Be Vietnam Pro';
   font-style: normal;
@@ -93,7 +93,7 @@
     U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
 }
 
-/* Montserrat - font tiêu đề h1-h3 và số liệu lớn của TsuDisk (bản sắc `disk`, tsudev-standards v5.0.0 DESIGN_SYSTEM
+/* Montserrat - font tiêu đề h1-h3 và số liệu lớn của TsuDisk (bản sắc `disk`, tsumind-standards v5.0.0 DESIGN_SYSTEM
    1.2), tự host, SIL OFL 1.1 (/fonts/OFL-Montserrat.txt), lấy từ @fontsource/montserrat 5.3.0. Hai độ đậm 600/700. */
 @font-face {
   font-family: 'Montserrat';

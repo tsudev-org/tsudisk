@@ -3,7 +3,7 @@ using TsuDisk.Core.Pro;
 namespace TsuDisk.Core.Tests;
 
 /// <summary>
-/// <c>X-Tsu-App</c> (APP_INTEGRITY 2.1, phieu SEC3 muc 2.3): khuon giong cong cua tsudev.com, kenh suy tu noi dat exe,
+/// <c>X-Tsu-App</c> (APP_INTEGRITY 2.1, phieu SEC3 muc 2.3): khuon giong cong cua tsumind.com, kenh suy tu noi dat exe,
 /// va header di kem luot lay quyen loi.
 /// </summary>
 public class ProAppHeaderTests
@@ -26,7 +26,7 @@ public class ProAppHeaderTests
 
     [Theory]
     [InlineData(@"C:\Users\a\scoop\apps\tsudisk\current\tsudisk.exe", "scoop")]
-    [InlineData(@"C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\TsuDEV.TsuDisk_x\tsudisk.exe", "winget")]
+    [InlineData(@"C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\TsuMIND.TsuDisk_x\tsudisk.exe", "winget")]
     [InlineData(@"C:\Users\a\AppData\Local\Microsoft\WinGet\Links\tsudisk.exe", "winget")]
     [InlineData(@"D:\Tools\tsudisk_26.11.2401_windows-x64-portable.exe", "github")]
     [InlineData(null, "github")]

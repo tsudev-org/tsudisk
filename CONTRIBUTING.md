@@ -53,7 +53,7 @@ Every change goes through a pull request into `main` (direct pushes are blocked)
    never through a shell; native libraries load from System32 only.
 5. **CI must be green**: build with warnings as errors (.NET analyzers `latest-recommended`), unit tests with coverage,
    Windows packaging and E2E on a virtual disk, website build, accessibility and worker tests, gitleaks, CodeQL
-   (`security-extended`), vulnerable NuGet package check, TsuDEV standards check.
+   (`security-extended`), vulnerable NuGet package check, TsuMIND standards check.
 6. **Changelog**: user-visible changes get an entry in [CHANGELOG.md](CHANGELOG.md); the release notes are taken from it.
 
 ## Releases
@@ -65,4 +65,4 @@ tag `vYY.M.DDNN` on `main`; the release workflow builds `tsudisk.exe`, attaches 
 ## License
 
 By contributing you agree that your work is licensed under the [Apache License 2.0](LICENSE). Everyone taking part
-follows the [TsuDEV Code of Conduct](https://github.com/tsumind-org/.github/blob/main/CODE_OF_CONDUCT.md).
+follows the [TsuMIND Code of Conduct](https://github.com/tsumind-org/.github/blob/main/CODE_OF_CONDUCT.md).

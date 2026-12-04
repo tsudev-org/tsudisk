@@ -7,7 +7,7 @@ namespace TsuDisk.Core.Tests;
 
 /// <summary>
 /// JWKS GIA + ky JWS ES256 that bang khoa sinh trong test (ADR-0007):
-/// kiem duoc ca duong chu ky ma khong can tsudev.com.
+/// kiem duoc ca duong chu ky ma khong can tsumind.com.
 /// </summary>
 internal sealed class ProTestKit : IDisposable
 {

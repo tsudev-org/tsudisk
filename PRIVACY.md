@@ -1,7 +1,7 @@
 # Quyền riêng tư
 
 TsuDisk là phần mềm **ngoại tuyến**: chạy trọn vẹn trên máy của bạn, không cần Internet, không cần tài khoản. Đăng
-nhập tài khoản TsuDEV là tùy chọn (mục "Khi bạn đăng nhập").
+nhập tài khoản TsuMIND là tùy chọn (mục "Khi bạn đăng nhập").
 
 ## TsuDisk đọc gì
 
@@ -29,29 +29,29 @@ cụ hệ thống như `reagentc`, `bcdedit`, `diskpart`, `mbr2gpt`), mã mạng
 ## Khi bạn đăng nhập (tùy chọn)
 
 `tsudisk dang-nhap` (hoặc nút **Đăng nhập trên trình duyệt** trong cửa sổ **Tài khoản** của giao diện) mở trình duyệt
-tới tsudev.com để bạn đăng nhập tài khoản TsuDEV, nhằm nhận quyền lợi TsuDEV Pro (huy hiệu). Mọi bước đăng nhập (mật
-khẩu, Google, GitHub, khoá truy cập, mã QR) diễn ra trên tsudev.com; TsuDisk không có ô nhập và không bao giờ thấy mật
+tới tsumind.com để bạn đăng nhập tài khoản TsuMIND, nhằm nhận quyền lợi TsuMIND Pro (huy hiệu). Mọi bước đăng nhập (mật
+khẩu, Google, GitHub, khoá truy cập, mã QR) diễn ra trên tsumind.com; TsuDisk không có ô nhập và không bao giờ thấy mật
 khẩu. TsuDisk không bao giờ tự nhắc đăng nhập; chỉ khi bạn chủ động bấm hoặc gõ lệnh.
-Sau đó TsuDisk chỉ trao đổi với tsudev.com:
+Sau đó TsuDisk chỉ trao đổi với tsumind.com:
 
 - Mã đăng nhập (lưu trên máy, mã hóa bằng Windows DPAPI theo tài khoản Windows của bạn) và **mã cài đặt** ngẫu nhiên
-  (không suy ra từ phần cứng) để tsudev.com đếm số thiết bị của tài khoản nhằm chống lạm dụng (không dùng để mời mua).
+  (không suy ra từ phần cứng) để tsumind.com đếm số thiết bị của tài khoản nhằm chống lạm dụng (không dùng để mời mua).
 - **Khóa thiết bị** (DPoP, RFC 9449): TsuDisk tạo một cặp khóa trong Windows (đặt trong chip TPM nếu máy có), khóa
   riêng không xuất được. Mỗi lượt lấy quyền lợi chỉ gửi **khóa công khai** và chữ ký, để quyền lợi trả về gắn với máy
   này. Khóa không phải chứng thực phần cứng và không chứa thông tin về máy. `tsudisk dang-xuat` xóa khóa.
 - Nhận về thông tin quyền lợi đã ký (gói Pro, hạn dùng, huy hiệu, số thiết bị) - làm mới tối đa mỗi ngày một lần.
-- Tải bản kê phiên bản đã ký `tsudev.com/.well-known/tsudev/versions.json` (mỗi lần chạy lệnh, mở ứng dụng) để biết
+- Tải bản kê phiên bản đã ký `tsumind.com/.well-known/tsudev/versions.json` (mỗi lần chạy lệnh, mở ứng dụng) để biết
   đã có bản mới chưa; không gửi gì ngoài `User-Agent` và phiên bản kèm kênh cài đặt. Giao diện tải lúc mở, mỗi 6 giờ
   và khi quay lại sau ít nhất 30 phút. Có bản mới thì TsuDisk yêu cầu cập nhật trước khi chạy tiếp (vẫn xuất được dữ
   liệu bằng `tsudisk xuat-du-lieu` hoặc nút **Xuất dữ liệu** của giao diện - tệp `.zip` chỉ lưu trên máy bạn).
 
 TsuDisk **không** gửi thông tin đĩa, phân vùng, nhật ký hay tệp nào của bạn lên mạng, kể cả khi đã đăng nhập. Dữ liệu
 tài khoản trên máy nằm ở `%LOCALAPPDATA%\tsudev\tsudisk`; `tsudisk dang-xuat` (nút **Đăng xuất**) thu hồi phiên, xóa thư
-mục đó và khóa thiết bị. Xóa hẳn tài khoản TsuDEV: `tsudisk xoa-tai-khoan` hoặc nút **Xóa tài khoản** mở trang xóa của
-tsudev.com (xác nhận và hủy trong 30 ngày ở đó).
+mục đó và khóa thiết bị. Xóa hẳn tài khoản TsuMIND: `tsudisk xoa-tai-khoan` hoặc nút **Xóa tài khoản** mở trang xóa của
+tsumind.com (xác nhận và hủy trong 30 ngày ở đó).
 
 ## Website disk.tsumind.com
 
 Trang tĩnh, không cookie, không công cụ phân tích. Lựa chọn giao diện Sáng/Tối được lưu trong trình duyệt của bạn
 (`localStorage`, khóa `tsudev-theme`). Máy chủ (Cloudflare) có thể ghi nhật ký truy cập kỹ thuật như mọi trang web.
-Chính sách chung của hệ sinh thái: <https://tsudev.com/privacy>.
+Chính sách chung của hệ sinh thái: <https://tsumind.com/privacy>.

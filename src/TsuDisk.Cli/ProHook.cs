@@ -6,7 +6,7 @@ using TsuDisk.Windows;
 namespace TsuDisk.Cli;
 
 /// <summary>
-/// Tai khoan TsuDEV va quyen loi Pro trong CLI (ADR-0007; cai dat lay tu tsuswico ADR-0002). Ban mien phi KHONG can
+/// Tai khoan TsuMIND va quyen loi Pro trong CLI (ADR-0007; cai dat lay tu tsuswico ADR-0002). Ban mien phi KHONG can
 /// dang nhap va du moi tinh nang; chua dang nhap thi khong co luot goi mang nao, khong tep nao duoc tao (hang C).
 /// </summary>
 [SupportedOSPlatform("windows")]
@@ -82,7 +82,7 @@ internal static class ProHook
 
     private static int Login(ProAccount account, CancellationToken cancel)
     {
-        Console.WriteLine("Đăng nhập tài khoản TsuDEV (tsudev.com) bằng trình duyệt của máy...");
+        Console.WriteLine("Đăng nhập tài khoản TsuMIND (tsumind.com) bằng trình duyệt của máy...");
         var outcome = account.LoginAsync(
             SystemBrowser.Open,
             url =>
@@ -106,13 +106,13 @@ internal static class ProHook
     private static string LoginFailureText(LoginOutcome o) => o.Status switch
     {
         LoginStatus.Timeout => "Hết 5 phút mà chưa đăng nhập xong. Chạy lại: tsudisk dang-nhap",
-        LoginStatus.Denied => $"tsudev.com không cho đăng nhập ({o.Detail}). Bạn đã bấm Từ chối?",
+        LoginStatus.Denied => $"tsumind.com không cho đăng nhập ({o.Detail}). Bạn đã bấm Từ chối?",
         LoginStatus.StateMismatch => "Phản hồi đăng nhập không khớp phiên này - đã bỏ qua để an toàn. Chạy lại: tsudisk dang-nhap",
-        LoginStatus.WrongIssuer => "Phản hồi đăng nhập không đến từ tsudev.com - đã bỏ qua.",
-        LoginStatus.TokenRejected => $"tsudev.com từ chối mã đăng nhập ({o.Detail}). Chạy lại: tsudisk dang-nhap",
+        LoginStatus.WrongIssuer => "Phản hồi đăng nhập không đến từ tsumind.com - đã bỏ qua.",
+        LoginStatus.TokenRejected => $"tsumind.com từ chối mã đăng nhập ({o.Detail}). Chạy lại: tsudisk dang-nhap",
         LoginStatus.IdTokenInvalid => $"Danh tính trả về không kiểm được chữ ký ({o.Detail}) - không lưu gì.",
-        LoginStatus.NoRefreshToken => "tsudev.com không cấp quyền giữ đăng nhập (offline_access) - không lưu gì.",
-        LoginStatus.Offline => $"Không kết nối được tsudev.com ({o.Detail}). Kiểm tra mạng rồi chạy lại.",
+        LoginStatus.NoRefreshToken => "tsumind.com không cấp quyền giữ đăng nhập (offline_access) - không lưu gì.",
+        LoginStatus.Offline => $"Không kết nối được tsumind.com ({o.Detail}). Kiểm tra mạng rồi chạy lại.",
         LoginStatus.NoLoopback => $"Không mở được cổng nhận phản hồi trên 127.0.0.1 lẫn [::1] ({o.Detail}).",
         _ => o.Status.ToString(),
     };
@@ -128,7 +128,7 @@ internal static class ProHook
         }
         Console.WriteLine("Đã đăng xuất và xóa dữ liệu tài khoản trên máy này: " + ProContract.DefaultStateDirectory());
         if (revoked != true)
-            Console.WriteLine("Không báo được cho tsudev.com (mạng?). Phiên trên máy chủ tự hết hạn; có thể đăng xuất từ xa ở tsudev.com > Thiết bị và phiên.");
+            Console.WriteLine("Không báo được cho tsumind.com (mạng?). Phiên trên máy chủ tự hết hạn; có thể đăng xuất từ xa ở tsumind.com > Thiết bị và phiên.");
         Console.WriteLine("Nhật ký và bản sao lưu của TsuDisk KHÔNG bị xóa.");
         return ExitCodes.Ok;
     }
@@ -137,7 +137,7 @@ internal static class ProHook
     {
         if (!account.IsSignedIn)
         {
-            Console.WriteLine("Tài khoản TsuDEV: Chưa đăng nhập");
+            Console.WriteLine("Tài khoản TsuMIND: Chưa đăng nhập");
             Console.WriteLine("Bản miễn phí dùng đủ mọi chức năng, không gửi dữ liệu nào lên mạng. Đăng nhập (không bắt buộc): tsudisk dang-nhap");
             Console.WriteLine("Vì sao nên đăng nhập? " + WhySignInUrl);
             return ExitCodes.Ok;
@@ -145,11 +145,11 @@ internal static class ProHook
         var r = account.RefreshAsync(cancel).GetAwaiter().GetResult();
         if (r.Status == RefreshStatus.SessionExpired)
         {
-            Console.WriteLine("Tài khoản TsuDEV: Phiên đã hết hạn - Đăng nhập lại: tsudisk dang-nhap");
+            Console.WriteLine("Tài khoản TsuMIND: Phiên đã hết hạn - Đăng nhập lại: tsudisk dang-nhap");
             return ExitCodes.Ok;
         }
         PrintAccount(account.Account, r.Entitlement, r.Status);
-        Console.WriteLine("Trang tài khoản (tsudev.com): " + ProContract.AccountPageUrl);
+        Console.WriteLine("Trang tài khoản (tsumind.com): " + ProContract.AccountPageUrl);
         Console.WriteLine("Xóa tài khoản: tsudisk xoa-tai-khoan");
         return ExitCodes.Ok;
     }
@@ -160,7 +160,7 @@ internal static class ProHook
     /// </summary>
     private static int DeleteAccount()
     {
-        Console.WriteLine("Xóa tài khoản TsuDEV diễn ra trên tsudev.com (đăng nhập lại để xác nhận, có 30 ngày để hủy).");
+        Console.WriteLine("Xóa tài khoản TsuMIND diễn ra trên tsumind.com (đăng nhập lại để xác nhận, có 30 ngày để hủy).");
         Console.WriteLine(SystemBrowser.Open(new Uri(ProContract.DeleteAccountUrl))
             ? "Đã mở trang xóa tài khoản trong trình duyệt:"
             : "Không tự mở được trình duyệt - hãy dán liên kết này vào trình duyệt:");
@@ -170,7 +170,7 @@ internal static class ProHook
     }
 
     /// <summary>AUTH_AND_ACCOUNT 14.4.2 diem 1: giai thich vi sao nen dang nhap tai cho nguoi dung tu tim toi.</summary>
-    internal const string WhySignInUrl = "https://tsudev.com/privacy#dang-nhap";
+    internal const string WhySignInUrl = "https://tsumind.com/privacy#dang-nhap";
 
     private static string Date(DateTimeOffset d) => d.ToLocalTime().ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
     private static string DateTime(DateTimeOffset d) => d.ToLocalTime().ToString("HH:mm dd/MM/yyyy", CultureInfo.InvariantCulture);
@@ -178,7 +178,7 @@ internal static class ProHook
     private static void PrintAccount(AccountInfo? info, Entitlement? ent, RefreshStatus status)
     {
         if (info is not null)
-            Console.WriteLine($"Tài khoản TsuDEV: {info.Subject}   (đăng nhập lúc {DateTime(info.SignedInAt)})");
+            Console.WriteLine($"Tài khoản TsuMIND: {info.Subject}   (đăng nhập lúc {DateTime(info.SignedInAt)})");
         if (status is RefreshStatus.Offline or RefreshStatus.Busy or RefreshStatus.Rejected)
             Console.WriteLine("Không lấy được quyền lợi mới - đang dùng bản lưu trên máy (nếu còn hạn).");
         if (ent is null)
@@ -188,7 +188,7 @@ internal static class ProHook
         }
         var isPro = ent.IsProAt(DateTimeOffset.UtcNow);
         Console.WriteLine(isPro
-            ? "Gói: TsuDEV Pro - còn hạn đến " + Date(DateTimeOffset.FromUnixTimeSeconds(ent.ProUntil))
+            ? "Gói: TsuMIND Pro - còn hạn đến " + Date(DateTimeOffset.FromUnixTimeSeconds(ent.ProUntil))
             : "Gói: Miễn phí");
         if (BadgeLabel(ent.Badge) is { } badge) Console.WriteLine("Huy hiệu: " + badge);
         Console.WriteLine("Thiết bị dùng tài khoản trong 30 ngày: " + ent.Devices30d.ToString(CultureInfo.InvariantCulture));
@@ -198,14 +198,14 @@ internal static class ProHook
         if (!isPro)
         {
             // PRODUCT_POLICY 3.7.3: cau dinh vi -> quyen loi dang chay that -> dieu khoan 7.5 + chinh sach thanh toan ->
-            // lien ket mua (o xac nhan khong chon san nam tren trang mua cua tsudev.com - chi tsudev.com nhan tien).
+            // lien ket mua (o xac nhan khong chon san nam tren trang mua cua tsumind.com - chi tsumind.com nhan tien).
             Console.WriteLine();
             Console.WriteLine(ProRenewal.Positioning);
             foreach (var b in ProRenewal.ActiveBenefits) Console.WriteLine("  - " + b);
             Console.WriteLine(ProRenewal.PurchaseTerms);
             Console.WriteLine("Chính sách thanh toán, hoàn tiền và khiếu nại: " + ProRenewal.PaymentPolicyUrl);
             Console.WriteLine("Điều khoản: " + ProRenewal.TermsUrl);
-            Console.WriteLine("Ủng hộ tác giả bằng TsuDEV Pro (không bắt buộc): " + ProContract.ProUrl(ProContract.ClientId));
+            Console.WriteLine("Ủng hộ tác giả bằng TsuMIND Pro (không bắt buộc): " + ProContract.ProUrl(ProContract.ClientId));
         }
     }
 

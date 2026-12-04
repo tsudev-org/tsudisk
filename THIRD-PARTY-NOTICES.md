@@ -17,7 +17,7 @@ TsuDisk không sao chép mã nguồn của dự án nào khác. Các thành ph�
 | xUnit.net | Apache-2.0 | Kiểm thử đơn vị |
 | Microsoft.NET.Test.Sdk | MIT | Kiểm thử đơn vị |
 | coverlet.collector | MIT | Đo độ bao phủ |
-| Astro, marked | MIT | Dựng website disk.tsudev.com |
+| Astro, marked | MIT | Dựng website disk.tsumind.com |
 | Playwright, axe-core | Apache-2.0, MPL-2.0 | Kiểm tra khả năng truy cập website |
 | Wrangler | MIT OR Apache-2.0 | Triển khai website |
 

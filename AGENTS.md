@@ -20,7 +20,7 @@ Bản quy ước repo này đang dùng: xem [`.standards-version`](.standards-ve
 | Giao diện và token | `.standards/docs/DESIGN_SYSTEM.md` |
 | Bảng bản ghi, bộ chọn số bản ghi | `.standards/docs/DATA_TABLE.md` |
 | Logo, favicon, icon ứng dụng | `.standards/docs/BRAND_ASSETS.md` |
-| tsudev.com, ảnh đại diện, trang hồ sơ | `.standards/docs/ECOSYSTEM_IDENTITY.md` |
+| tsumind.com, ảnh đại diện, trang hồ sơ | `.standards/docs/ECOSYSTEM_IDENTITY.md` |
 | Cấu trúc thư mục | `.standards/docs/PROJECT_STRUCTURE.md` |
 | Chọn ngôn ngữ, framework | `.standards/docs/LANGUAGE_SELECTION.md` |
 | Hạ tầng 0 đồng | `.standards/docs/FREE_TIER_STACK.md` |
@@ -30,7 +30,7 @@ Bản quy ước repo này đang dùng: xem [`.standards-version`](.standards-ve
 | Khả năng truy cập | `.standards/docs/ACCESSIBILITY.md` |
 
 `MUST NOT` sửa bất kỳ file nào trong `.standards/`. Cần đổi quy ước thì mở đề
-xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
+xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 ## Phần B - Riêng của repo này
 
@@ -38,7 +38,7 @@ xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 ### B.1. Repo này là gì
 
-- **Loại**: phần mềm desktop (CLI, giai đoạn 2 thêm GUI WPF) + website sản phẩm `disk.tsudev.com`
+- **Loại**: phần mềm desktop (CLI, giai đoạn 2 thêm GUI WPF) + website sản phẩm `disk.tsumind.com`
 - **Stack**: C# / .NET 10 (Ports & Adapters), website Astro - chi tiết `docs/ARCHITECTURE.md`
 - **Hạng sản phẩm**: C - Ngoại tuyến
 - **Mức phân loại dữ liệu cao nhất**: D1
@@ -49,7 +49,7 @@ xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
   `docs/ARCHITECTURE.md` mục 9
 - **Token nền tảng** (`SECURITY_BASELINE.md` 12.6): tầng 1 `~/.config/tsumind/cloudflare-tsumind-workers.env` (deploy website,
   `website/scripts/deploy.sh --kiem` trước khi ghi); `account_id` ghim ở `website/wrangler.jsonc`; đích tầng 0 = Phase TK1-0
-- **Người liên hệ khi có sự cố**: chủ project tsudev
+- **Người liên hệ khi có sự cố**: chủ project tsumind
 - **Agent phụ trách**: `agent-tsudisk` - trao đổi 100% tiếng Việt
 
 ### B.2. Chạy trong 5 phút

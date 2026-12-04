@@ -4,19 +4,19 @@ using System.Text;
 namespace TsuDisk.Core.Pro;
 
 /// <summary>
-/// Diem cuoi OIDC cua tsudev.com - chep tu discovery
-/// <c>https://tsudev.com/oidc/.well-known/openid-configuration</c> (do 20/11/2026).
+/// Diem cuoi OIDC cua tsumind.com - chep tu discovery
+/// <c>https://tsumind.com/oidc/.well-known/openid-configuration</c> (do 20/11/2026).
 ///
 /// VI SAO GHI CUNG ma khong doc discovery moi lan: bot mot luot goi mang, va mot
 /// discovery bi gia mao khong the doi diem cuoi cua token/JWKS. Test thay bang
-/// <c>https://idp.test/...</c> - bo test KHONG BAO GIO goi tsudev.com.
+/// <c>https://idp.test/...</c> - bo test KHONG BAO GIO goi tsumind.com.
 /// </summary>
 public sealed record ProEndpoints(Uri Authorization, Uri Token, Uri Revocation, Uri Jwks, Uri Entitlements)
 {
     public static ProEndpoints Production { get; } = new(
-        new Uri("https://tsudev.com/oidc/auth"),
-        new Uri("https://tsudev.com/oidc/token"),
-        new Uri("https://tsudev.com/oidc/token/revocation"),
+        new Uri("https://tsumind.com/oidc/auth"),
+        new Uri("https://tsumind.com/oidc/token"),
+        new Uri("https://tsumind.com/oidc/token/revocation"),
         new Uri(ProContract.JwksUrl),
         new Uri(ProContract.EntitlementsUrl));
 }
@@ -49,7 +49,7 @@ public sealed record AuthorizationRequest(string ClientId, string RedirectUri, s
     /// <summary>
     /// <c>prompt=consent</c> la BAT BUOC: oidc-provider (9.x, <c>actions/authorization/scopes.js</c>)
     /// cat <c>offline_access</c> khoi yeu cau khong co no ⇒ khong co refresh token. Trang dong y cua
-    /// tsudev.com lam login + consent trong mot buoc nen nguoi dung khong phai bam them.
+    /// tsumind.com lam login + consent trong mot buoc nen nguoi dung khong phai bam them.
     /// </summary>
     public Uri BuildUrl(Uri authorizationEndpoint)
     {

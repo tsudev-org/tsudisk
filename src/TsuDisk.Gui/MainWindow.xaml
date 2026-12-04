@@ -42,7 +42,7 @@
     <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource border}" BorderThickness="0,1,0,0" Padding="24,10">
       <TextBlock Style="{StaticResource Muted}" HorizontalAlignment="Center">
         <Run x:Name="FooterVersion" /> · <Run Text="{g:T FooterBy}" /> ·
-        <InlineUIContainer BaselineAlignment="Center"><Image Source="Resources/logo-tsudev-32.png" Width="16" Height="16" Margin="0,0,4,0" AutomationProperties.Name="TsuDEV" /></InlineUIContainer><Hyperlink NavigateUri="https://tsudev.com" RequestNavigate="OnLink" Foreground="{DynamicResource text-link}">tsudev.com</Hyperlink> ·
+        <InlineUIContainer BaselineAlignment="Center"><Image Source="Resources/logo-tsumind-32.png" Width="16" Height="16" Margin="0,0,4,0" AutomationProperties.Name="TsuMIND" /></InlineUIContainer><Hyperlink NavigateUri="https://tsumind.com" RequestNavigate="OnLink" Foreground="{DynamicResource text-link}">tsumind.com</Hyperlink> ·
         <Hyperlink NavigateUri="{x:Static core:ProductLinks.WebsiteUri}" RequestNavigate="OnLink" Foreground="{DynamicResource text-link}"><Run Text="{x:Static core:ProductLinks.WebsiteHost}" /></Hyperlink>
       </TextBlock>
     </Border>

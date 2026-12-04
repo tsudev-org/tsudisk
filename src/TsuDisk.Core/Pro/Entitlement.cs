@@ -1,7 +1,7 @@
 namespace TsuDisk.Core.Pro;
 
 /// <summary>
-/// Quyen loi TsuDEV Pro da KIEM CHU KY (PRODUCT_POLICY muc 7.4). Chi
+/// Quyen loi TsuMIND Pro da KIEM CHU KY (PRODUCT_POLICY muc 7.4). Chi
 /// <see cref="EntitlementVerifier"/> tao ra doi tuong nay tu JWS that.
 /// </summary>
 /// <param name="Jkt"><c>cnf.jkt</c> (RFC 9449 muc 6.1): thumbprint khoa DPoP ma JWS duoc gan; null khi luot lay khong kem DPoP.</param>

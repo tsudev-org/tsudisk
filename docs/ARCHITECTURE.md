@@ -7,9 +7,9 @@
 
 | Thành phần | Chọn | Mức ở `LANGUAGE_SELECTION.md` | Lý do |
 | --- | --- | --- | --- |
-| Lõi + CLI | C# / .NET 10 LTS | ⭐ "Ứng dụng Windows" | API lưu trữ của Windows (Storage Management API qua WMI) dùng trực tiếp từ .NET; an toàn bộ nhớ; cùng stack với Tsu Swico, TsuFiles |
+| Lõi + CLI | C# / .NET 10 LTS | ⭐ "Ứng dụng Windows" | API lưu trữ của Windows (Storage Management API qua WMI) dùng trực tiếp từ .NET; an toàn bộ nhớ; cùng stack với TsuSwico, TsuFiles |
 | Giao diện (giai đoạn 2) | WPF trên .NET 10 | ⭐ | Bản đồ đĩa trực quan kiểu Disk Management, chỉ cần Windows |
-| Website | Astro (trang tĩnh, TypeScript) | ✅ JS thuần cho trang tĩnh / TS | Cùng khung với swico.tsudev.com, files.tsudev.com |
+| Website | Astro (trang tĩnh, TypeScript) | ✅ JS thuần cho trang tĩnh / TS | Cùng khung với swico.tsumind.com, files.tsumind.com |
 | Hạ tầng web | Cloudflare Workers Static Assets | `FREE_TIER_STACK.md` | 0 đồng; Custom Domain tự tạo DNS + chứng chỉ |
 
 **Phương án đã cân nhắc** (chi tiết [`adr/0001-chon-nen-tang.md`](adr/0001-chon-nen-tang.md)):
@@ -52,7 +52,7 @@
 | Danh tính phân vùng là **offset**, không phải số thứ tự | Số thứ tự đổi được (MBR, tạo/xóa) - offset thì không |
 | Công cụ hệ thống: đường dẫn tuyệt đối System32, `ArgumentList`, không shell | Chống chiếm quyền thực thi khi chạy với quyền quản trị |
 | Không mã mạng trong ứng dụng | Hạng C; không có kênh cập nhật để bị chiếm |
-| Không bật `PublishTrimmed`/NativeAOT | `System.Management` dùng COM/reflection - Tsu Swico đã mất dữ liệu WMI âm thầm vì cắt tỉa |
+| Không bật `PublishTrimmed`/NativeAOT | `System.Management` dùng COM/reflection - TsuSwico đã mất dữ liệu WMI âm thầm vì cắt tỉa |
 
 ## 4. Luồng `tsudisk mo-rong C:`
 

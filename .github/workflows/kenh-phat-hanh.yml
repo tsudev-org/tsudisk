@@ -1,6 +1,6 @@
 name: Kenh phat hanh
 
-# ADR-0012 muc 12: nang `latest` theo kenh tren ban ke phien ban tsudev.com, CHI khi kenh da co ban de tai.
+# ADR-0012 muc 12: nang `latest` theo kenh tren ban ke phien ban tsumind.com, CHI khi kenh da co ban de tai.
 #   github: trang Release (bu cho job nang-latest cua release.yml neu luot do loi).
 #   winget: chi khi manifests/t/tsudev/TsuDisk/<ban> da gop vao microsoft/winget-pkgs.
 #   scoop : chi khi bucket/tsudisk.json o tsumind-org/scoop-bucket co version = ban moi.

@@ -10,7 +10,7 @@ namespace TsuDisk.Core.Tests;
 /// <summary>
 /// IdP GIA cuc bo (PRO1 P3): dong vai <c>/oidc/token</c>, <c>/oidc/jwks</c>, <c>/oidc/token/revocation</c>,
 /// <c>/api/me/entitlements</c> tren <c>https://idp.test</c> qua <see cref="HttpMessageHandler"/> - KHONG co
-/// luot goi mang that nao, tsudev.com khong bao gio bi goi trong test. Ky id_token/JWS bang khoa cua
+/// luot goi mang that nao, tsumind.com khong bao gio bi goi trong test. Ky id_token/JWS bang khoa cua
 /// <see cref="ProTestKit"/>; refresh token xoay vong va phat hien dung lai nhu AUTH_AND_ACCOUNT muc 7.
 /// </summary>
 internal sealed class FakeIdp : HttpMessageHandler
@@ -43,7 +43,7 @@ internal sealed class FakeIdp : HttpMessageHandler
     public bool UpgradeRequired { get; set; }
     public bool SessionRevoked { get; private set; }
 
-    // DPoP (RFC 9449, tsudev ADR-0004 muc 6).
+    // DPoP (RFC 9449, tsumind ADR-0004 muc 6).
     public List<string> DpopProofs { get; } = new();
     /// <summary>Khac null ⇒ doi bang chung mang dung nonce nay (RFC 9449 muc 9).</summary>
     public string? RequiredNonce { get; set; }
@@ -56,7 +56,7 @@ internal sealed class FakeIdp : HttpMessageHandler
 
     public string Sub { get; set; } = "u-1";
 
-    /// <summary>Dong vai trang dang nhap tsudev.com: nhan URL /oidc/auth, cap ma cho dung luot do.</summary>
+    /// <summary>Dong vai trang dang nhap tsumind.com: nhan URL /oidc/auth, cap ma cho dung luot do.</summary>
     public string Authorize(Uri authUrl)
     {
         var q = Query(authUrl.Query);
@@ -73,7 +73,7 @@ internal sealed class FakeIdp : HttpMessageHandler
     {
         lock (Requests) Requests.Add(request);
         if (Offline) throw new HttpRequestException("offline (gia)");
-        Assert.Equal("idp.test", request.RequestUri!.Host);   // khong bao gio la tsudev.com
+        Assert.Equal("idp.test", request.RequestUri!.Host);   // khong bao gio la tsumind.com
 
         var path = request.RequestUri.AbsolutePath;
         var form = request.Content is null ? new Dictionary<string, string>()
@@ -212,7 +212,7 @@ internal sealed class FakeIdp : HttpMessageHandler
                           p => p.Length > 1 ? Uri.UnescapeDataString(p[1].Replace('+', ' ')) : "");
 }
 
-/// <summary>Kiem bang chung DPoP nhu may chu (<c>verifyDpopProof</c> cua tsudev), viet doc lap voi <see cref="DpopProof"/>.</summary>
+/// <summary>Kiem bang chung DPoP nhu may chu (<c>verifyDpopProof</c> cua tsumind), viet doc lap voi <see cref="DpopProof"/>.</summary>
 internal static class DpopCheck
 {
     public sealed record Result(string Jkt, long Iat, string Jti, string? Nonce);

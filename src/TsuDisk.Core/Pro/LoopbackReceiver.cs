@@ -4,7 +4,7 @@ using System.Text;
 
 namespace TsuDisk.Core.Pro;
 
-/// <summary>Tham so ma tsudev.com tra ve <c>/callback</c> (RFC 6749 4.1.2, RFC 9207 <c>iss</c>).</summary>
+/// <summary>Tham so ma tsumind.com tra ve <c>/callback</c> (RFC 6749 4.1.2, RFC 9207 <c>iss</c>).</summary>
 public sealed record AuthorizationResponse(string? Code, string? State, string? Error, string? ErrorDescription,
                                            string? Issuer)
 {
@@ -38,7 +38,7 @@ public sealed record AuthorizationResponse(string? Code, string? State, string? 
 /// duong lui <c>http://[::1]:...</c> khi may khong co IPv4 loopback.
 ///
 /// VI SAO TcpListener ma khong HttpListener: tren Windows HttpListener di qua http.sys - tien
-/// to <c>127.0.0.1</c> can URL ACL/quyen quan tri, con <c>localhost</c> thi tsudev.com tu choi
+/// to <c>127.0.0.1</c> can URL ACL/quyen quan tri, con <c>localhost</c> thi tsumind.com tu choi
 /// (no phan giai duoc ra ngoai loopback). Socket chi nghe dia chi loopback, cong do he dieu hanh
 /// cap (port 0), mot yeu cau GET la du - khong can may chu HTTP day du.
 /// </summary>

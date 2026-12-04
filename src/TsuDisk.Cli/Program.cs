@@ -321,7 +321,7 @@ internal static partial class Commands
 
     public static int Version()
     {
-        Console.WriteLine($"TsuDisk {ToolVersion} - {ProductLinks.Website} - Một sản phẩm của TsuDEV (https://tsudev.com)");
+        Console.WriteLine($"TsuDisk {ToolVersion} - {ProductLinks.Website} - Một sản phẩm của TsuMIND (https://tsumind.com)");
         return ExitCodes.Ok;
     }
 
@@ -354,9 +354,9 @@ internal static partial class Commands
               tsudisk kiem-tra-mbr2gpt [--dia N] [--json] Chuyển đĩa MBR sang GPT được không (mbr2gpt /validate, chỉ đọc) - quản trị
               tsudisk sao-luu [--dia N] [--thu-muc-nhat-ky DIR]  Sao lưu sector GPT thô + bố cục + SHA-256 - quản trị
               tsudisk xuat-du-lieu <thư mục> [--thu-muc-nhat-ky DIR] [--json]  Xuất nhật ký, bản sao lưu GPT, cài đặt ra một tệp .zip kèm SHA-256
-              tsudisk tai-khoan                           Tài khoản TsuDEV và gói Pro (không bắt buộc; chưa đăng nhập thì không gọi mạng)
-              tsudisk dang-nhap | dang-xuat               Đăng nhập bằng trình duyệt (tsudev.com) / đăng xuất và xóa dữ liệu tài khoản trên máy
-              tsudisk xoa-tai-khoan                       Mở trang xóa tài khoản TsuDEV trên tsudev.com (xác nhận ở đó)
+              tsudisk tai-khoan                           Tài khoản TsuMIND và gói Pro (không bắt buộc; chưa đăng nhập thì không gọi mạng)
+              tsudisk dang-nhap | dang-xuat               Đăng nhập bằng trình duyệt (tsumind.com) / đăng xuất và xóa dữ liệu tài khoản trên máy
+              tsudisk xoa-tai-khoan                       Mở trang xóa tài khoản TsuMIND trên tsumind.com (xác nhận ở đó)
               tsudisk phien-ban | tro-giup
 
             Tùy chọn cho ke-hoach / mo-rong / doi-ten / thu-nho / tao-phan-vung:

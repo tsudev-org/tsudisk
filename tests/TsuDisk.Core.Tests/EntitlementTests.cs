@@ -204,14 +204,14 @@ public class EntitlementTests
     [Fact]
     public void Hop_dong_dung_nguyen_van_PRODUCT_POLICY_7_4()
     {
-        Assert.Equal("https://tsudev.com/oidc", ProContract.Issuer);
-        Assert.Equal("https://tsudev.com/oidc/jwks", ProContract.JwksUrl);
-        Assert.Equal("https://tsudev.com/api/me/entitlements", ProContract.EntitlementsUrl);
+        Assert.Equal("https://tsumind.com/oidc", ProContract.Issuer);
+        Assert.Equal("https://tsumind.com/oidc/jwks", ProContract.JwksUrl);
+        Assert.Equal("https://tsumind.com/api/me/entitlements", ProContract.EntitlementsUrl);
         Assert.Equal("tsu-ent+jwt", ProContract.EntitlementType);
         Assert.Equal("X-Tsu-Installation", ProContract.InstallationHeader);
-        // offline_access: refresh token luu DPAPI (P3); thieu tsudev.entitlements ⇒ 403 insufficient_scope.
-        Assert.Equal("openid offline_access tsudev.entitlements", ProContract.Scope);
+        // offline_access: refresh token luu DPAPI (P3); thieu tsumind.entitlements ⇒ 403 insufficient_scope.
+        Assert.Equal("openid offline_access tsumind.entitlements", ProContract.Scope);
         Assert.Equal("tsudisk", ProContract.ClientId);
-        Assert.Equal("https://tsudev.com/pro?app=tsudisk", ProContract.ProUrl("tsudisk"));
+        Assert.Equal("https://tsumind.com/pro?app=tsudisk", ProContract.ProUrl("tsudisk"));
     }
 }

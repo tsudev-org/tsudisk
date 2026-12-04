@@ -11,7 +11,7 @@ namespace TsuDisk.Core.Tests;
 /// </summary>
 public class DpopTests
 {
-    private static readonly Uri Target = new("https://tsudev.com/api/me/entitlements?a=1#x");
+    private static readonly Uri Target = new("https://tsumind.com/api/me/entitlements?a=1#x");
 
     private static byte[] Hex(string s) => Convert.FromHexString(s);
 
@@ -26,7 +26,7 @@ public class DpopTests
     // ---- Vector ----
 
     [Fact]
-    public void Thumbprint_khop_vector_chung_voi_tsudev_khoa_RFC_6979_A_2_5()
+    public void Thumbprint_khop_vector_chung_voi_tsumind_khoa_RFC_6979_A_2_5()
         => Assert.Equal("DOvxvJiAdIqVWIkFt5hDtCunXLF0BV4-JGv4f-ALSm0", DpopProof.Thumbprint(
             Hex("60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6"),
             Hex("7903FE1008B8BC99A41AE9E95628BC64F2F1B20C2D7E9F5177A3C294D4462299")));
@@ -47,7 +47,7 @@ public class DpopTests
         using var key = NewKey();
         var proof = DpopProof.Create(key, "GET", Target, "at", ProTestKit.Now);
 
-        var r = DpopCheck.Verify(proof, "GET", "https://tsudev.com/api/me/entitlements", "at");
+        var r = DpopCheck.Verify(proof, "GET", "https://tsumind.com/api/me/entitlements", "at");
         Assert.Equal(DpopProof.Thumbprint(key), r.Jkt);
         Assert.Equal(ProTestKit.Now.ToUnixTimeSeconds(), r.Iat);
         Assert.Null(r.Nonce);

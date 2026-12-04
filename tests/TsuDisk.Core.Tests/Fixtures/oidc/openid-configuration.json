@@ -1,9 +1,9 @@
 {
-  "issuer": "https://tsudev.com/oidc",
-  "authorization_endpoint": "https://tsudev.com/oidc/auth",
-  "token_endpoint": "https://tsudev.com/oidc/token",
-  "revocation_endpoint": "https://tsudev.com/oidc/token/revocation",
-  "jwks_uri": "https://tsudev.com/oidc/jwks",
+  "issuer": "https://tsumind.com/oidc",
+  "authorization_endpoint": "https://tsumind.com/oidc/auth",
+  "token_endpoint": "https://tsumind.com/oidc/token",
+  "revocation_endpoint": "https://tsumind.com/oidc/token/revocation",
+  "jwks_uri": "https://tsumind.com/oidc/jwks",
   "code_challenge_methods_supported": [
     "S256"
   ],

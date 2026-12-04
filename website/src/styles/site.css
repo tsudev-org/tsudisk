@@ -1,5 +1,5 @@
-/* Giao diện disk.tsudev.com - lớp nền chung (.standards/tokens/tokens.css) + bản sắc `disk` (.standards/tokens/products.css:
-   xanh ngọc hue 183, bo góc `chuan`, tiêu đề Montserrat - tsudev-standards v5.0.0 DESIGN_SYSTEM 1.2). KHÔNG khai mã màu ở đây. Ngôn ngữ thiết kế kiểu Supabase theo phiếu logs/handover/20261110-05 mục 4: MỘT nền liền mạch từ
+/* Giao diện disk.tsumind.com - lớp nền chung (.standards/tokens/tokens.css) + bản sắc `disk` (.standards/tokens/products.css:
+   xanh ngọc hue 183, bo góc `chuan`, tiêu đề Montserrat - tsumind-standards v5.0.0 DESIGN_SYSTEM 1.2). KHÔNG khai mã màu ở đây. Ngôn ngữ thiết kế kiểu Supabase theo phiếu logs/handover/20261110-05 mục 4: MỘT nền liền mạch từ
    header tới footer (không dải nền khác màu, không viền ngang cắt trang), xanh chỉ ở điểm nhấn, không chuyển động nền.
    Chế độ màu do public/theme.js đặt vào data-theme; CSS không hỏi hệ điều hành. */
 
@@ -209,7 +209,7 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
 @media (min-width: 641px) { .bang--bang-chung td:last-child { white-space: nowrap; } }
 .giay-phep { white-space: pre-wrap; font-size: 0.85rem; }
 
-/* Chân trang: cùng nền trang; hàng cuối "© TsuDEV" + bộ chọn giao diện */
+/* Chân trang: cùng nền trang; hàng cuối "© TsuMIND" + bộ chọn giao diện */
 .chan-trang { padding: 3rem 0 2rem; margin-top: 2rem; }
 .chan-trang__trong { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
 .chan-trang__cot { max-width: 34rem; }
@@ -244,7 +244,7 @@ kbd { border: 1px solid var(--border-strong); border-bottom-width: 2px; border-r
   .dau-trang nav { order: 3; flex-basis: 100%; margin-left: 0; padding-bottom: 0.5rem; }
 }
 
-/* Riêng disk.tsudev.com */
+/* Riêng disk.tsumind.com */
 .thuong-hieu__sp { color: var(--text-link); }
 .dem { color: var(--text-muted); font-weight: 400; font-size: 0.9em; }
 .the-chu { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0.5rem 0 1rem; }

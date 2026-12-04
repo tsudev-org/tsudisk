@@ -6,7 +6,7 @@
         Title="{g:T About}" Width="440" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" Background="{DynamicResource bg-surface}" Foreground="{DynamicResource text-primary}"
         FontFamily="{DynamicResource font-body}" FontSize="14" UseLayoutRounding="True">
-  <!-- ECOSYSTEM_IDENTITY muc 2.3: dau hieu, ten san pham, phien ban, lien ket toi https://tsudev.com. Esc dong. -->
+  <!-- ECOSYSTEM_IDENTITY muc 2.3: dau hieu, ten san pham, phien ban, lien ket toi https://tsumind.com. Esc dong. -->
   <StackPanel Margin="24">
     <Image Source="Resources/icon-128.png" Width="64" Height="64" HorizontalAlignment="Left" AutomationProperties.Name="TsuDisk" />
     <TextBlock Text="TsuDisk" FontFamily="{DynamicResource font-display}" FontSize="24" FontWeight="Bold" Margin="0,12,0,0" />
@@ -14,7 +14,7 @@
     <TextBlock Text="{g:T AboutDescription}" Margin="0,0,0,12" />
     <TextBlock Text="{g:T Publisher}" Style="{StaticResource Muted}" />
     <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0">
-      <InlineUIContainer BaselineAlignment="Center"><Image Source="Resources/logo-tsudev-32.png" Width="16" Height="16" Margin="0,0,6,0" AutomationProperties.Name="TsuDEV" /></InlineUIContainer><Hyperlink NavigateUri="https://tsudev.com" RequestNavigate="OnLink" Foreground="{DynamicResource text-link}">https://tsudev.com</Hyperlink>
+      <InlineUIContainer BaselineAlignment="Center"><Image Source="Resources/logo-tsumind-32.png" Width="16" Height="16" Margin="0,0,6,0" AutomationProperties.Name="TsuMIND" /></InlineUIContainer><Hyperlink NavigateUri="https://tsumind.com" RequestNavigate="OnLink" Foreground="{DynamicResource text-link}">https://tsumind.com</Hyperlink>
     </TextBlock>
     <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0">
       <Hyperlink NavigateUri="{x:Static core:ProductLinks.WebsiteUri}" RequestNavigate="OnLink" Foreground="{DynamicResource text-link}"><Run Text="{x:Static core:ProductLinks.Website}" /></Hyperlink>

@@ -13,8 +13,8 @@ import { HOST_CUA_SITE, SITE } from '../../site.mjs';
 
 export { SITE };
 // Ủng hộ: một trang trung tâm của hệ sinh thái (phiếu 20261112-01/-02). Site này chỉ liên kết tới, KHÔNG chép số tài
-// khoản hay ảnh QR - sửa thông tin ủng hộ ở repo tsudev, mọi sản phẩm tự đúng theo.
-export const UNG_HO_URL = 'https://tsudev.com/ung-ho/';
+// khoản hay ảnh QR - sửa thông tin ủng hộ ở repo tsumind, mọi sản phẩm tự đúng theo.
+export const UNG_HO_URL = 'https://tsumind.com/ung-ho';
 
 // Gốc repo: build chạy trong thư mục website/ (npm run build), nên gốc là thư mục cha.
 const GOC = normalize(join(process.cwd(), '..'));
@@ -56,7 +56,7 @@ function viTriLienKet(href: string, tepMd: string): string {
   return `${REPO_URL}/${loai}/main/${encodeURI(tuyetDoi)}${neo ? '#' + neo : ''}`;
 }
 
-/** Liên kết ngoài = http(s) tới host khác trang này (so hostname, không so chuỗi đầu: "disk.tsudev.com.evil.example" là ngoài). */
+/** Liên kết ngoài = http(s) tới host khác trang này (so hostname, không so chuỗi đầu: "disk.tsumind.com.evil.example" là ngoài). */
 function laNgoai(href: string): boolean {
   if (!/^https?:/i.test(href)) return false;
   try {

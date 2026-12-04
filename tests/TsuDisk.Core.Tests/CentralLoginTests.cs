@@ -4,21 +4,21 @@ using TsuDisk.Core.Pro;
 namespace TsuDisk.Core.Tests;
 
 /// <summary>
-/// Mot cong dang nhap (AUTH_AND_ACCOUNT v5.0.0 muc 2.1, phieu LOGIN1): app chi mo trinh duyet he thong toi cong tsudev.com;
+/// Mot cong dang nhap (AUTH_AND_ACCOUNT v5.0.0 muc 2.1, phieu LOGIN1): app chi mo trinh duyet he thong toi cong tsumind.com;
 /// khong o mat khau, khong WebView, khong co CLI nhan mat khau. Bo sung cho <c>check-central-login.sh</c> (script chi
 /// quet chu, khong biet XAML/WPF).
 /// </summary>
 public class CentralLoginTests
 {
     [Fact]
-    public void Trang_tai_khoan_va_trang_xoa_nam_tren_cong_tsudev()
+    public void Trang_tai_khoan_va_trang_xoa_nam_tren_cong_tsumind()
     {
         var account = new Uri(ProContract.AccountPageUrl);
         var delete = new Uri(ProContract.DeleteAccountUrl);
         foreach (var u in new[] { account, delete })
         {
             Assert.Equal(Uri.UriSchemeHttps, u.Scheme);
-            Assert.Equal("tsudev.com", u.Host);
+            Assert.Equal("id.tsumind.com", u.Host);
             Assert.True(u.IsDefaultPort);
             Assert.DoesNotMatch("(?i)login|dang-nhap|signin", u.AbsolutePath);
         }
@@ -37,7 +37,7 @@ public class CentralLoginTests
 
     /// <summary>
     /// Diem cuoi duoc GHIM (ADR-0007: discovery gia mao khong doi duoc diem cuoi token/JWKS), nhung PHAI trung discovery
-    /// that cua issuer - fixture chup tu https://tsudev.com/oidc/.well-known/openid-configuration ngay 27/11/2026.
+    /// that cua issuer - fixture chup tu https://tsumind.com/oidc/.well-known/openid-configuration ngay 04/12/2026.
     /// IdP doi diem cuoi ⇒ chup lai fixture ⇒ test do ⇒ sua <see cref="ProEndpoints.Production"/>.
     /// </summary>
     [Fact]

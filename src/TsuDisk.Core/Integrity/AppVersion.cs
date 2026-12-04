@@ -5,7 +5,7 @@ namespace TsuDisk.Core.Integrity;
 
 /// <summary>
 /// Phien ban app theo VERSIONING.md muc 2 (<c>YY.M.DDNN</c>, ban thu <c>-beta.N</c>/<c>-rc.N</c>) - so theo luat SemVer
-/// (ban thu NHO hon ban chinh cung so: <c>26.11.2601-beta.1</c> &lt; <c>26.11.2601</c>, khop cong cua tsudev.com).
+/// (ban thu NHO hon ban chinh cung so: <c>26.11.2601-beta.1</c> &lt; <c>26.11.2601</c>, khop cong cua tsumind.com).
 /// Khuon giong <see cref="Pro.ProContract.AppHeaderValue"/>: ban tu dung (vd. "0") khong parse duoc ⇒ cong khong ap dung.
 /// </summary>
 public sealed partial class AppVersion : IComparable<AppVersion>, IEquatable<AppVersion>

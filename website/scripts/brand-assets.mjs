@@ -82,7 +82,7 @@ async function tile(buf, { crop, pad = 0.14, bg, radius = 0.22 } = {}) {
 
 /**
  * Logo VECTOR xoá nền (BRAND_ASSETS 15.4, 24/11/2026): `vector.dark` (nền Tối), `vector.light` (nền Sáng),
- * `vector.adaptive` (theo prefers-color-scheme) sinh bởi tsudev `packages/brand/build-vector-marks.js` từ ảnh gốc
+ * `vector.adaptive` (theo prefers-color-scheme) sinh bởi tsumind `packages/brand/build-vector-marks.js` từ ảnh gốc
  * PNG ở trên. Ô nền đặc (favicon.ico dự phòng, icon ứng dụng, apple-touch, maskable) dựng từ SVG nên sắc ở mọi cỡ;
  * `mark` là logo trong suốt cho og-image.
  */
@@ -235,7 +235,7 @@ async function main() {
   // --- Logo đầy đủ (biểu tượng + chữ) cho chỗ hiển thị lớn: AVIF/WebP theo bề rộng, PNG dự phòng.
 
 
-  // --- Dấu hiệu tsudev cho chân trang / khối "nhà làm" (BRAND_ASSETS.md mục 15 quy tắc 5), cũng sinh từ bản gốc.
+  // --- Dấu hiệu tsumind cho chân trang / khối "nhà làm" (BRAND_ASSETS.md mục 15 quy tắc 5), cũng sinh từ bản gốc.
   if (CFG.ecosystem) {
     const eco = await tile(fs.readFileSync(path.join(ROOT, 'assets/brand', CFG.ecosystem.source)), { bg: CLEAR });
     for (const s of [48, 96, 144]) {
@@ -243,7 +243,7 @@ async function main() {
       emit(pub(`brand/logo-${CFG.ecosystem.id}-${s}.avif`), await base.clone().avif({ quality: 70, effort: 9 }).toBuffer());
       emit(pub(`brand/logo-${CFG.ecosystem.id}-${s}.webp`), await base.clone().webp({ quality: 90, effort: 6 }).toBuffer());
     }
-    // Ứng dụng desktop: dấu hiệu tsudev trước liên kết tsudev.com (BRAND_ASSETS 12.3) - PNG vì WPF không đọc AVIF/WebP.
+    // Ứng dụng desktop: dấu hiệu tsumind trước liên kết tsumind.com (BRAND_ASSETS 12.3) - PNG vì WPF không đọc AVIF/WebP.
     for (const s of [32, 64]) {
       emit(app(`logo-${CFG.ecosystem.id}-${s}.png`), await sharp(eco.rounded).resize(s, s, { kernel: 'lanczos3' })
         .png({ palette: true, quality: 92, effort: 10, compressionLevel: 9 }).toBuffer());

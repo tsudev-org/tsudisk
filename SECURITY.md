@@ -1,6 +1,6 @@
 # Chính sách bảo mật - TsuDisk
 
-> Áp dụng cho repo `tsumind-org/tsudisk` và website <https://disk.tsudev.com>. Chuẩn kỹ thuật chung của hệ sinh thái:
+> Áp dụng cho repo `tsumind-org/tsudisk` và website <https://disk.tsumind.com>. Chuẩn kỹ thuật chung của hệ sinh thái:
 > [`.standards/docs/SECURITY_BASELINE.md`](.standards/docs/SECURITY_BASELINE.md).
 
 ## 1. Phạm vi
@@ -26,7 +26,7 @@ này "lỗ hổng" bao gồm cả:
 
 1. Ưu tiên: **GitHub Private Vulnerability Reporting** tại
    <https://github.com/tsumind-org/tsudisk/security/advisories/new>.
-2. Nếu không dùng được: gửi tới địa chỉ liên hệ công bố tại <https://tsudev.com>, tiêu đề bắt đầu bằng `[SECURITY]`.
+2. Nếu không dùng được: gửi tới địa chỉ liên hệ công bố tại <https://tsumind.com>, tiêu đề bắt đầu bằng `[SECURITY]`.
 
 Xin ghi: phiên bản, bố cục đĩa tái hiện (đầu ra `tsudisk danh-sach --json`, có thể che tên thiết bị), bước tái hiện,
 tác động. **Đừng thử lỗ hổng trên đĩa thật có dữ liệu** - dùng ổ ảo như `tests/e2e/run-e2e.ps1`.
@@ -56,7 +56,7 @@ tác động. **Đừng thử lỗ hổng trên đĩa thật có dữ liệu** -
 - **Supported versions**: the latest release only.
 - **Reporting**: do **not** open a public issue. Use GitHub
   [private vulnerability reporting](https://github.com/tsumind-org/tsudisk/security/advisories/new) (fallback: the
-  contact address on <https://tsudev.com>, subject starting with `[SECURITY]`). Include the version, the disk layout
+  contact address on <https://tsumind.com>, subject starting with `[SECURITY]`). Include the version, the disk layout
   (`tsudisk danh-sach --json`), steps and impact. Do not test on real disks with data; use a virtual disk.
 - **Response**: acknowledgement within 3 business days, assessment within 7 days; fixes for data-loss bugs get the
   highest priority and an advisory. Fixed vulnerabilities are named in [CHANGELOG.md](CHANGELOG.md).

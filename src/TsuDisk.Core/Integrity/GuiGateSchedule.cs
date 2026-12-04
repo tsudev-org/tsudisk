@@ -75,7 +75,7 @@ public sealed record UpdateAction(Uri? OpenUrl, string? Command)
     public static UpdateAction For(string channel, Uri? url) => channel switch
     {
         "scoop" or "winget" => new UpdateAction(null, CommandGate.UpdateHint(channel, url)),
-        // url den tu ban ke da kiem chu ky hoac 426 cua tsudev.com (da loc https); van chot lai: khong phai https ⇒ trang Release.
+        // url den tu ban ke da kiem chu ky hoac 426 cua tsumind.com (da loc https); van chot lai: khong phai https ⇒ trang Release.
         _ => new UpdateAction(url is { Scheme: "https" } ? url : ReleasesPage, null),
     };
 }

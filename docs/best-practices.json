@@ -2,7 +2,7 @@
  "fields": {
   "name": "TsuDisk",
   "description": "Safety-first Windows partition manager: analyse free space, preview a plan and extend a volume (even past the Recovery partition) without moving data; offline, single exe (Apache-2.0).",
-  "homepage_url": "https://disk.tsudev.com"
+  "homepage_url": "https://disk.tsumind.com"
  },
  "criteria": {
   "description_good": [
@@ -11,7 +11,7 @@
   ],
   "interact": [
    "Met",
-   "README.md and CONTRIBUTING.md explain how to obtain, build and test the software, report bugs, request features (issue forms) and contribute; the website https://disk.tsudev.com links to downloads and the repository: https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
+   "README.md and CONTRIBUTING.md explain how to obtain, build and test the software, report bugs, request features (issue forms) and contribute; the website https://disk.tsumind.com links to downloads and the repository: https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
   ],
   "contribution": [
    "Met",
@@ -43,7 +43,7 @@
   ],
   "sites_https": [
    "Met",
-   "The website https://disk.tsudev.com (HSTS max-age=31536000; includeSubDomains; preload, strict CSP; http redirects to https), the download links and the repository are HTTPS only: https://github.com/tsumind-org/tsudisk"
+   "The website https://disk.tsumind.com (HSTS max-age=31536000; includeSubDomains; preload, strict CSP; http redirects to https), the download links and the repository are HTTPS only: https://github.com/tsumind-org/tsudisk"
   ],
   "discussion": [
    "Met",
@@ -223,7 +223,7 @@
   ],
   "delivery_mitm": [
    "Met",
-   "Releases are downloaded over HTTPS (GitHub Releases, https://disk.tsudev.com with HSTS preload, Scoop over HTTPS) with SHA256SUMS.txt signed by Sigstore and a GitHub build provenance attestation (verification commands in the release workflow): https://github.com/tsumind-org/tsudisk/blob/main/.github/workflows/release.yml"
+   "Releases are downloaded over HTTPS (GitHub Releases, https://disk.tsumind.com with HSTS preload, Scoop over HTTPS) with SHA256SUMS.txt signed by Sigstore and a GitHub build provenance attestation (verification commands in the release workflow): https://github.com/tsumind-org/tsudisk/blob/main/.github/workflows/release.yml"
   ],
   "delivery_unsigned": [
    "Met",
