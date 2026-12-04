@@ -2,7 +2,7 @@
   "name": "tsudisk-website",
   "private": true,
   "type": "module",
-  "description": "Trang sản phẩm disk.tsudev.com (Astro, trang tĩnh, không JavaScript phía trình duyệt)",
+  "description": "Trang sản phẩm disk.tsumind.com (Astro, trang tĩnh, không JavaScript phía trình duyệt)",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/check-dist.mjs",

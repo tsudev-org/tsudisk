@@ -9,7 +9,7 @@ Quản lý phân vùng ổ cứng Windows **an toàn trước hết**: phân tí
 (kể cả khi phân vùng Recovery chắn đường), có nhật ký từng bước và tự hoàn tác khi lỗi. Một tệp `tsudisk.exe` duy
 nhất, không cần cài .NET.
 
-Một sản phẩm của [TsuDEV](https://tsudev.com). Trang sản phẩm: <https://disk.tsudev.com>
+Một sản phẩm của [TsuDEV](https://tsudev.com). Trang sản phẩm: <https://disk.tsumind.com>
 
 **Miễn phí, mã nguồn mở (Apache 2.0), không quảng cáo; TsuDEV Pro là tuỳ chọn để ủng hộ tác giả.** Mọi chức năng của
 TsuDisk dùng được không cần tài khoản, không cần trả phí. Dữ liệu chỉ ở máy của bạn: TsuDisk không đồng bộ hay gửi
@@ -31,7 +31,7 @@ dữ liệu nào** của các phân vùng khác, không cần khởi động l�
 
 ## Cài đặt
 
-Tải `tsudisk_<phiên bản>_windows-x64-portable.exe` ở <https://disk.tsudev.com/tai-ve/> (kèm SHA-256), hoặc qua Scoop:
+Tải `tsudisk_<phiên bản>_windows-x64-portable.exe` ở <https://disk.tsumind.com/tai-ve/> (kèm SHA-256), hoặc qua Scoop:
 
 ```powershell
 scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket
@@ -171,7 +171,7 @@ extends a volume - including drive C: when the Recovery (WinRE) partition sits i
 procedure (KB5028997) without moving any data of other partitions. It is a single `tsudisk.exe`, works fully offline,
 has no account and sends no data anywhere.
 
-- **Install**: download `tsudisk_<version>_windows-x64-portable.exe` from <https://disk.tsudev.com/tai-ve/> or the
+- **Install**: download `tsudisk_<version>_windows-x64-portable.exe` from <https://disk.tsumind.com/tai-ve/> or the
   [Releases](https://github.com/tsumind-org/tsudisk/releases) page (with a Sigstore-signed `SHA256SUMS.txt`, SBOM and
   build provenance), or `scoop install tsudev/tsudisk`.
 - **Use** (Vietnamese commands with English aliases, `tsudisk help`): `tsudisk list`, `tsudisk analyze`,

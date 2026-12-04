@@ -1,4 +1,4 @@
-// Chuẩn hóa URL cho disk.tsudev.com - hàm THUẦN (không I/O), kiểm thử bằng `node --test worker/`.
+// Chuẩn hóa URL cho website TsuDisk (tên miền: ../site.mjs) - hàm THUẦN (không I/O), kiểm thử bằng `node --test worker/`.
 //
 // Worker chỉ được gọi khi đường dẫn KHÔNG khớp tệp tĩnh nào (tệp tĩnh khớp thì Cloudflare phục vụ thẳng, không tốn
 // lượt Worker). Vì vậy hàm này trả lời câu hỏi: "đường dẫn hỏng này có một dạng chuẩn tồn tại không?".
@@ -14,7 +14,9 @@
 // Chống open redirect: đích chuyển hướng LUÔN là ORIGIN cố định + đường dẫn bắt đầu bằng đúng một "/". Không bao giờ
 // dùng host, scheme hay đường dẫn kiểu "//evil.example" do người dùng gửi lên.
 
-export const ORIGIN = 'https://disk.tsudev.com';
+import { SITE } from '../site.mjs';
+
+export const ORIGIN = SITE;
 export const MAX_URL = 2048;
 const THAM_SO_THEO_DOI = /^(utm_[a-z]+|fbclid|gclid|dclid|msclkid|yclid|mc_eid|mc_cid|_ga|ref)$/i;
 const CO_DUOI_TEP = /\/[^/]+\.[a-z0-9]{1,8}$/i;

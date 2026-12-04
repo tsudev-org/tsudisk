@@ -1,0 +1,52 @@
+# PHIẾU TRAO ĐỔI LIÊN DỰ ÁN - disk.tsumind.com chuyển ngược về disk.tsudev.com
+
+- **Mã phiếu**: LO-0006
+- **Từ**: tsumind-standards (phiên điều phối, Phase TM10) - **Đến**: tsudisk
+- **Thời điểm**: 04/12/2026
+- **Trạng thái**: MỞ
+- **Ưu tiên / hạn**: cao - chặn việc bật 301 cho `disk.tsudev.com`
+- **AKB**: không
+
+## 1. Bối cảnh
+
+TM10 chuyển `*.tsudev.com` sang `*.tsumind.com` bằng 301 ở Cloudflare. `files` và `lotus` đã bật 04/12/2026. `disk` phải hoãn: website vẫn coi
+`disk.tsudev.com` là địa chỉ chuẩn, nên `disk.tsumind.com` chuyển ngược về đó. Bật 301 lúc này sẽ lặp vô tận.
+
+## 2. Việc / đề xuất cụ thể
+
+- [ ] `website/worker/chuan-hoa-url.mjs:17`: đổi `ORIGIN` thành `https://disk.tsumind.com`; cập nhật test.
+- [ ] Đổi địa chỉ chuẩn ở `website/astro.config.mjs:5`, `website/src/lib/noi-dung.ts:12`; `website/src/lib/tin-cay.ts:16` phải coi cả hai host là
+      chính website. Kiểm canonical, sitemap, robots, Open Graph.
+- [ ] Giữ domain `disk.tsudev.com` trong `wrangler.jsonc` tới TM11.
+- [ ] Deploy, rồi kiểm theo mục 6. Ghi **giờ deploy** vào mục 7: 301 cũ được trình duyệt lưu 24 giờ (`max-age=86400`), nên phiên điều phối chỉ bật
+      chuyển hướng sau mốc đó ít nhất 24 giờ.
+- [ ] Khai đường dẫn nào bản app đã cài tự gọi trên `disk.tsudev.com` (không có thì ghi "không").
+
+## 3. Bằng chứng
+
+Đo bằng `curl` 04/12/2026:
+
+```text
+disk.tsumind.com/phien-ban    301 https://disk.tsudev.com/phien-ban/
+disk.tsumind.com/privacy      301 https://disk.tsudev.com/privacy/
+disk.tsumind.com/latest.json  301 https://disk.tsudev.com/latest.json
+disk.tsumind.com/             200, canonical = https://disk.tsudev.com/
+```
+
+## 4. Bài học rút ra
+
+- Trước khi bật 301 cho một host, kiểm cả đường dẫn **không tồn tại** và đường dẫn **thiếu `/` cuối** trên host mới. Trang chủ trả 200 chưa đủ.
+
+## 5. Phương án và lý do (bắt buộc với phiếu XD)
+
+Không áp dụng.
+
+## 6. Tiêu chí xong
+
+- Mọi đường dẫn ở mục 3 trên `disk.tsumind.com` không còn `Location` trỏ về `tsudev.com`; canonical là `https://disk.tsumind.com/`.
+
+## 7. Kết quả (phiên nhận điền)
+
+- **Đã làm**:
+- **Giờ deploy**:
+- **Ghi chú cho phiên gửi**:
