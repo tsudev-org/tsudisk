@@ -8,7 +8,8 @@
 //   2. URL dài quá 2048 ký tự               -> 414
 //   3. Host khác tên miền chuẩn              -> 301 về tên miền chuẩn (cùng đường dẫn đã chuẩn hóa)
 //   4. Đường dẫn: gộp "//", chữ thường, bỏ "index.html", bỏ ".html", thêm "/" cuối cho trang
-//   4b. Bí danh quen thuộc (tiếng Anh) -> trang tiếng Việt: /privacy/ -> /quyen-rieng-tu/, /terms/ -> /dieu-khoan/
+//   4b. Bí danh quen thuộc (tiếng Anh) -> trang tiếng Việt: /privacy/ -> /quyen-rieng-tu/, /terms/ -> /dieu-khoan/, ...
+//   4c. Không có bản tiếng Anh (ADR-0021 bộ quy ước, phiếu HD-0018): /en, /en/<x> -> bí danh của /<x> nếu có, không thì trang chủ
 //   5. Bỏ tham số theo dõi (utm_*, fbclid, gclid, ...) khi đã phải chuyển hướng
 //   6. Dạng chuẩn khác dạng gốc            -> 301 tới dạng chuẩn; trùng -> 404 thật
 //
@@ -25,7 +26,10 @@ const CO_DUOI_TEP = /\/[^/]+\.[a-z0-9]{1,8}$/i;
 export const BI_DANH = Object.freeze({
   '/privacy/': '/quyen-rieng-tu/',
   '/terms/': '/dieu-khoan/',
+  '/download/': '/tai-ve/',
+  '/changelog/': '/nhat-ky/',
 });
+const TIEN_TO_EN = /^\/en(\/|$)/;
 
 /**
  * @param {string} method
@@ -52,6 +56,10 @@ export function chuanHoa(method, rawUrl) {
   if (!duong.endsWith('/') && !CO_DUOI_TEP.test(duong)) duong += '/';
   if (!duong.startsWith('/')) duong = '/' + duong;
   // Sau khi gộp, "//" đầu đã thành "/" - không thể ra URL tương đối giao thức (//evil.example).
+  if (TIEN_TO_EN.test(duong)) {
+    const sau = duong.replace(/^\/en/, '') || '/';
+    duong = Object.hasOwn(BI_DANH, sau) ? BI_DANH[sau] : '/';
+  }
   if (Object.hasOwn(BI_DANH, duong)) duong = BI_DANH[duong];
 
   const thamSo = new URLSearchParams();

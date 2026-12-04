@@ -249,9 +249,11 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 - [x] Khối "Câu hỏi thường gặp" (`<details>`, không JS) trên trang chủ, nội dung từ README.
 - [x] Hero có hình: ảnh GUI Sáng/Tối (đã có ở `/tai-ve/`) cạnh bảng thao tác, giữ LCP <= 2,5 s.
 - [x] 301 `/privacy` -> `/quyen-rieng-tu/`, `/terms` -> `/dieu-khoan/` trong `worker/chuan-hoa-url.mjs` + test.
-- [x] `hreflang`: chủ dự án chốt chỉ tiếng Việt, hoãn bản tiếng Anh (04/12/2026, phiên 28) ⇒ `hreflang="vi"` + `x-default` mọi trang,
-      cổng `check-dist`, lệch chuẩn ghi AGENTS B.4.
-- [ ] ⏳ winget merge (winget-pkgs #490487 còn mở 04/12) ⇒ thêm `winget install --id tsumind.TsuDisk -e` vào `NenTang.astro` + `/tai-ve/`.
+- [x] `hreflang`: chủ dự án chốt chỉ tiếng Việt (04/12/2026) - ADR-0021 bộ quy ước 13.37.0 (phiếu HD-0018) bỏ hẳn `hreflang` ⇒
+      `lang="vi"`, không `hreflang`, `/en`, `/en/*` 301 về trang tiếng Việt (worker 4c + test); `check-dist` chặn `hreflang` quay lại.
+- [x] winget trên website: lệnh `winget install --id tsumind.TsuDisk -e` ở `NenTang.astro` + `/tai-ve/`, bật bằng MỘT cờ
+      `website/goi-cai.mjs` `WINGET_DA_DUYET` (mã gói đọc từ `packaging/package.json`); `check-dist` chặn hiện lệnh khi cờ `false` và đòi
+      lệnh khi `true` (đã build thử cả hai). Còn ⏳ ngoài repo: winget-pkgs gộp manifest ⇒ đổi cờ `true` (STATE).
 
 **Nghiệm thu**: `npm run build` + mọi `check:*` đạt; `ARCHITECTURE.md` mục 9/10 hết ❌.
 

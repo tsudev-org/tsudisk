@@ -120,3 +120,14 @@ test('header bảo mật của Worker khớp từng dòng với khối /* của 
   const tuTep = Object.fromEntries([...khoi.matchAll(/^\s+([A-Za-z-]+):\s*(.+)$/gm)].map((m) => [m[1], m[2].trim()]));
   assert.deepEqual(tuTep, HEADER_BAO_MAT);
 });
+
+test('/en và /en/* (không có bản tiếng Anh - ADR-0021) -> trang tiếng Việt, 301', () => {
+  for (const u of ['/en', '/en/', '/EN/', '/en/index.html', '/en/x/y/'])
+    assert.equal(chuyen(`${ORIGIN}${u}`), `${ORIGIN}/`, u);
+  assert.equal(chuyen(`${ORIGIN}/en/privacy`), `${ORIGIN}/quyen-rieng-tu/`);
+  assert.equal(chuyen(`${ORIGIN}/en/download/?utm_source=x`), `${ORIGIN}/tai-ve/`);
+  assert.equal(chuyen(`${ORIGIN}/download`), `${ORIGIN}/tai-ve/`);
+  assert.equal(chuyen(`${ORIGIN}/changelog/`), `${ORIGIN}/nhat-ky/`);
+  // Không nhầm trang có tiền tố "en" khác.
+  assert.equal(chuanHoa('GET', `${ORIGIN}/english/`).kind, 'not-found');
+});

@@ -126,12 +126,12 @@ Ngày đạt cổng Windows: _chưa đạt_ (ghi DD/MM/YYYY khi đủ các ô tr
 | --- | --- |
 | Hero có hình | ✅ ảnh GUI Sáng/Tối cạnh bảng thao tác (WEB1), `check:toc-do` đạt |
 | Tính năng · bảo mật/quyền riêng tư (`/an-toan/`, `/quyen-rieng-tu/`, `/security/`) · nhật ký (`/nhat-ky/`) · `/dieu-khoan/` · hệ sinh thái | ✅ |
-| Nền tảng + tải về, nút sao chép | ✅ (winget thêm khi kho duyệt) |
+| Nền tảng + tải về, nút sao chép | ✅ Scoop; winget sẵn sàng sau cờ `website/goi-cai.mjs` `WINGET_DA_DUYET` (bật khi winget-pkgs gộp, `check-dist` giữ khớp) |
 | Câu hỏi thường gặp | ✅ `<details>` không JS, một nguồn: README mục "Câu hỏi thường gặp" (+ JSON-LD `FAQPage`) |
 | Ngân sách tốc độ, CSP/HSTS/`nosniff`/`frame-ancestors`, `canonical`, `/og-image.png`, `sitemap.xml` | ✅ (`check-dist`, `check-toc-do`) |
 | JSON-LD `SoftwareApplication` | ✅ trang chủ + `/tai-ve/` (`components/JsonLd.astro`, chuỗi thoát `<`/`>`/`&`) |
-| `hreflang` vi/en | ⚠ lệch chuẩn đã chốt: chỉ bản tiếng Việt (chủ dự án 04/12/2026) - `hreflang="vi"` + `x-default` mọi trang (`check-dist`); thêm `en` khi có bản tiếng Anh (AGENTS B.4) |
-| Đường dẫn `/privacy`, `/terms` | ✅ 301 -> `/quyen-rieng-tu/`, `/dieu-khoan/` (`worker/chuan-hoa-url.mjs` `BI_DANH`, có test) |
+| Ngôn ngữ (`hreflang`) | ✅ chỉ tiếng Việt theo ADR-0021 (bộ quy ước 13.37.0, phiếu HD-0018): `lang="vi"`, không `hreflang`, `/en/*` 301 về trang tiếng Việt (`worker/chuan-hoa-url.mjs` 4c); `check-dist` giữ |
+| Đường dẫn `/privacy`, `/terms`, `/download`, `/changelog` | ✅ 301 -> `/quyen-rieng-tu/`, `/dieu-khoan/`, `/tai-ve/`, `/nhat-ky/` (`worker/chuan-hoa-url.mjs` `BI_DANH`, có test) |
 
 ## 10. Đối chiếu `LANGUAGE_SELECTION.md` 5.2 (03/12/2026)
 

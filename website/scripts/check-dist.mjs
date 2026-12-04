@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE } from '../site.mjs';
+import { WINGET_DA_DUYET, WINGET_LENH } from '../goi-cai.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '../dist');
 const loi = [];
@@ -23,11 +24,9 @@ function kiemTra(tep, html) {
   if (!/^(.+ - )?TsuDisk \| TsuMIND$/.test(title)) loi.push(`${ten}: title sai khuôn: ${title}`);
   if (!html.includes('<meta property="og:site_name" content="TsuMIND">')) loi.push(`${ten}: thiếu og:site_name TsuMIND`);
   if (!html.includes(`<link rel="canonical" href="${SITE}/`)) loi.push(`${ten}: thiếu canonical`);
-  // hreflang (PRODUCT_POLICY 5.1): vi + x-default trỏ đúng canonical của trang.
-  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1] ?? '';
-  for (const ngonNgu of ['vi', 'x-default']) {
-    if (!html.includes(`<link rel="alternate" hreflang="${ngonNgu}" href="${canonical}"`)) loi.push(`${ten}: thiếu hreflang ${ngonNgu} trỏ canonical`);
-  }
+  // Chỉ tiếng Việt (PRODUCT_POLICY 5.1 + ADR-0021 bộ quy ước 13.37.0): lang="vi", không hreflang.
+  if (!/<html lang="vi"[ >]/.test(html)) loi.push(`${ten}: thiếu <html lang="vi">`);
+  if (/hreflang=/i.test(html)) loi.push(`${ten}: còn hreflang (ADR-0021: chỉ tiếng Việt)`);
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);
@@ -88,6 +87,14 @@ if (!readFileSync(join(dist, 'robots.txt'), 'utf8').split(/\r?\n/).includes(`Sit
 const trangChu = readFileSync(join(dist, 'index.html'), 'utf8');
 if (!trangChu.includes(`<link rel="canonical" href="${SITE}/"`)) loi.push(`index.html: canonical phải là ${SITE}/`);
 if (/(canonical|og:url)"[^>]*disk\.tsudev\.com/.test(trangChu)) loi.push('index.html: canonical/og:url còn trỏ host cũ disk.tsudev.com');
+// winget (goi-cai.mjs): chưa duyệt ⇒ không trang nào được hứa `winget install`; đã duyệt ⇒ trang chủ + /tai-ve/ phải có đúng lệnh.
+const lenhWinget = WINGET_LENH.replaceAll('-', '&#45;');
+for (const tep of ['index.html', 'tai-ve/index.html']) {
+  const html = readFileSync(join(dist, tep), 'utf8');
+  const co = html.includes(WINGET_LENH) || html.includes(lenhWinget);
+  if (WINGET_DA_DUYET && !co) loi.push(`${tep}: thiếu lệnh "${WINGET_LENH}" (WINGET_DA_DUYET = true)`);
+  if (!WINGET_DA_DUYET && /winget install (--id|-e)/.test(html)) loi.push(`${tep}: hiện lệnh "winget install --id" khi gói chưa được duyệt (goi-cai.mjs)`);
+}
 for (const l of loi) console.error('[check-dist] LỖI', l);
 console.log(`[check-dist] ${loi.length} lỗi`);
 process.exit(loi.length ? 1 : 0);
