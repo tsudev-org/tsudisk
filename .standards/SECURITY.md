@@ -1,11 +1,11 @@
-# Chính sách bảo mật - hệ sinh thái tsudev
+# Chính sách bảo mật - hệ sinh thái TsuMIND
 
-> Áp dụng cho repo này và MỌI repo trong hệ sinh thái tsudev (https://tsudev.com).
+> Áp dụng cho repo này và MỌI repo trong hệ sinh thái TsuMIND (https://tsumind.com).
 > Yêu cầu kỹ thuật chi tiết: [`docs/SECURITY_BASELINE.md`](docs/SECURITY_BASELINE.md).
 
 ## 1. Phạm vi
 
-Repo `tsudev-standards` chứa quy ước, tài liệu chuẩn, design token và script đồng
+Repo `tsumind-standards` chứa quy ước, tài liệu chuẩn, design token và script đồng
 bộ. Repo **không chứa** secret, dữ liệu cá nhân, hay mã nguồn sản phẩm. Nếu bạn
 tìm thấy bất kỳ secret nào trong repo này, đó là **sự cố**: báo ngay theo mục 3.
 
@@ -13,8 +13,8 @@ tìm thấy bất kỳ secret nào trong repo này, đó là **sự cố**: báo
 
 | Phiên bản bộ quy ước | Trạng thái | Nhận cập nhật bảo mật |
 | --- | --- | --- |
-| `2.x` | Đang dùng | Có |
-| `1.x` | Ngừng hỗ trợ từ 24/08/2026 | Không - hãy nâng cấp theo [`docs/SYNC.md`](docs/SYNC.md) |
+| `13.x` (bản mới nhất trên `main`) | Đang dùng | Có |
+| `< 13` | Ngừng hỗ trợ | Không - đồng bộ bản mới nhất theo [`docs/SYNC.md`](docs/SYNC.md) |
 
 ## 3. Báo cáo lỗ hổng
 
@@ -23,7 +23,7 @@ tìm thấy bất kỳ secret nào trong repo này, đó là **sự cố**: báo
 1. Ưu tiên: dùng **GitHub Private Vulnerability Reporting** tại tab `Security` ->
    `Report a vulnerability` của repo liên quan. Kênh này riêng tư và miễn phí.
 2. Nếu không dùng được kênh trên: gửi thư tới địa chỉ liên hệ công bố tại
-   https://tsudev.com, tiêu đề bắt đầu bằng `[SECURITY]`.
+   https://tsumind.com, tiêu đề bắt đầu bằng `[SECURITY]`.
 
 Trong báo cáo xin ghi rõ: thành phần bị ảnh hưởng, phiên bản, bước tái hiện, tác
 động đánh giá được, và (nếu có) bản vá đề xuất. **Không đính kèm secret thật** -
@@ -56,7 +56,7 @@ Dùng **CVSS v3.1**. Quy đổi:
 chính bạn.
 
 **Không được phép**: tấn công từ chối dịch vụ, gửi thư rác, tấn công kỹ nghệ xã
-hội nhân sự tsudev, thử nghiệm trên hệ thống đang phục vụ người dùng thật, truy
+hội nhân sự TsuMIND, thử nghiệm trên hệ thống đang phục vụ người dùng thật, truy
 cập hay làm rò rỉ dữ liệu của người khác.
 
 ## 7. Sự cố lộ secret
@@ -80,3 +80,16 @@ Quy trình xử lý bắt buộc theo đúng thứ tự tại
 | GitHub CodeQL | Phân tích tĩnh tìm lỗ hổng | 0 đồng (repo Public) |
 | gitleaks | Quét secret ở diễn biến PR và lịch sử | 0 đồng (mã nguồn mở) |
 | `scripts/check-standards.sh` | Cổng kiểm quy ước chạy cục bộ và trên CI | 0 đồng |
+
+## English summary
+
+- **Scope**: this repository holds conventions, documents, design tokens and sync/gate scripts; it contains no secrets,
+  personal data or product code. Only the latest `13.x` release receives security fixes.
+- **Reporting a vulnerability**: do NOT open a public issue. Use GitHub private vulnerability reporting:
+  https://github.com/tsumind-org/tsumind-standards/security/advisories/new (or the contact address on https://tsumind.com,
+  subject starting with `[SECURITY]`). Include the affected component, version, reproduction steps and impact; redact
+  any real secret.
+- **Response**: acknowledgement within 72 hours, initial assessment within 7 days, fix within 14 days (critical/high)
+  or 60 days (medium/low); disclosure is coordinated with the reporter.
+- **Tools enabled**: secret scanning with push protection, Dependabot, CodeQL, gitleaks, OpenSSF Scorecard and the
+  `scripts/check-standards.sh` gate (including shellcheck) on every pull request.

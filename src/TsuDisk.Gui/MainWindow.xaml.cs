@@ -80,7 +80,7 @@ internal sealed partial class MainWindow : Window
 
     internal static void OpenLink(RequestNavigateEventArgs e)
     {
-        // Chi mo trang https co dinh cua TsuDEV bang trinh duyet mac dinh; app khong tu goi mang.
+        // Chi mo trang https co dinh cua TsuMIND bang trinh duyet mac dinh; app khong tu goi mang.
         if (e.Uri.Scheme == Uri.UriSchemeHttps)
             Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true })?.Dispose();
         e.Handled = true;

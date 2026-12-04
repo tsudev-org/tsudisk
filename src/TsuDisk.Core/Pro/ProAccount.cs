@@ -29,7 +29,7 @@ public enum RefreshStatus
     Updated,
     /// <summary>Mang loi/het gio: dung JWS dem (neu con han), khong loi.</summary>
     Offline,
-    /// <summary>tsudev.com tu choi refresh token (het 30 ngay, bi thu hoi): xoa phien, coi nhu mien phi.</summary>
+    /// <summary>tsumind.com tu choi refresh token (het 30 ngay, bi thu hoi): xoa phien, coi nhu mien phi.</summary>
     SessionExpired,
     /// <summary>Phan hoi quyen loi sai (HTTP loi, JWS khong kiem duoc): giu JWS dem cu.</summary>
     Rejected,
@@ -56,7 +56,7 @@ public sealed class ProAccount(
     string clientId,
     Func<DateTimeOffset> clock)
 {
-    /// <summary>JWS dem con moi hon muc nay thi lan quet khong goi mang (tsudev.com dem phia RP 24 gio).</summary>
+    /// <summary>JWS dem con moi hon muc nay thi lan quet khong goi mang (tsumind.com dem phia RP 24 gio).</summary>
     public static readonly TimeSpan RefreshAfter = TimeSpan.FromHours(24);
 
     public static readonly TimeSpan LoginTimeout = TimeSpan.FromMinutes(5);
@@ -221,7 +221,7 @@ public sealed class ProAccount(
     }
 
     /// <summary>
-    /// "Dang xuat va xoa du lieu cuc bo": thu hoi refresh token o tsudev.com (co gang, mang loi thi
+    /// "Dang xuat va xoa du lieu cuc bo": thu hoi refresh token o tsumind.com (co gang, mang loi thi
     /// thoi), roi xoa MOI tep cua app - ke ca ma cai dat. Chua dang nhap ⇒ chi don tep, khong goi mang.
     /// </summary>
     public async Task<bool?> LogoutAsync(CancellationToken cancel)
@@ -256,7 +256,7 @@ public sealed class ProAccount(
         {
             var check = new EntitlementVerifier(keys, clientId).Verify(fetch.Jws, clock());
             if (!check.IsValid) return null;
-            // Da gui DPoP ⇒ JWS PHAI gan dung khoa nay (tsudev ADR-0004 muc 6: bang chung hop le ⇒ cnf.jkt). Thieu
+            // Da gui DPoP ⇒ JWS PHAI gan dung khoa nay (tsumind ADR-0004 muc 6: bang chung hop le ⇒ cnf.jkt). Thieu
             // hoac khac ⇒ JWS khong phai cap cho thiet bi nay: bo, giu ban dem cu.
             if (dpop is not null && check.Value!.Jkt != DpopProof.Thumbprint(dpop)) return null;
             // Chi ghi de khi JWS moi KIEM DUOC - phan hoi sai khong xoa duoc ban dem tot.

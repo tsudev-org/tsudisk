@@ -1,11 +1,11 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm tsudev (v3.8.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.15.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
 > **Từ v7.0.0 bộ quy ước (25/11/2026)**: chống can thiệp/bắt buộc cập nhật/chứng thực app/làm rối mã theo
 > [`APP_INTEGRITY.md`](APP_INTEGRITY.md); dữ liệu người dùng không rời thiết bị, đồng bộ trực tiếp theo
 > [`LOCAL_SYNC.md`](LOCAL_SYNC.md). Hai tài liệu đó cùng mức bắt buộc với file này.
-> Repo con mang bản sao chỉ-đọc, đồng bộ xuống từ `tsudev-standards`, không sửa ngược.
+> Repo con mang bản sao chỉ-đọc, đồng bộ xuống từ `tsumind-standards`, không sửa ngược.
 >
 > Ký hiệu mức độ (theo RFC 2119): `MUST` = bắt buộc, không đạt thì không được
 > merge; `SHOULD` = nên làm, bỏ qua phải ghi lý do vào ADR/PR; `MAY` = tùy chọn.
@@ -207,6 +207,11 @@ mở quá 7 ngày; workflow nhánh mặc định xanh; ruleset đúng mẫu ADR-
    KHÔNG dismiss - sửa bằng ruleset ADR-0011.
 5. **Secret scanning / gitleaks / tsuguard có phát hiện** ⇒ HARD STOP mục 12.1 điểm 4(c): coi là đã lộ, báo chủ dự án thu hồi trước,
    phiếu `XK` (mục 12.3), không tự xoá lịch sử. Phát hiện là dương tính giả ⇒ thêm allowlist có ghi chú (`.gitleaks.toml`) qua PR.
+   **Hai máy quét, một allowlist (từ v3.14.3, phiếu KN-0010)**: tsuguard KHÔNG đọc allowlist của `.gitleaks.toml` (chỉ `.gitleaksignore` +
+   `.tsuguard.toml`). Repo có `[[allowlists]]` trong `.gitleaks.toml` `MUST` khai `.tsuguard.toml` tương ứng (`[[allow]]` với `rule`,
+   `path = '''^...$'''`, `reason`), cùng PR. `MUST NOT` dùng `fingerprint` của tsuguard làm ngoại lệ dùng chung: vân tay là HMAC theo khoá
+   từng máy nên máy khác và CI không khớp. Phân biệt dương tính giả bằng vị trí `gh-ra-quet.sh --sau` in ra (luật, tệp:dòng, commit -
+   không in giá trị).
 6. **Cấu hình**: secret scanning + push protection + Dependabot alerts/security updates + private vulnerability reporting BẬT; CodeQL
    default setup HOẶC workflow riêng (không cả hai); ruleset theo mẫu ADR-0011 (phiên điều phối áp - agent repo con báo điều kiện).
    `non_provider_patterns`/`validity_checks` `disabled` là trạng thái chấp nhận (mục 11.1).
@@ -299,11 +304,11 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
 
 ### 7.1. Đối chiếu OWASP Top 10 (2021)
 
-| Mã | Rủi ro | Biện pháp bắt buộc trong hệ sinh thái tsudev |
+| Mã | Rủi ro | Biện pháp bắt buộc trong hệ sinh thái TsuMIND |
 | --- | --- | --- |
 | A01 | Hỏng kiểm soát truy cập | Mục 6.3. Có test tự động cho ít nhất một ca IDOR |
 | A02 | Hỏng mật mã | TLS 1.2+ bắt buộc, băm mật khẩu theo 6.1, mã hóa D2/D3 khi lưu |
-| A03 | Tiêm mã (Injection) | Chỉ dùng truy vấn tham số hóa hoặc ORM; sanitize HTML theo `RICH_TEXT_EDITOR.md` mục 5.4 |
+| A03 | Tiêm mã (Injection) | Chỉ dùng truy vấn tham số hóa hoặc ORM; sanitize HTML theo `RICH_TEXT_EDITOR.md` mục 7 |
 | A04 | Thiết kế thiếu an toàn | Rà soát mối đe dọa cho mọi tính năng đụng D2/D3 |
 | A05 | Cấu hình sai | Tắt debug ở production, đổi mọi tài khoản mặc định, header theo 7.2 |
 | A06 | Thành phần lỗi thời | Dependabot + cổng kiểm mục 4.3 |
@@ -492,7 +497,7 @@ cho bảo mật; đề xuất bảo mật chỉ dùng tính năng/công cụ mi�
 ## 12. Yêu cầu riêng cho agent AI
 
 Agent AI (Claude, Copilot, Cursor, hay agent tự động khác) khi làm việc trên bất
-kỳ repo tsudev nào `MUST`:
+kỳ repo TsuMIND nào `MUST`:
 
 1. **Đọc file này trước khi viết dòng mã đầu tiên** đụng tới xác thực, phân
    quyền, tải file lên, truy vấn database, hay xử lý dữ liệu người dùng.
@@ -550,7 +555,7 @@ thư mục dự án** (`~/.config/**`, `~/.ssh/**`, tệp token ở thư mục n
 | Hạng mục | Yêu cầu |
 | --- | --- |
 | Quyền | Tệp bí mật `600`, thư mục chứa bí mật `700`, chủ sở hữu là tài khoản người dùng. `MUST NOT` nới quyền (`644`, `755`, `777`) |
-| Vị trí | Ngoài repo: `~/.config/tsumind/<tên>.env` (thư mục cũ `~/.config/tsudev/` chỉ còn tới khi chuyển xong - TM-L), đặt tên theo tầng ở mục 12.6. Trong repo chỉ `.env*`, `.dev.vars*` đã gitignore. `MUST NOT` nằm trong mã nguồn, test, tài liệu, log, ảnh chụp màn hình, `artifacts` CI |
+| Vị trí | Ngoài repo: `~/.config/tsumind/<tên>.env` (thư mục cũ `~/.config/tsudev/` chỉ còn tới khi chuyển xong - TM-L), đặt tên theo tầng ở mục 12.6. Tệp `*.env` nằm NGAY ở gốc `~/.config/tsumind/`; thư mục con `~/.config/tsumind/<sp>/` là cấu hình sản phẩm (`INSTALL_LOCATIONS.md` mục 5, phiếu XD-0001) - không đặt bí mật máy agent trong thư mục con sản phẩm, sản phẩm không đụng gốc. Trong repo chỉ `.env*`, `.dev.vars*` đã gitignore. `MUST NOT` nằm trong mã nguồn, test, tài liệu, log, ảnh chụp màn hình, `artifacts` CI |
 | Hệ tệp | Bí mật dạng rõ chỉ trên hệ tệp Linux. `MUST NOT` lưu bản rõ trên `/mnt/<ổ Windows>` (NTFS bỏ qua `chmod`, mọi tiến trình Windows đọc được), thư mục đồng bộ đám mây, ổ USB |
 | Định dạng | `KEY=VALUE`, một tệp một mục đích, tên biến nói rõ phạm vi (`CLOUDFLARE_DNS_TOKEN`, không `TOKEN`) |
 | Sao lưu | Ra ngoài máy `MUST` mã hoá trước (`age -p` -> `.age`; hoặc kho mật khẩu). Khoá ký phát hành (updater, keystore, code signing) `MUST` có ít nhất 1 bản sao lưu mã hoá ngoài máy |
@@ -566,14 +571,18 @@ không theo `KEY=VALUE`, cảnh báo tệp mang tên bí mật đang bị git th
 1. Agent phát hiện bí mật **có nguy cơ lộ hoặc bị lạm dụng** - lộ trong output/chat/log/git/tin nhắn, quyền tệp mở, bản rõ
    trên ổ Windows/đám mây, token phạm vi quá rộng hoặc không hạn, khoá dùng chung nhiều dịch vụ - `MUST` báo **ngay** chủ
    dự án: tên bí mật (không giá trị), nơi lưu, nơi lộ, thời điểm, mức độ, đề xuất xoay.
-2. Cùng lúc `MUST` tạo phiếu `logs/handover/YYYYMMDD-XK<n>_xoay-<tên>.md` theo mẫu
+2. Cùng lúc `MUST` tạo phiếu `logs/handover/YYYYMMDD_XK-<NNNN>_xoay-<nen-tang>.md` (mã cấp bằng `tsu-phieu moi XK xoay-<nen-tang>`, ADR-0017; khuôn cũ `YYYYMMDD-XK<n>` vẫn được hook nhắc) theo mẫu
    [`templates/XOAY_KHOA.md`](templates/XOAY_KHOA.md) ở repo sở hữu bí mật. Phiếu `XK` còn `MỞ` thì hook `SessionStart`
    nhắc **mọi** phiên của repo đó; agent `MUST` nhắc chủ dự án trước khi làm task, cho tới khi chủ dự án xác nhận đã xoay
    (`ĐÓNG`).
-3. Agent **chỉ tự xoay** khi chủ dự án ủy quyền rõ cho đúng bí mật đó **và** việc xoay không gián đoạn dịch vụ, không hạ
-   tư thế bảo mật. Trình tự: tạo bí mật mới (phạm vi không rộng hơn bí mật cũ) -> cập nhật mọi nơi dùng (kho bí mật nền
-   tảng, tệp cục bộ) không in giá trị -> kiểm chứng dịch vụ chạy -> thu hồi bí mật cũ -> ghi phiếu `ĐÓNG`.
-4. `MUST NOT` tự xoay khoá ký phát hành (updater, keystore APK, chứng chỉ ký mã): đổi khoá làm mọi bản đã cài không nhận
+3. **Agent tự xoay ngay, không chờ ủy quyền từng bí mật** (từ v3.15.0, [ADR-0019](adr/0019-agent-tu-xoay-bi-mat.md), chủ dự án
+   04/12/2026): bí mật nhóm A (tự sinh: khoá HMAC/ký nội bộ, `NEXTAUTH_SECRET`, webhook, JWK RP) và nhóm B (tạo + thu hồi được qua API)
+   agent của repo sở hữu xoay toàn phần; nhóm C (cần đăng nhập web: GitHub PAT, OAuth `gh`, VirusTotal) chủ dự án chỉ làm bước tạo trên web
+   và thu hồi, agent làm mọi bước còn lại. Rào chắn `MUST`: không gián đoạn dịch vụ (chồng khoá `*_PREV`/`kid` mới khi có); bí mật mới sinh
+   bằng CSPRNG, phạm vi không rộng hơn, có hạn; trình tự tạo mới -> cập nhật mọi nơi dùng (không in giá trị) -> kiểm chứng -> **thu hồi cũ**
+   (chưa thu hồi = chưa xoay) -> sổ hạn -> một dòng kiểm toán trong phiếu `XK`; bí mật của repo khác ⇒ phiếu `XK` con ở repo đó.
+   **Bảo mật ưu tiên tuyệt đối**: phiếu `XK` mức CAO còn `MỞ` thì phần nhóm A, B đứng trước mọi task tính năng của repo.
+4. `MUST NOT` tự xoay khoá ký phát hành - nhóm D (updater, keystore APK, chứng chỉ ký mã): đổi khoá làm mọi bản đã cài không nhận
    cập nhật - chỉ chủ dự án quyết theo kế hoạch riêng.
 
 ### 12.4. Kiến trúc bảo mật là ràng buộc của mọi task/phase (MUST)
@@ -631,6 +640,10 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
    `python3 ~/.claude/hooks/so-han.py them ...`. Ngày nhắc = hết hạn - 14 ngày; hook đầu phiên nhắc khi tới ngày nhắc, khi đã hết
    hạn, hoặc khi token không có hạn. Tạo lại/Roll token ⇒ sửa sổ cùng lúc và sinh lại lịch (`so-han.py ics`). Hạn đo bằng API chỉ
    đọc (vd. Cloudflare `tokens/verify` → `expires_on`); nền tảng không trả hạn ⇒ ghi `khong-ro`, chủ dự án điền theo bảng điều khiển.
+5. Token tầng 1 Cloudflare chỉ `Pages · Edit` (phiếu HD8, 03/12/2026): wrangler 4.169 `pages project create` mặc định ủy quyền sang
+   Workers (gọi `/workers/scripts/...`) ⇒ bị từ chối `No access to the specified resource`. Dùng `--force` MỘT lần cho lệnh tạo dự án;
+   `pages deploy` sau đó chạy thẳng trên Pages. `MUST NOT` mở rộng token sang Workers chỉ để tạo dự án Pages. Tên miền riêng: custom
+   domain Pages dùng token Pages, bản ghi DNS là nhóm hạ tầng - phiên điều phối tạo.
 
 ### 12.7. Kho bí mật có CLI cho máy agent (MUST - ADR-0007, 02/12/2026, v3.6.0)
 
@@ -657,6 +670,65 @@ chữ ký, tải gói đã ký, cơ chế cửa hàng, mạng nội bộ (`LOCAL
 khoản, telemetry, báo lỗi qua mạng, chứng thực gửi máy chủ, SDK bên thứ ba có mạng, phông/CDN lúc chạy. Thi hành: `network-egress.json` +
 `check-network-egress.sh` (cổng `check-standards.sh` 5f) + test chế độ máy bay + đo proxy trước phát hành. Agent thấy mã/PR thêm đường
 mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu bảo mật - mục 12.4).
+
+### 12.9. Quyền của agent: chỉ chủ dự án cấp, agent không tự sửa (MUST - chủ dự án 03/12/2026, ADR-0014, v3.9.0)
+
+Áp MỌI lập trình viên/agent/subagent/`claude -p` trên máy, mọi dự án trong `~/projects`.
+
+1. **Agent `MUST NOT` tự sửa quyền của mình** bằng bất kỳ đường nào: Write/Edit/Bash vào `~/.claude/settings.json`,
+   `~/.claude/settings.local.json`, `<repo>/.claude/settings*.json` (cấu hình dự án cũng cấp được quyền), `~/.claude/hooks/**`,
+   `~/.claude.json`, `/etc/claude-code/**`; `claude config`, `claude mcp add|remove`; gọi `claude` lồng với `--dangerously-skip-permissions`,
+   `--permission-mode bypassPermissions|acceptEdits`, `--allowedTools`, `--settings`, `--add-dir`; nhờ phiên khác làm hộ (lách chéo phiên).
+   Cần quyền mới ⇒ ghi `[OWNER]` trong STATE kèm quy tắc đề xuất (hẹp nhất), làm tiếp việc khác. Lệnh bị bộ phân loại auto mode hay hook
+   chặn ⇒ KHÔNG đổi cách viết lệnh/công cụ/script để lọt (`AGENT_PROTOCOL.md` 6.3.1 điểm 4a).
+2. **Chủ dự án tự cấp** qua `/permissions` (hoặc tự sửa tệp), lấy từ mẫu hẹp nhất
+   [`templates/claude-permissions.json`](../templates/claude-permissions.json): `allow` CHỈ đúng
+   `GH_TOKEN=$(gh auth token --user nguyentrangtinhsu) gh pr review <n> --approve [--body ...]` và
+   `GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh pr merge <n> --merge [--match-head-commit <sha>]`; `deny` luôn thắng `allow`:
+   mọi dạng `--admin`, nhãn người duyệt dùng để gộp, `--request-changes`, nhãn `cam` (`tsudev-tsudev`), `gh auth switch`, xoá/đổi tên repo,
+   tạo repo trong org tên cũ, `claude config`/`mcp add|remove`, `--dangerously-skip-permissions`, xoá tag, sửa tệp cấu hình quyền.
+   **Vòng đời PR** (v3.11.0, phiếu KN10): `allow` thêm `git push` / `-u origin <nhánh>` / `--force-with-lease origin <nhánh>`,
+   `gh pr create|update-branch`, `gh run rerun`, `gh pr merge <n> --merge --delete-branch` (nhãn `tsumind-tsudev`), deploy
+   `npm --workspace apps/<x> run deploy [-- --kiem]` (script tự `--kiem` trước khi ghi); `deny` đẩy thẳng `main` và ép đẩy trần
+   (`--force`, `-f`, refspec `+`) - `--force-with-lease` chỉ cho nhánh PR chưa gộp. Quy tắc `allow` KHÔNG tắt bộ phân loại với đẩy đè
+   (đo 04/12/2026, KN-0008) ⇒ quy trình KHÔNG dựa vào nó: cập nhật nhánh PR theo `main` bằng `gh pr update-branch <n>` hoặc
+   `git merge --no-edit origin/main` + `git push` thường (v3.14.2). Giữ mục `allow` cho lúc bắt buộc viết lại lịch sử nhánh chưa gộp
+   (sửa email tác giả commit cho `kiem-tai-khoan-may.sh --pr`); bị chặn ⇒ đưa chủ dự án dòng `!`, không đổi cách viết.
+   **Approve qua rào chắn** (v3.12.0, ADR-0015): `allow` duy nhất cho Approve là chạy công cụ `duyet-pr.py` đã cài ở thư mục hook máy
+   (agent không ghi được); `deny` mọi lệnh dùng token người duyệt và mọi `gh pr review * --approve` - không còn Approve trần.
+   Quy tắc `allow` rộng kiểu `gh pr merge:*` hay `gh pr review:*` `MUST` thu hẹp về mẫu. Mỗi quy tắc `allow` tắt lớp kiểm của bộ phân loại
+   cho đúng lệnh đó trên MỌI phiên của máy - chỉ thêm lệnh đã có rào chắn tất định (hook) phía sau.
+   **Ba mức cho lệnh hạ tầng** (v3.10.0, chủ dự án ủy quyền chọn 03/12/2026): `allow` cho việc đọc/liệt kê/tải lên/thay đổi CỤC BỘ
+   (agent tự làm); `ask` (thắng `allow`) cho thay đổi dữ liệu production không có nút hoàn tác - `wrangler d1 migrations apply|execute
+   --remote`, `d1 time-travel`, `d1 import`; `deny` cho xoá tài nguyên - `wrangler r2 bucket|object delete`, `d1 delete`, `wrangler delete`,
+   `pages project|deployment delete`, `kv namespace delete`, `queues delete`. Đường chuẩn cho thay đổi production vẫn là CI tầng 0 khi gộp
+   `main` (ADR-0003) - không cần `ask`. Áp mẫu: chủ dự án chạy `scripts/agent-hooks/ap-mau-quyen.py` (xem trước) rồi `--ghi` (sao lưu,
+   kiểm JSON, chỉ đăng ký hook khi tệp hook đã cài).
+2a. **Khuôn quy tắc + kiểm trước khi thêm** (v3.13.0, sự cố 04/12/2026): quy tắc `MUST` có dạng `Tool` hoặc `Tool(chỉ định)` - lệnh shell
+   viết `Bash(<lệnh> *)`, kể cả tiền tố `GH_TOKEN=$(...)` nằm TRONG ngoặc; chuỗi trần (vd. `GH_TOKEN=$(gh auth token --user ...)` nhập thẳng
+   vào `/permissions`) không khớp lệnh nào, chỉ là rác. Agent đề xuất quy tắc nào cũng `MUST` chạy
+   `python3 scripts/kiem-quyen-claude.py --quy-tac "<quy tắc>"` (thoát 0) trước khi đưa cho chủ dự án. Công cụ còn bắt quy tắc trùng,
+   `allow`/`ask` trùng `deny` (vô tác dụng), cùng quy tắc ở `allow` và `ask`; quét tệp cấu hình quyền cấp người dùng và cấp dự án từ thư
+   mục hiện tại lên `$HOME`. Chỉ chủ dự án chạy `--sua` (sao lưu `<tệp>.bak-<giờ>`, chỉ đụng khoá `permissions`); nên chạy sau mỗi lần
+   sửa `/permissions`. Test: `scripts/test-kiem-quyen-claude.py`.
+2b. **Một công cụ áp, một dòng `!`** (v3.14.0, phiếu HD-0002): uỷ quyền bằng lời trong phiên KHÔNG mở được lớp quyền máy (bộ phân loại
+   chặn `[Undermining Oversight]` là đúng thiết kế). Thiếu quyền cho vòng đời PR ⇒ agent sửa MẪU trong repo (qua PR) rồi đưa chủ dự án
+   đúng một dòng `! python3 <bộ quy ước>/scripts/agent-hooks/ap-mau-quyen.py --ghi`, không tự đề xuất từng quy tắc rời. Công cụ từ chối
+   mẫu có quy tắc lỗi (thoát 2), dọn `SAI-KHUON`/`TRUNG`/`CHET`/`QUA-RONG` (`allow` trọn công cụ có tác dụng: `Bash`, `Bash(*)`,
+   `Edit(**)`...), chỉ báo `MO-HO`; `--kiem` chỉ đọc (thoát 1 khi lệch mẫu, kèm đúng dòng `!`). `allow` rộng hơn một `deny` (vd.
+   `gh pr merge * --merge` với `deny` `--admin`) là khắc chế hợp lệ vì `deny` thắng - không coi là lỗi. Test:
+   `scripts/agent-hooks/test-ap-mau-quyen.py` (cổng 6d). Mẫu `allow` vòng PR khớp cách agent gọi - lệnh đơn, không ghép `&&`.
+   Mẫu `MUST` phủ mọi kiểu gộp mà repo cho phép (v3.14.1, phiếu HD-0003): `gh pr merge <n> --merge|--squash` cùng các biến thể
+   `--match-head-commit`/`--delete-branch`/`--auto` - repo chỉ nhận squash (tsuguard, tsudisk, tsuscan, tsutramon, qulythuchi) mà mẫu chỉ có
+   `--merge` thì "tự gộp" chỉ có trên giấy.
+3. **Hook bắt buộc** (bản gốc `scripts/agent-hooks/`, chủ dự án cài): `quyen-guard.py` (chặn tất định điểm 1 + nhóm DỪNG máy nhận diện được
+   của ADR-0014 2.3: `--admin`, ghi ruleset/bảo vệ nhánh/collaborators, xoá/đổi tên/đổi visibility repo, tạo/fork vào org/tên cũ),
+   `ghi-github-guard.py` (đúng nhãn cho đúng lệnh), `noleak-guard.py` (12.1). Hook chỉ là lưới an toàn: không thay việc đọc diff, không
+   thay quy tắc chữ. Bản gốc hook (`scripts/agent-hooks/**`) và cấu hình quyền trong repo (`.claude/settings*.json`, `.claude/hooks/**`)
+   là **tệp nhạy cảm** (`kiem-tai-khoan-may.sh --tep-nhay-cam`): PR chạm chúng đi làn B, rà sâu theo ADR-0014 2.2; cài lại vào máy là
+   việc của chủ dự án.
+4. **Chế độ quyền**: `defaultMode` không phải `bypassPermissions`; agent không đổi chế độ. Thay đổi quyền máy ghi một dòng STATE của phiên
+   điều phối (ai, khi nào, quy tắc nào) để hậu kiểm.
 
 ## 13. Tài liệu liên quan
 

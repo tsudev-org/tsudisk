@@ -3,13 +3,15 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **TM7a** trong `docs/PLAN.md` (đổi tên hiển thị TsuDEV -> TsuMIND; nhớ xoá `TenMoi/TenCu` trong
-> `ProRenewalTests`), rồi TM7b -> NB1 -> WR1 -> WEB1.
+> **Phiên kế tiếp**: Phase **TM7b** (B8, B10) trong `docs/PLAN.md`, rồi NB1 -> WR1 -> WEB1.
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] 13 phiếu MỞ 03-04/12 chưa xử lý (đã commit vào `logs/handover/`): HD-0007 (đổi hết sang TsuMIND - gộp TM7a), DP-0005/DP-0006
+- [ ] Deploy website bản TsuMIND (`website/scripts/deploy.sh --kiem` trước); đo lại SSL Labs + Observatory cho `disk.tsumind.com` rồi đổi
+      `docs/security/trust.json`.
+- [ ] HD-0007 còn lại: B8, B10 (Phase TM7b); dòng bản quyền LICENSE/NOTICE còn `tsudev` (👤 tệp bản quyền, mục 21.2 cho giữ).
+- [ ] 12 phiếu MỞ 03-04/12 chưa xử lý (đã commit vào `logs/handover/`): DP-0005/DP-0006
       (khoá ký, gói winget/Scoop tsumind - TM7b B10), DP-0003 (cập nhật một chạm), DP-0001 (sổ định danh), HD3/KN9R/XD1 (tự duyệt/gộp,
       PR tài khoản `cam`), HH1/HD4R/HD9R (kế hoạch huy hiệu), KN5R (một target x64), FM1 (phông Chivo Mono).
 - [ ] 👤 Ổ C còn 37 GB (9%), VHDX WSL 262 GB. KHÔNG bật sparse hay thu nhỏ VHDX lúc này (trái `DISK_AND_WSL_SAFETY.md` D1, D2.3, D2.4).
@@ -22,7 +24,7 @@
       NB1 (bỏ tài khoản, cổng phiên bản không cần đăng nhập) để không phát hành rồi lại gỡ.
 - [ ] 👤 Token CI Cloudflare cho Phase TK1-0 (Workers Scripts + Routes:Edit, Environment `production` chỉ `main`, hạn <= 30 ngày).
 - [ ] winget-pkgs#490479 (26.11.2701) chờ moderator; 26.11.2702: winget-pkgs#490487.
-- [ ] Phase TM7a, TM7b, NB1 (⚠ chủ dự án duyệt ADR-0014), WR1, WEB1, TK1-0 (👤 token CI) - `docs/PLAN.md`.
+- [ ] Phase TM7b, NB1 (⚠ chủ dự án duyệt ADR-0014), WR1, WEB1, TK1-0 (👤 token CI) - `docs/PLAN.md`.
 - [ ] 👤 GitHub Scorecard + 77 nhánh cũ trên remote (DD2, lệnh xoá bị chặn quyền).
 - [ ] E2E GUI ca G6 (tạo exFAT trên ổ ảo) chập chờn: lần 1 ở #81; **lần 2 ở #99** (PR chỉ sửa tài liệu, run 45967653422,
       27/11 08:48 UTC): "Het 240s cho: nhat ky tao phan vung ket thuc" sau "go so dia 2 -> nut xac nhan bat". Run lỗi KHÔNG
@@ -44,6 +46,11 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 (phiên 25) - Phase TM7a XONG (gộp HD-0007): TsuDEV -> TsuMIND ở CLI, GUI vi/en, website, tài liệu, gói; logo master TsuMIND; OIDC,
+  quyền lợi, bản kê phiên bản gọi `tsumind.com` (issuer mới ⇒ phiên cũ đăng nhập lại); bộ quy ước v13.29.1; cổng
+  `NAMING_LEGACY=full NAMING_STRICT=1` trong `standards.yml`. 639 test xanh. Website CHƯA deploy.
+  PR #117, làn B, đã rà: workflow chỉ thêm bước check-naming và đổi chú thích, cổng không nới, `.standards` trùng MANIFEST v13.29.1, khoá không đổi.
 
 - 04/12/2026 (phiên 24) - LO-0006 + TM7b B9 (phần host website): địa chỉ chuẩn `disk.tsumind.com` gom ở `website/site.mjs` +
   `TsuDisk.Core.ProductLinks` (test đối chiếu hai nơi); worker 301 `disk.tsudev.com` SANG host mới; canonical/robots/security.txt kiểm

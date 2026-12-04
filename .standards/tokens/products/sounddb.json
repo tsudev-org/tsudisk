@@ -2,7 +2,7 @@
   "$schema": "./product.schema.json",
   "id": "sounddb",
   "name": "Sound Db",
-  "repo": "tsudev-org/sound-db",
+  "repo": "tsumind-org/sound-db",
   "seed": {
     "hex": "#06A17F",
     "source": "assets/brand/source/logo-sound-db.png",
@@ -15,6 +15,7 @@
   "shape": "chuan",
   "motif": "song-am",
   "fontDisplay": "Space Grotesk",
+  "fontMono": "Chivo Mono",
   "colors": {
     "light": {
       "text-link": "#3E6102",

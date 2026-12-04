@@ -18,6 +18,6 @@
   `gh attestation verify <tệp> --repo tsumind-org/tsudisk` (bản ký trước 30/11/2026, tới v26.11.2702: `--repo tsudev-org/tsudisk`, TMNC-EXCEPTION); `SHA256SUMS.txt` ký Sigstore; SBOM SPDX đính kèm Release.
 - Không nén/làm rối: .NET single-file tự chứa (không UPX/packer). Chưa có chữ ký Authenticode (chờ SignPath Foundation).
 - Hành vi: chạy hoàn toàn cục bộ; đọc bố cục đĩa qua Windows Storage Management API, gọi công cụ hệ thống (`reagentc`,
-  `bcdedit`, `diskpart`, `mbr2gpt`); thao tác ghi đĩa chỉ khi người dùng xác nhận. Mạng: chỉ gọi `tsudev.com` khi người
-  dùng tự đăng nhập tài khoản TsuDEV (`tsudisk dang-nhap`).
-- Quyền riêng tư: https://disk.tsudev.com/quyen-rieng-tu/ - Bảo mật: `SECURITY.md`.
+  `bcdedit`, `diskpart`, `mbr2gpt`); thao tác ghi đĩa chỉ khi người dùng xác nhận. Mạng: chỉ gọi `tsumind.com` khi người
+  dùng tự đăng nhập tài khoản TsuMIND (`tsudisk dang-nhap`).
+- Quyền riêng tư: https://disk.tsumind.com/quyen-rieng-tu/ - Bảo mật: `SECURITY.md`.

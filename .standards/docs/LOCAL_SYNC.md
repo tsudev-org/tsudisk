@@ -10,7 +10,7 @@
 | Mục | Giá trị |
 | :-- | :-- |
 | **Phiên bản** | 1.0.2 - bộ quy ước v7.1.1 (26/11/2026): bước cam kết nonce khi so mã số (`tsulink` ADR-0003). 1.0.1: sửa công thức mã 6 chữ số, thứ tự nonce |
-| **Nền tảng kỹ thuật** | Giao thức **Lotus v2** của Lotus Share (`tsudev-org/lotus-share` `docs/GIAO-THUC-LOTUS-V2.md`): khám phá multicast, TLS hai chiều, ghim vân tay chứng thư, đã kiểm thật nhiều nền tảng. TsuLink dùng lại và **siết thêm** (mục 2) |
+| **Nền tảng kỹ thuật** | Giao thức **Lotus v2** của Lotus Share (`tsumind-org/lotus-share` `docs/GIAO-THUC-LOTUS-V2.md`): khám phá multicast, TLS hai chiều, ghim vân tay chứng thư, đã kiểm thật nhiều nền tảng. TsuLink dùng lại và **siết thêm** (mục 2) |
 | **Thay thế** | Đồng bộ/sao lưu đám mây (TsuDEV Sync, quyền lợi Pro Q3 cũ) - bỏ từ v7.0.0 |
 | **Chi phí** | 0 đồng: không máy chủ, không băng thông internet |
 
@@ -80,16 +80,16 @@
 
 ## 7. Đăng nhập tài khoản không mang dữ liệu
 
-Tài khoản tsudev.com (và đăng nhập qua Google/GitHub/Apple) chỉ để: định danh người dùng, ghi nhận đóng góp/ủng hộ và
+Tài khoản tsumind.com (và đăng nhập qua Google/GitHub/Apple) chỉ để: định danh người dùng, ghi nhận đóng góp/ủng hộ và
 quyền lợi Pro, ghi nhận app đã dùng, chống lạm dụng/truy cập trái phép (`PRODUCT_POLICY` 7.7). **Không** dùng tài khoản
 để chuyển hay lưu dữ liệu người dùng. Không xin quyền Drive/iCloud/Photos/Contacts của nhà cung cấp.
 
 ## 8. Thư viện `tsulink`
 
-- Repo mới `tsudev-org/tsulink` (công khai, OPEN): crate Rust tách từ lõi Lotus v2 (`lotus-share/packages/core`):
+- Repo mới `tsumind-org/tsulink` (công khai, OPEN): crate Rust tách từ lõi Lotus v2 (`lotus-share/packages/core`):
   khám phá, mTLS + ghim, ghép đôi QR/so mã số, khung đồng bộ CRDT, truyền tệp; vector kiểm thử chéo.
 - Ràng buộc: Flutter qua `flutter_rust_bridge` (như lotus-share); .NET qua C ABI; Tauri dùng trực tiếp; web/PWA một gói
-  TypeScript `@tsudev/link` (WebRTC, mục 5).
+  TypeScript `@tsumind/link` (WebRTC, mục 5).
 - Giao diện chung: màn "Đồng bộ thiết bị" (QR, quét QR, so mã số, danh sách thiết bị đã ghép đôi, tiến độ) trong
   `tsumind_ui` / `@tsumind/ui` - repo không tự vẽ khác.
 - Lotus Share vẫn là app chuyển tệp; TsuLink dùng chung khám phá để hai app chạy cạnh nhau (Lotus v2 mục 6).
@@ -113,6 +113,6 @@ quyền lợi Pro, ghi nhận app đã dùng, chống lạm dụng/truy cập tr
 
 ## 11. Triển khai
 
-Phiếu toàn hệ `20261125-SYN1`: (1) gỡ đồng bộ đám mây khỏi mọi repo + lưu trữ (archive) `tsudev-org/tsusync`;
+Phiếu toàn hệ `20261125-SYN1`: (1) gỡ đồng bộ đám mây khỏi mọi repo + lưu trữ (archive) `tsumind-org/tsusync`;
 (2) `tsulink` từ lõi Lotus v2; (3) màn chung trong `tsumind_ui`/`@tsumind/ui`; (4) từng app theo đợt ≤ 3 repo, pilot là
 app có dữ liệu nhiều nhất (qulythuchi).

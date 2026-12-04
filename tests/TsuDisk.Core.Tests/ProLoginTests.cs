@@ -435,7 +435,7 @@ public class AuthorizationRequestTests
         Assert.Equal("code", q["response_type"]);
         Assert.Equal("tsudisk", q["client_id"]);
         Assert.Equal("http://127.0.0.1:50123/callback", q["redirect_uri"]);
-        Assert.Equal("openid offline_access tsudev.entitlements", q["scope"]);
+        Assert.Equal("openid offline_access tsumind.entitlements", q["scope"]);
         Assert.Equal("S256", q["code_challenge_method"]);
         Assert.Equal(PkcePair.ChallengeOf(r.Pkce.Verifier), q["code_challenge"]);
         Assert.Equal("consent", q["prompt"]);   // thieu ⇒ oidc-provider bo offline_access
@@ -445,21 +445,21 @@ public class AuthorizationRequestTests
     }
 
     [Fact]
-    public void Diem_cuoi_production_dung_discovery_tsudev()
+    public void Diem_cuoi_production_dung_discovery_tsumind()
     {
         var e = ProEndpoints.Production;
-        Assert.Equal("https://tsudev.com/oidc/auth", e.Authorization.AbsoluteUri);
-        Assert.Equal("https://tsudev.com/oidc/token", e.Token.AbsoluteUri);
-        Assert.Equal("https://tsudev.com/oidc/token/revocation", e.Revocation.AbsoluteUri);
-        Assert.Equal("https://tsudev.com/oidc/jwks", e.Jwks.AbsoluteUri);
-        Assert.Equal("https://tsudev.com/api/me/entitlements", e.Entitlements.AbsoluteUri);
+        Assert.Equal("https://tsumind.com/oidc/auth", e.Authorization.AbsoluteUri);
+        Assert.Equal("https://tsumind.com/oidc/token", e.Token.AbsoluteUri);
+        Assert.Equal("https://tsumind.com/oidc/token/revocation", e.Revocation.AbsoluteUri);
+        Assert.Equal("https://tsumind.com/oidc/jwks", e.Jwks.AbsoluteUri);
+        Assert.Equal("https://tsumind.com/api/me/entitlements", e.Entitlements.AbsoluteUri);
     }
 
     [Fact]
     public void Callback_lap_tham_so_la_sai_dang()
     {
         Assert.Same(AuthorizationResponse.Malformed, AuthorizationResponse.Parse("code=a&code=b&state=s"));
-        var r = AuthorizationResponse.Parse("?code=a%2Bb&state=s+1&iss=https%3A%2F%2Ftsudev.com%2Foidc");
+        var r = AuthorizationResponse.Parse("?code=a%2Bb&state=s+1&iss=https%3A%2F%2Ftsumind.com%2Foidc");
         Assert.Equal("a+b", r.Code);
         Assert.Equal("s 1", r.State);
         Assert.Equal(ProContract.Issuer, r.Issuer);

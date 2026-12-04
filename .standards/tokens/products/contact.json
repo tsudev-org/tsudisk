@@ -2,7 +2,7 @@
   "$schema": "./product.schema.json",
   "id": "contact",
   "name": "TsuContact",
-  "repo": "tsudev-org/tsucontact",
+  "repo": "tsumind-org/tsucontact",
   "seed": {
     "hex": "#73DBCD",
     "source": "assets/brand/source/logo-contact.png",
@@ -15,6 +15,7 @@
   "shape": "tron",
   "motif": "the-xep",
   "fontDisplay": "Nunito",
+  "fontMono": "JetBrains Mono",
   "colors": {
     "light": {
       "text-link": "#973069",

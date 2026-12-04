@@ -1,5 +1,17 @@
-# QUY TRÌNH GIT - nhánh, commit, PR, phát hành (v2.2.0)
+# QUY TRÌNH GIT - nhánh, commit, PR, phát hành (v2.7.0)
 
+> **v2.7.0** (03/12/2026, bộ quy ước v13.18.0, sự cố #239): mục 4.5 PR xếp chồng luôn đặt base `main`.
+
+> **v2.6.0** (03/12/2026, bộ quy ước v13.11.0, phiếu KN10): mục 4.5 thứ tự gộp khi check ghim lượt duyệt theo head SHA; mục 4.1 hook
+> pre-push chạy test theo tệp đổi phải đối chiếu ref được đẩy với `HEAD`.
+>
+> **v2.5.0** (03/12/2026, bộ quy ước v13.8.0, ADR-0014, phiếu KN9): mục 4.5 - PR của máy chạm tệp nhạy cảm cũng tự Approve + gộp
+> (rà sâu, hậu kiểm STATE), chỉ nhóm DỪNG tối thiểu ADR-0014 2.3 chờ chủ dự án.
+>
+> **v2.4.0** (03/12/2026, bộ quy ước v13.6.0, phiếu KN7): mục 4.5 làn A tự duyệt tệp nhạy cảm rủi ro thấp (ADR-0013); mục 4.7 khuôn
+> "CI PR <= 10 phút".
+> **v2.3.0** (03/12/2026, bộ quy ước v13.3.0, phiếu HD3): mục 4.5 ủy quyền thường trực - PR của tài khoản trên máy agent tự làm
+> trọn PR → CI → Approve → gộp → deploy; PR ngoài máy báo chủ dự án ngay (`AGENT_PROTOCOL.md` 6.3.1).
 > **v2.2.0** (03/12/2026, bộ quy ước v12.3.0, phiếu KN1/KN2/KN3 03/12): mục 4.1 test theo đồ thị phụ thuộc + chạy đủ test sau
 > sync đổi nguyên văn; mục 4.6 CI và sự cố GitHub (`workflow_dispatch` bắt buộc cho workflow PR, `scripts/ci-cho.sh`); mục 6 cấm lách
 > ruleset khi sự cố.
@@ -81,7 +93,9 @@ docs(security): bổ sung quy trình ứng phó lộ secret
 - [ ] Đã chạy lint và test **theo đồ thị phụ thuộc** (`MUST`, v2.2.0): workspace bị chạm + mọi workspace phụ thuộc nó (lan truyền tới
       hết) + test đọc `.standards/` khi PR có sync. Không chọn test theo TÊN tệp. Gợi ý: npm workspaces - script kiểu
       `tsumind/scripts/test-cham.js`; Cargo - `cargo test --workspace`; Flutter melos -
-      `melos run test --diff=origin/main --include-dependents`. Nên gắn vào hook `pre-push`.
+      `melos run test --diff=origin/main --include-dependents`. Nên gắn vào hook `pre-push`. Hook `pre-push` chạy test theo tệp đổi
+      `MUST` so `local_sha` của MỌI ref được đẩy (stdin của hook) với `HEAD`: khác ⇒ chặn, báo "checkout nhánh đó rồi đẩy" - không thì
+      đẩy nhánh A khi cây làm việc đang mở nhánh B sẽ cho qua im lặng (phiếu KN10, tsumind #475).
 - [ ] PR sync bộ quy ước có đổi nguyên văn chuẩn (APP_INTEGRITY, PRODUCT_POLICY, mẫu...) ⇒ chạy **đủ test của mọi workspace** trong
       cùng PR (test so nguyên văn ở repo con hay đỏ sau sync - phiếu KN1 03/12/2026).
 - [ ] Đã tự đọc lại toàn bộ diễn biến của chính mình.
@@ -138,6 +152,18 @@ cấp quyền** - đây là bước dễ quên nhất khi mở rộng đội.
 - **Squash and merge** là mặc định. Lịch sử `main` sạch, mỗi PR một commit.
 - **Rebase and merge** khi chuỗi commit thực sự có ý nghĩa riêng và đã được dọn.
 - **Merge commit**: chỉ cho nhánh phát hành.
+- **Ai bấm gộp** (hệ TsuMIND, `AGENT_PROTOCOL.md` 6.3.1, phiếu HD3): PR của tài khoản trên máy (`kiem-tai-khoan-may.sh --pr <n>`
+  thoát 0) ⇒ agent tự làm trọn: đẩy nhánh, mở PR, chờ CI, Approve bằng `nguoi-duyet` khi đủ rào chắn ADR-0005 2.2, gộp bằng `agent`,
+  tag/release/deploy theo quy trình repo - không hỏi lại chủ dự án. PR chạm tệp nhạy cảm (làn A hay B của ADR-0013) cũng tự Approve
+  + gộp theo **ADR-0014**: check xanh, đọc toàn diff + rà sâu (làn B: quyền, trigger, action, ký/deploy, bí mật), kết luận ghi ở PR,
+  hậu kiểm một dòng `logs/STATE.md`. Chỉ **nhóm DỪNG tối thiểu** (ADR-0014 2.3: ký/updater, thêm/nới `permissions`/bí mật/`environment`/
+  `pull_request_target`, action bên thứ ba mới, `CODEOWNERS`/ruleset, làm yếu bảo mật chưa có ADR) chờ chủ dự án.
+  PR/deploy của tài khoản ngoài máy (`--pr` thoát 1) ⇒ không Approve/gộp/deploy, báo chủ dự án NGAY kèm gợi ý theo mẫu 6.3.1 điểm 5.
+- **Thứ tự gộp** (v2.6.0, ADR-0014 2.4.1): repo có check ghim lượt duyệt theo head SHA + nhánh `strict` ⇒ PR cần người duyệt gộp CUỐI:
+  gộp mọi PR khác → `gh pr update-branch` → CI xanh → Approve → chạy lại riêng check ghim duyệt nếu đỏ → gộp ngay, không gộp xen giữa.
+- **PR xếp chồng** (v2.7.0): nhánh làm tiếp trên nhánh của PR chưa gộp ⇒ mở PR với base **`main`** (ghi "Xếp sau #n" trong mô tả), KHÔNG
+  đặt base là nhánh của PR dưới - gộp PR dưới bằng `--delete-branch` làm GitHub **đóng** PR trên (đo 03/12/2026: #239 đóng, phải mở lại
+  #240). PR dưới gộp xong ⇒ `gh pr update-branch` PR trên ngay, rồi mới chờ CI/duyệt.
 
 ### 4.6. CI và sự cố GitHub (`MUST`, v2.2.0 - phiếu KN2/KN3 03/12/2026)
 
@@ -172,6 +198,23 @@ cấp quyền** - đây là bước dễ quên nhất khi mở rộng đội.
   thật. Bốn loại đầu là phía GitHub - xem `https://www.githubstatus.com/api/v2/components.json` TRƯỚC khi đụng workflow.
 - "Đường nhanh" (khuyến nghị): repo có thể cho PR chỉ sửa tài liệu/`.standards/` vẫn thoả check bắt buộc bằng job nhẹ (lọc `paths` trong
   job, không `paths-ignore` ở `on:` - check bắt buộc bị bỏ qua sẽ treo PR) để hàng đợi sau sự cố tan nhanh.
+
+### 4.7. Khuôn "CI PR <= 10 phút" (`SHOULD`, v2.4.0 - gom KN2, KN5, tsufiles TG2 #200/#206)
+
+Mục tiêu: PR mã thường xanh trong <= 10 phút, PR tài liệu <= 2 phút. Đổi workflow theo khuôn này thường thuộc làn A (ADR-0013) nếu
+không chạm quyền/bí mật/action mới.
+
+1. **Một target chính** cho PR (vd. tsufiles ADR-0010: chỉ `win-x64`); target khác chạy ở `push` vào `main`/lịch/phát hành. Nền tảng đã
+   dừng (ADR-0009) xoá hẳn khỏi ma trận.
+2. **Job `changes`** (lọc `paths` TRONG job, không ở `on:`) ⇒ PR chỉ tài liệu bỏ qua build/test nhưng check bắt buộc vẫn báo
+   `SUCCESS` (mục 4.6 "đường nhanh").
+3. **Chia mảnh test chậm** (UI/tích hợp) bằng `strategy.matrix.shard` song song; gộp kết quả bằng job nhẹ `needs` mọi mảnh để ruleset chỉ
+   cần một tên check (đo tsufiles #206: ~65 ⇒ ~22 phút).
+4. **Cache gói theo lock file** (`actions/cache` hoặc `setup-*` `cache:`) với khoá `hashFiles('**/packages.lock.json')`,
+   `Cargo.lock`, `package-lock.json`...
+5. **`format`/lint tách job song song** với build, không nối đuôi.
+6. **`concurrency: { group: <workflow>-${{ github.ref }}, cancel-in-progress: true }`** cho PR (không đặt cho workflow phát hành/deploy).
+7. `timeout-minutes` cho mọi job (mặc định 360 phút giữ runner treo); đo trước/sau bằng `gh run view --json jobs` ghi vào mô tả PR.
 
 ## 5. Phát hành
 
@@ -208,7 +251,8 @@ tài liệu. Đổi tên làm tên cũ **trống**; ai chiếm được tên cũ
   mục kiểm kê: `scripts/b11/gh-url-audit.sh --owner <tên>` = 0 (trừ log lịch sử, tài liệu bản cũ neo thẻ) hoặc ADR chấp nhận rủi ro.
 - Đổi tên xong `MUST` giữ tên cũ **cùng lúc** bằng tài khoản/org trống mang tên cũ, rồi thêm tên cũ vào danh sách bất khả xâm
   phạm (`AGENTS.md` mục 4). Tài khoản/org giữ tên `MUST NOT` chứa repo trùng tên repo cũ (tạo repo cùng tên cắt chuyển hướng).
-- `CODEOWNERS`, ruleset bypass actor, danh sách người duyệt `MUST` dùng **team của org** (`@tsumind-org/chu-so-huu`), `MUST NOT`
+- `CODEOWNERS`, ruleset bypass actor, danh sách người duyệt `MUST` dùng **team của org** (`@tsumind-org/maintainers`; tên chuyển tiếp
+  `chu-so-huu` - `NAMING_CONVENTION.md` mục 20.2), `MUST NOT`
   dùng tên người: đổi tên người làm quy tắc mất hiệu lực im lặng (`Unknown owner`) hoặc trỏ sang tài khoản khác chiếm tên.
 - Link updater, manifest, tài liệu tải về `MUST` dùng URL org (`github.com/tsumind-org/<repo>`), không dùng tài khoản cá nhân.
 - Kiểm: `check-standards.sh` mục 5c (tên người trong `CODEOWNERS` + `GET repos/{owner}/{repo}/codeowners/errors` khi có `gh`).

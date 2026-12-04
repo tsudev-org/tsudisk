@@ -9,16 +9,16 @@ Quản lý phân vùng ổ cứng Windows **an toàn trước hết**: phân tí
 (kể cả khi phân vùng Recovery chắn đường), có nhật ký từng bước và tự hoàn tác khi lỗi. Một tệp `tsudisk.exe` duy
 nhất, không cần cài .NET.
 
-Một sản phẩm của [TsuDEV](https://tsudev.com). Trang sản phẩm: <https://disk.tsumind.com>
+Một sản phẩm của [TsuMIND](https://tsumind.com). Trang sản phẩm: <https://disk.tsumind.com>
 
-**Miễn phí, mã nguồn mở (Apache 2.0), không quảng cáo; TsuDEV Pro là tuỳ chọn để ủng hộ tác giả.** Mọi chức năng của
+**Miễn phí, mã nguồn mở (Apache 2.0), không quảng cáo; TsuMIND Pro là tuỳ chọn để ủng hộ tác giả.** Mọi chức năng của
 TsuDisk dùng được không cần tài khoản, không cần trả phí. Dữ liệu chỉ ở máy của bạn: TsuDisk không đồng bộ hay gửi
 thông tin đĩa, nhật ký, bản sao lưu lên internet.
 
 **Hạng sản phẩm: C - Ngoại tuyến** (theo `.standards/docs/AUTH_AND_ACCOUNT.md` mục 1): chạy trọn vẹn không cần
-Internet, không tài khoản, không gửi dữ liệu đi đâu. Đăng nhập tài khoản TsuDEV (`tsudisk dang-nhap` hoặc nút **Tài khoản**
-của giao diện, đăng nhập trên trang tsudev.com trong trình duyệt) là tùy chọn, chỉ
-khi bạn tự gõ lệnh (TsuDisk không bao giờ nhắc đăng nhập), để nhận huy hiệu TsuDEV Pro/Ủng hộ; chưa đăng nhập thì
+Internet, không tài khoản, không gửi dữ liệu đi đâu. Đăng nhập tài khoản TsuMIND (`tsudisk dang-nhap` hoặc nút **Tài khoản**
+của giao diện, đăng nhập trên trang tsumind.com trong trình duyệt) là tùy chọn, chỉ
+khi bạn tự gõ lệnh (TsuDisk không bao giờ nhắc đăng nhập), để nhận huy hiệu TsuMIND Pro/Ủng hộ; chưa đăng nhập thì
 TsuDisk không kết nối mạng lần nào.
 
 ## Vì sao có TsuDisk
@@ -34,8 +34,8 @@ dữ liệu nào** của các phân vùng khác, không cần khởi động l�
 Tải `tsudisk_<phiên bản>_windows-x64-portable.exe` ở <https://disk.tsumind.com/tai-ve/> (kèm SHA-256), hoặc qua Scoop:
 
 ```powershell
-scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket
-scoop install tsudev/tsudisk
+scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket
+scoop install tsumind/tsudisk
 ```
 
 Giao diện cửa sổ (bản xem trước): tải thêm `tsudisk-gui_<phiên bản>_windows-x64-portable.exe` ở cùng trang. Cửa sổ
@@ -70,7 +70,7 @@ tsudisk kiem-tra-gpt              # Kiểm tra toàn vẹn bảng GPT trên đĩ
 tsudisk kiem-tra-mbr2gpt          # Đĩa Windows MBR chuyển sang GPT được không (mbr2gpt /validate, chỉ đọc, Admin)
 tsudisk sao-luu                   # Sao lưu sector GPT thô + bố cục + SHA-256 (Admin)
 tsudisk xuat-du-lieu D:\sao-luu   # Xuất nhật ký, bản sao lưu GPT, cài đặt ra một tệp .zip kèm manifest SHA-256
-tsudisk tai-khoan                 # Tài khoản TsuDEV và gói Pro (tùy chọn); dang-nhap / dang-xuat / xoa-tai-khoan
+tsudisk tai-khoan                 # Tài khoản TsuMIND và gói Pro (tùy chọn); dang-nhap / dang-xuat / xoa-tai-khoan
 ```
 
 Tùy chọn của `ke-hoach` / `mo-rong` / `doi-ten` / `thu-nho` / `tao-phan-vung` / `xoa-phan-vung`:
@@ -173,7 +173,7 @@ has no account and sends no data anywhere.
 
 - **Install**: download `tsudisk_<version>_windows-x64-portable.exe` from <https://disk.tsumind.com/tai-ve/> or the
   [Releases](https://github.com/tsumind-org/tsudisk/releases) page (with a Sigstore-signed `SHA256SUMS.txt`, SBOM and
-  build provenance), or `scoop install tsudev/tsudisk`.
+  build provenance), or `scoop install tsumind/tsudisk`.
 - **Use** (Vietnamese commands with English aliases, `tsudisk help`): `tsudisk list`, `tsudisk analyze`,
   `tsudisk plan C:` (prints every step, changes nothing), `tsudisk extend C: --dry-run`, `tsudisk extend C:` (asks you
   to retype the drive letter), `tsudisk verify-gpt`, `tsudisk journal`.

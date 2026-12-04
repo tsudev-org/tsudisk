@@ -1,7 +1,7 @@
-# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.3.0)
+# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.5.0)
 
-> Mọi app/tool tsudev có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
-> chính thống của từng hệ điều hành, với gói do chính tsudev đóng gói, ký và kiểm. Tài liệu này quy định kênh,
+> Mọi app/tool TsuMIND có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
+> chính thống của từng hệ điều hành, với gói do chính TsuMIND đóng gói, ký và kiểm. Tài liệu này quy định kênh,
 > tên gói, chữ ký, quy trình CI và cách trình bày lệnh cài trên website. Chi phí: **0 đồng**
 > ([`FREE_TIER_STACK.md`](FREE_TIER_STACK.md)). Cửa hàng ứng dụng (Microsoft Store, Google Play, App Store), ký mã,
 > notarize và chống báo nhầm antivirus: [`DISTRIBUTION_TRUST.md`](DISTRIBUTION_TRUST.md).
@@ -10,13 +10,23 @@
 
 | Nền tảng | Kênh | Lệnh người dùng | Mức |
 | --- | --- | --- | --- |
-| Windows | **winget** (kho `microsoft/winget-pkgs`) | `winget install --id tsudev.<Ten> -e` | `SHOULD` cho mọi app Windows |
-| Windows | **Scoop** bucket `tsumind-org/scoop-bucket` | `scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket` rồi `scoop install tsudev/<ten>` | `SHOULD` cho bản portable / CLI |
+| Windows | **winget** (kho `microsoft/winget-pkgs`) | `winget install --id tsumind.<TenChuan> -e` | `SHOULD` cho mọi app Windows |
+| Windows | **Scoop** bucket `tsumind-org/scoop-bucket` | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket` rồi `scoop install tsumind/<ten>` (mục 1.1) | `SHOULD` cho bản portable / CLI |
 | Debian, Ubuntu, Mint | **Kho APT** ký GPG tại `https://pkg.tsudev.com/apt` | `sudo apt install tsudev-<ten>` (sau bước thêm kho, mục 5) | `SHOULD` cho app Linux |
 | Fedora, RHEL, openSUSE | **Kho RPM** ký GPG tại `https://pkg.tsudev.com/rpm` | `sudo dnf install tsudev-<ten>` | `MAY` |
-| macOS (và Linux) | **Homebrew** tap `tsudev-org/homebrew-tap` | `brew install tsudev-org/tap/<ten>` | `SHOULD` cho app macOS |
+| macOS (và Linux) | **Homebrew** tap `tsumind-org/homebrew-tap` | `brew install tsumind-org/tap/<ten>` | `SHOULD` cho app macOS |
 | Android | **GitHub Releases** + kho F-Droid riêng `https://pkg.tsudev.com/fdroid` | Obtainium / thêm kho vào F-Droid | `MAY` (Play Store vẫn là kênh chính nếu có) |
-| Mọi nơi | **Lệnh cài một dòng** (mục 6) | `irm https://tsudev.com/install.ps1 \| iex` · `curl -fsSL https://tsudev.com/install.sh \| sh` | `MAY` |
+| Mọi nơi | **Lệnh cài một dòng** (mục 6) | `irm https://tsumind.com/install.ps1 \| iex` · `curl -fsSL https://tsumind.com/install.sh \| sh` | `MAY` |
+
+### 1.1. Tên kho Scoop cục bộ (v1.4.0, phiếu HD5)
+
+- Tên kho cục bộ chuẩn là **`tsumind`** (D-18): website, README, ghi chú phát hành và script cài `MUST` in
+  `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket` + `scoop install tsumind/<ten>`.
+- Tên kho cục bộ là chữ người dùng gõ trên máy họ, không phải định danh kho: máy đã thêm kho dưới tên cũ `tsudev`
+  (cùng URL) vẫn `scoop update` bình thường, không cần làm gì.
+- Script cài (`install.ps1`, hướng dẫn tự động) `MUST` tìm kho theo **URL** trong `scoop bucket list`: đã có (dù tên
+  `tsudev` hay `tsumind`) ⇒ dùng tên đang có, `MUST NOT` thêm kho thứ hai trỏ cùng URL (hai bản sao cùng gói làm
+  `scoop update` báo trùng và người dùng không biết bản nào đang chạy).
 
 Không dùng kênh ngoài bảng (Chocolatey, Snap Store, Flathub, AUR, npm cho app desktop...) khi chưa có đề xuất
 trong `proposals/`. Lý do: mỗi kênh thêm một nơi phải giữ khóa, phải cập nhật, phải trả lời báo lỗi; kênh bỏ quên
@@ -26,24 +36,24 @@ sẽ thành bản cũ có lỗ hổng mà người dùng vẫn tải.
 
 | Kênh | Khuôn | Ví dụ |
 | --- | --- | --- |
-| winget `PackageIdentifier` | `tsudev.<TenSanPham>` | `tsudev.TrafficMonitor`, `tsudev.Files` |
-| Scoop, Homebrew, APT, RPM | `tsudev-<ten>` chữ thường, gạch nối ASCII | `tsudev-trafficmonitor`, `tsudev-files` |
+| winget `PackageIdentifier` | `tsumind.<TenChuan>` (từ v1.5.0; bảng tên chuẩn `NAMING_CONVENTION.md`) | `tsumind.TsuTramon`, `tsumind.TsuFiles` |
+| Scoop, Homebrew, APT, RPM | `tsumind-<ten>` chữ thường, gạch nối ASCII; gói đã công bố `tsudev-<ten>` giữ theo mục 2.2 | `tsumind-<ten>` |
 | Scoop, Homebrew, APT, RPM - sản phẩm có **thương hiệu riêng** (mục 2.1) | tên thương hiệu chữ thường, gạch nối ASCII | `tsuswico`, `tsucontact`, `lotus-share` |
-| Android `applicationId` | `com.tsudev.<ten>` | `com.tsudev.lotus` |
+| Android `applicationId` | `com.tsumind.<ten>`; mã đã phát hành `com.tsudev.<ten>` đổi theo `TSUMIND_MIGRATION.md` mục 0.5 | `com.tsumind.lotus` |
 
-- Mã đã công bố **MUST NOT** đổi, kể cả khi sai khuôn (`tsudev.SWICO`, `tsudev.cwico` giữ nguyên): đổi mã làm
-  máy đã cài mất đường cập nhật. Đây là cùng lý do với quy tắc tên repo cũ ở `AGENTS.md` mục 4.
-- Tên gói Linux có tiền tố `tsudev-` để không đụng gói của dự án gốc (vd. `trafficmonitor`, `localsend`).
+- Mã đã công bố **MUST NOT** bị xoá hay dùng lại: máy đã cài mất đường cập nhật. Chuyển sang mã mới chỉ bằng cầu nối ở
+  mục 2.2 (winget: mục 2.3). Đây là cùng lý do với quy tắc tên repo cũ ở `AGENTS.md` mục 4.
+- Tên gói Linux có tiền tố `tsumind-` để không đụng gói của dự án gốc (vd. `trafficmonitor`, `localsend`).
 - Phiên bản gói = phiên bản bản phát hành theo [`VERSIONING.md`](VERSIONING.md) mục 2 (`YY.M.DDNN`).
 
 ### 2.1. Tên gói theo thương hiệu riêng (từ v1.1.0)
 
 - Sản phẩm có thương hiệu riêng **được chủ dự án duyệt** (dòng Tsu: `tsuswico`, `tsucwico`, `tsucontact`, `tsufiles`;
-  thương hiệu độc lập: `lotus-share`) `MAY` dùng tên thương hiệu làm tên gói thay khuôn `tsudev-<ten>`.
+  thương hiệu độc lập: `lotus-share`) `MAY` dùng tên thương hiệu làm tên gói thay khuôn `tsumind-<ten>`.
 - Tên gói theo thương hiệu `MUST`: chữ thường, chỉ `a-z`, `0-9`, gạch nối ASCII; `MUST NOT` trùng tên gói của bản phân
   phối (Debian/Ubuntu/Fedora), của Homebrew core/cask chính thức, hay của dự án gốc khi là bản fork. Kiểm trước khi
   công bố: `apt-cache policy <ten>`, `dnf info <ten>`, `brew info --cask <ten>`, `scoop search <ten>` trên máy sạch.
-- Tên `MUST` được ghi đích danh ở repo kho gói (`tsudev-org/linux-packages` `products.json` khóa `tenRieng`) và trong
+- Tên `MUST` được ghi đích danh ở repo kho gói (`tsumind-org/linux-packages` `products.json` khóa `tenRieng`) và trong
   `packaging/package.json` của sản phẩm. Không ghi đích danh thì CI kho gói dùng khuôn `tsudev-<ten>`.
 - Tên gói **mới** chọn thương hiệu ngay từ đầu thì không có gì để chuyển. Sản phẩm **đã công bố** gói theo khuôn cũ mà
   muốn đổi sang tên thương hiệu thì `MUST` theo mục 2.2.
@@ -58,8 +68,8 @@ repo cũ ở `AGENTS.md` mục 4. Đổi tên gói không bao giờ là "xoá t�
 | APT | Mỗi bản phát hành kèm gói **chuyển tiếp rỗng** tên cũ, cùng phiên bản: `Depends: <ten-moi> (>= V)`, `Section: oldlibs`. Bản rỗng thay bản cũ nên tệp cũ tự được gỡ; `Replaces:`/`Breaks:` chỉ cần khi hai gói dùng chung đường dẫn tệp | Chỉ thêm `Provides:` ở gói mới - `apt upgrade` không tự chuyển máy đã cài |
 | RPM | Gói mới khai `Provides: <ten-cu> = V` + `Obsoletes: <ten-cu> < V` (nfpm: `provides` + `replaces`), theo Fedora Packaging Guidelines "Renaming/Replacing" | Thiếu `Provides:` - gói khác `Requires: <ten-cu>` sẽ gãy |
 | Homebrew (tap riêng) | **Giữ** cask tên cũ, `deprecate! date: ..., because: "is renamed to <moi>", replacement_cask: "<moi>"`, vẫn trỏ bản mới | `cask_renames.json` - với tap bên thứ ba **không** chuyển máy đã cài (đã thử 12/11/2026, CI đỏ) |
-| Scoop | **Giữ** manifest tên cũ, vẫn trỏ bản mới (cùng `autoupdate`), `notes` ghi lệnh chuyển: `scoop uninstall <cu>; scoop install tsudev/<moi>` | Xoá manifest cũ - `scoop update` báo "không tìm thấy" và máy cài dừng ở bản cũ |
-| winget | Mã đã được **duyệt vào `winget-pkgs`** `MUST NOT` đổi (winget không có cơ chế đổi tên chuyển máy đã cài; `tsudev.SWICO`, `tsudev.cwico` giữ nguyên). Mã **chưa từng được duyệt** `MAY` thay bằng mã mới (`tsudev.Lotus` thành `tsudev.LotusShare`) | Mở PR đổi `PackageIdentifier` của gói đã duyệt |
+| Scoop | **Giữ** manifest tên cũ, vẫn trỏ bản mới (cùng `autoupdate`), `notes` ghi lệnh chuyển: `scoop uninstall <cu>; scoop install tsumind/<moi>` | Xoá manifest cũ - `scoop update` báo "không tìm thấy" và máy cài dừng ở bản cũ |
+| winget | Mã đã duyệt (`tsudev.SWICO`, `tsudev.cwico`): **cầu nối hai mã** theo mục 2.3. Mã chưa từng được duyệt: thay thẳng bằng mã mới | Xoá manifest mã cũ; nộp mã mới mà không có bản cầu nối ở mã cũ |
 | Android | `applicationId` **không bao giờ đổi** (Play và mọi trình cập nhật coi là app khác); chỉ đổi tên hiển thị | - |
 
 - Danh sách tên cũ `MUST` ghi trong `packaging/package.json` khóa `linux.formerNames` (và tương đương cho Scoop/Homebrew
@@ -71,6 +81,23 @@ repo cũ ở `AGENTS.md` mục 4. Đổi tên gói không bao giờ là "xoá t�
   được duyệt và một bản phát hành cuối ghi rõ lệnh chuyển. Tên cũ `MUST NOT` bị dùng lại cho gói khác, kể cả sau khi gỡ.
 - Trang Tải về và `/apps` (mục 8) chỉ in tên **mới**; tên cũ chỉ xuất hiện trong ghi chú chuyển đổi.
 
+### 2.3. winget: chuyển `tsudev.*` sang `tsumind.*` (từ v1.5.0, Phase TM9b)
+
+> Từ 04/12/2026: chưa có người dùng thật ⇒ nộp thẳng mã mới, cầu nối hai mã là tuỳ chọn (`NAMING_CONVENTION.md` mục 21.1).
+
+Theo FAQ của `microsoft/winget-pkgs` ("published by a new publisher", đọc 04/12/2026; đọc lại trước mỗi lần nộp):
+
+1. **Điều kiện**: bộ cài bản mới ghi `Publisher` mới (`TsuMIND`) vào mục gỡ cài đặt của Windows. winget nhận diện máy đã cài qua mục này.
+2. Nộp **cùng một phiên bản** dưới hai mã, hai PR riêng:
+   - mã **cũ** `tsudev.<Ten>`: giữ `Publisher` CŨ, có `AppsAndFeaturesEntries` với `Publisher` cũ ở từng bộ cài, **không** khai `ProductCode`;
+   - mã **mới** `tsumind.<TenChuan>`: siêu dữ liệu mới đầy đủ, có `AppsAndFeaturesEntries` **kèm** `ProductCode`.
+3. Người dùng mã cũ nâng lên bản cầu nối, sau đó winget khớp máy sang mã mới. Các bản sau chỉ nộp ở mã mới; manifest mã cũ giữ nguyên.
+4. `MUST` thử trên Windows Sandbox trước khi nộp: cài bản cũ, nâng lên bản cầu nối, `winget list` phải ra mã mới và chỉ còn MỘT mục cài đặt.
+   FAQ gọi đây là cách tốt nhất hiện có, không bảo đảm khớp tuyệt đối; thử không đạt thì giữ mã cũ và ghi lý do.
+5. PR đang chờ, **chưa từng duyệt** mã nào: đổi sang mã `tsumind.*` trước khi được duyệt để khỏi phải làm cầu nối. Gói mới chỉ giữ MỘT PR ở
+   phiên bản mới nhất; đóng các PR phiên bản cũ của chính mình.
+6. Nộp, sửa hay đóng PR ở kho bên thứ ba cần chủ dự án duyệt (G8).
+
 ## 3. Một nguồn khai báo: `packaging/package.json` trong repo sản phẩm
 
 Mỗi repo sản phẩm có phân phối `SHOULD` có tệp `packaging/package.json`, là **nguồn duy nhất** để sinh manifest
@@ -80,8 +107,8 @@ winget, Scoop, công thức Homebrew, cấu hình `nfpm` (deb/rpm) và khối "C
 {
   "schema": 1,
   "name": "tsudev-files",
-  "winget": "tsudev.Files",
-  "homepage": "https://files.tsudev.com",
+  "winget": "tsumind.TsuFiles",
+  "homepage": "https://files.tsumind.com",
   "license": "MIT",
   "description": { "vi": "Quản lý tệp nhanh, an toàn", "en": "Fast, secure file manager" },
   "assets": {
@@ -98,7 +125,7 @@ Không viết tay manifest từng kênh rồi để lệch nhau. Tệp sinh ra g
 
 ### 3.1. Dựng gói tập trung (từ v1.2.0)
 
-- Gói APT/RPM **không** dựng trong repo sản phẩm. Repo `tsudev-org/linux-packages` đọc danh sách sản phẩm ở
+- Gói APT/RPM **không** dựng trong repo sản phẩm. Repo `tsumind-org/linux-packages` đọc danh sách sản phẩm ở
   `products.json` và `packaging/package.json` của từng repo sản phẩm, lấy tệp Linux từ GitHub Release, dựng + ký + đẩy
   kho. Repo sản phẩm `MUST NOT` giữ khóa ký kho hay token R2 - mỗi bản sao bí mật là một chỗ rò thêm, và kho tập trung
   là nơi duy nhất cần quyền ghi `pkg.tsudev.com`.
@@ -114,12 +141,12 @@ Không viết tay manifest từng kênh rồi để lệch nhau. Tệp sinh ra g
 
 1. Mỗi bản phát hành `MUST` có `SHA256SUMS` liệt kê mọi tệp tải về, và `MUST` có **chứng thực nguồn gốc build**
    bằng `actions/attest-build-provenance` (Sigstore, miễn phí cho repo public). Người dùng kiểm bằng
-   `gh attestation verify <tệp> -R tsudev-org/<repo>`.
+   `gh attestation verify <tệp> -R tsumind-org/<repo>`.
 2. Manifest winget / Scoop / Homebrew `MUST` ghim SHA-256 của tệp tải về; CI sinh từ `SHA256SUMS`, không chép tay.
 3. Kho APT/RPM `MUST` ký bằng khóa GPG riêng cho kho (không dùng chung khóa ký APK, khóa cập nhật app hay khóa cá
    nhân). Khóa chính giữ ngoại tuyến bởi chủ project; CI chỉ giữ **khóa con ký** (subkey, hạn 2 năm) trong secret
    của GitHub Environment `packages` có bật yêu cầu duyệt. Khóa công khai công bố tại
-   `https://pkg.tsudev.com/tsudev-archive-keyring.gpg` và vân tay ghi trên trang `/apps` của tsudev.com.
+   `https://pkg.tsudev.com/tsudev-archive-keyring.gpg` và vân tay ghi trên trang `/apps` của tsumind.com.
 4. Windows chưa có chứng thư Authenticode thì SmartScreen vẫn cảnh báo; trang tải `MUST` nói rõ điều này và chỉ
    cách kiểm `SHA256SUMS`. Ký Authenticode miễn phí qua SignPath Foundation chỉ áp dụng cho repo có giấy phép OSI.
 
@@ -147,8 +174,8 @@ Mỗi kênh có một danh mục máy đọc, **sinh cùng lần** với kho/man
 | Kênh | Địa chỉ |
 | --- | --- |
 | APT + RPM | `https://pkg.tsudev.com/catalog.json` |
-| Scoop | `https://raw.githubusercontent.com/tsudev-org/scoop-bucket/main/catalog.json` |
-| Homebrew | `https://raw.githubusercontent.com/tsudev-org/homebrew-tap/main/catalog.json` |
+| Scoop | `https://raw.githubusercontent.com/tsumind-org/scoop-bucket/main/catalog.json` |
+| Homebrew | `https://raw.githubusercontent.com/tsumind-org/homebrew-tap/main/catalog.json` |
 
 - `schema: 1`. Mỗi gói có tối thiểu: `name`, `version`, `homepage`, `arch`, `install` (lệnh ngắn), `installFull` (kèm
   bước thêm kho/bucket/tap) và `replacedBy` (`null` hoặc tên mới khi gói đã đổi tên, mục 2.2). Danh mục APT/RPM thêm
@@ -162,13 +189,13 @@ Mỗi kênh có một danh mục máy đọc, **sinh cùng lần** với kho/man
 
 ## 6. Lệnh cài một dòng
 
-`curl | sh` tiện nhưng là điểm tấn công tập trung. Script `install.sh` / `install.ps1` tại tsudev.com `MUST`:
+`curl | sh` tiện nhưng là điểm tấn công tập trung. Script `install.sh` / `install.ps1` tại tsumind.com `MUST`:
 
 - chỉ làm ba việc: phát hiện hệ điều hành + kiến trúc, **ưu tiên chuyển sang trình quản lý gói** (winget, apt,
-  dnf, brew) nếu có, nếu không thì tải tệp từ GitHub Releases của `tsudev-org` và kiểm SHA-256 trước khi giải nén;
+  dnf, brew) nếu có, nếu không thì tải tệp từ GitHub Releases của `tsumind-org` và kiểm SHA-256 trước khi giải nén;
 - không chạy mã tải về khác ngoài gói đã kiểm; không cần quyền quản trị trừ khi gọi trình quản lý gói;
 - được phục vụ với CSP và `Cache-Control: no-cache`, có bản `.sha256` công bố cạnh script, và nằm trong repo
-  `tsudev-org/tsudev` để mọi thay đổi qua PR;
+  `tsumind-org/tsumind` để mọi thay đổi qua PR;
 - (từ v1.2.0) đọc tên gói và lệnh từ `catalog.json` (mục 5.1), không giữ danh sách gói riêng trong script;
 - (từ v1.2.0) so vân tay khóa ký kho với **giá trị ghi cứng trong script** trước khi thêm kho APT/RPM, dừng khi lệch.
   `MUST NOT` tin vân tay tải về cùng khóa hay đọc từ `catalog.json`: kẻ chiếm được kho thay được cả khóa lẫn vân tay
@@ -180,10 +207,10 @@ Workflow phát hành của repo sản phẩm, chạy khi đẩy nhãn `v*`:
 
 1. Build → `SHA256SUMS` → `actions/attest-build-provenance` → tạo GitHub Release.
 2. Job `packaging` (cần Environment `packages`):
-   - winget: `komac update tsudev.<Ten> --version <v> --urls <...> --submit` (token PAT tối thiểu quyền
+   - winget: `komac update tsumind.<TenChuan> --version <v> --urls <...> --submit` (token PAT tối thiểu quyền
      `public_repo` cho fork `winget-pkgs` của tài khoản đóng gói, lưu trong Environment);
    - Scoop / Homebrew: sinh tệp từ `packaging/package.json`, mở PR vào `tsumind-org/scoop-bucket` /
-     `tsudev-org/homebrew-tap` (bucket/tap có CI kiểm SHA-256 và tự merge khi xanh);
+     `tsumind-org/homebrew-tap` (bucket/tap có CI kiểm SHA-256 và tự merge khi xanh);
    - APT/RPM: **không có bước nào ở repo sản phẩm** (từ v1.2.0) - kho gói tập trung tự nhận bản mới trong vòng một
      giờ (mục 3.1), dựng bằng nfpm, ký, đẩy R2 qua API S3.
 3. Job `verify-install` chạy **cài thật** bằng đúng lệnh in trên website; lệnh nào hỏng thì bản phát hành bị đánh dấu
@@ -198,10 +225,10 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
 
 ## 8. Trình bày trên website
 
-- Trang Tải về của mọi `*.tsudev.com` có phân phối `MUST` có khối **"Cài bằng lệnh"**: tab theo hệ điều hành
+- Trang Tải về của mọi `*.tsumind.com` có phân phối `MUST` có khối **"Cài bằng lệnh"**: tab theo hệ điều hành
   (Windows: winget / Scoop · Linux: apt / dnf · macOS: brew), mỗi tab một khối mã có nút chép, chọn sẵn tab theo
   `navigator.userAgentData` / `userAgent`.
-- Trang `/apps` của tsudev.com liệt kê lệnh cài của mọi sản phẩm, vân tay khóa GPG và cách kiểm chứng.
+- Trang `/apps` của tsumind.com liệt kê lệnh cài của mọi sản phẩm, vân tay khóa GPG và cách kiểm chứng.
 - Kênh chưa có gói thật thì **không** hiện tab (không hiện lệnh sẽ báo "không tìm thấy gói").
 
 ### 8.1. Lệnh sinh lúc build từ danh mục (từ v1.2.0)
@@ -214,7 +241,7 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
   lộ ra ở lần build sau (cổng đỏ), không lộ ra trước mặt người dùng. Bản chụp danh mục được commit (vd.
   `pkgCatalog.generated.ts` sinh bằng `npm run pkg:catalog`) để build tái lập được.
 - Gói có `replacedBy` khác `null` **không** hiện lệnh; chỉ hiện gói tên mới (mục 2.2).
-- Cổng kiểm `SHOULD` đỏ khi website khai một hệ điều hành mà danh mục không có kênh lệnh nào cho nó (mẫu: `tsudev`
+- Cổng kiểm `SHOULD` đỏ khi website khai một hệ điều hành mà danh mục không có kênh lệnh nào cho nó (mẫu: `tsumind`
   `packages/ui/test/installChannels.test.ts`).
 
 ## 9. Checklist trước khi công bố một kênh

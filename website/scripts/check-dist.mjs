@@ -1,4 +1,4 @@
-// Kiểm tra bản build (ECOSYSTEM_IDENTITY mục 2.2 và 4): mọi trang có title đúng khuôn, og:site_name = TsuDEV, canonical
+// Kiểm tra bản build (ECOSYSTEM_IDENTITY mục 2.2 và 4): mọi trang có title đúng khuôn, og:site_name = TsuMIND, canonical
 // không www, description 120-160 ký tự, không CSS nội tuyến (CSP), script duy nhất là /theme.js nạp chặn trong <head>
 // trước stylesheet và được CSP cho phép, liên kết mở tab mới có rel đủ,
 // chỉ dùng gạch ngang ngắn trong chữ hiển thị (AGENTS.md mục 7), liên kết nội bộ không gãy.
@@ -20,8 +20,8 @@ function duyet(thuMuc) {
 function kiemTra(tep, html) {
   const ten = tep.slice(dist.length);
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
-  if (!/^(.+ - )?TsuDisk \| TsuDEV$/.test(title)) loi.push(`${ten}: title sai khuôn: ${title}`);
-  if (!html.includes('<meta property="og:site_name" content="TsuDEV">')) loi.push(`${ten}: thiếu og:site_name TsuDEV`);
+  if (!/^(.+ - )?TsuDisk \| TsuMIND$/.test(title)) loi.push(`${ten}: title sai khuôn: ${title}`);
+  if (!html.includes('<meta property="og:site_name" content="TsuMIND">')) loi.push(`${ten}: thiếu og:site_name TsuMIND`);
   if (!html.includes(`<link rel="canonical" href="${SITE}/`)) loi.push(`${ten}: thiếu canonical`);
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
@@ -68,10 +68,10 @@ for (const [ten, duong] of lienKet) {
   const dich = join(dist, decodeURI(duong));
   if (!existsSync(dich) && !existsSync(join(dich, 'index.html'))) loi.push(`${ten}: liên kết nội bộ gãy: ${duong}`);
 }
-// security.txt (RFC 9116, phiếu SEC2 E4): có Contact security@tsudev.com, Canonical đúng tên miền, Policy trỏ /security/,
+// security.txt (RFC 9116, phiếu SEC2 E4): có Contact security@tsumind.com, Canonical đúng tên miền, Policy trỏ /security/,
 // Expires còn ít nhất 30 ngày và không quá 1 năm kể từ lúc build (hết hạn thì dừng deploy để đổi ngày).
 const sec = readFileSync(join(dist, '.well-known/security.txt'), 'utf8');
-if (!/^Contact: mailto:security@tsudev\.com$/m.test(sec)) loi.push('security.txt: thiếu Contact: mailto:security@tsudev.com');
+if (!/^Contact: mailto:security@tsumind\.com$/m.test(sec)) loi.push('security.txt: thiếu Contact: mailto:security@tsumind.com');
 if (!sec.split(/\r?\n/).includes(`Canonical: ${SITE}/.well-known/security.txt`)) loi.push('security.txt: Canonical sai');
 if (!sec.split(/\r?\n/).includes(`Policy: ${SITE}/security/`)) loi.push('security.txt: Policy phải trỏ /security/');
 const het = Date.parse(sec.match(/^Expires: (\S+)$/m)?.[1] ?? '');

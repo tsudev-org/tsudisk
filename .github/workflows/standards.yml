@@ -24,5 +24,8 @@ jobs:
       - name: Một cổng đăng nhập (AUTH_AND_ACCOUNT 2.1, chế độ chặn)
         run: .standards/scripts/check-central-login.sh --strict
 
+      - name: Tên thương hiệu TsuMIND (NAMING_CONVENTION 21, chế độ chặn)
+        run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
+
       - name: Đối chiếu với bộ quy ước trung tâm
         run: ./scripts/sync-standards.sh --check

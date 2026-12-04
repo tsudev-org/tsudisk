@@ -1,7 +1,7 @@
 ---
-// Khung chung: <head> theo ECOSYSTEM_IDENTITY mục 2.2, đầu trang, chân trang nối về tsudev.com (mục 4).
+// Khung chung: <head> theo ECOSYSTEM_IDENTITY mục 2.2, đầu trang, chân trang nối về tsumind.com (mục 4).
 import '../styles/fonts.css';
-// Lớp nền chung rồi lớp bản sắc `disk` (tsudev-standards v5.0.0 DESIGN_SYSTEM 1.2.1): đọc thẳng bản sao chỉ-đọc .standards/,
+// Lớp nền chung rồi lớp bản sắc `disk` (tsumind-standards v5.0.0 DESIGN_SYSTEM 1.2.1): đọc thẳng bản sao chỉ-đọc .standards/,
 // không chép mã màu vào CSS riêng.
 import '../../../.standards/tokens/tokens.css';
 import '../../../.standards/tokens/products.css';
@@ -14,7 +14,7 @@ interface Props {
   duongDan: string;    // ví dụ "/tai-ve/"
 }
 const { tieuDe, moTa, duongDan } = Astro.props;
-const title = tieuDe ? `${tieuDe} - ${SAN_PHAM} | TsuDEV` : `${SAN_PHAM} | TsuDEV`;
+const title = tieuDe ? `${tieuDe} - ${SAN_PHAM} | TsuMIND` : `${SAN_PHAM} | TsuMIND`;
 const ogTitle = tieuDe ? `${tieuDe} - ${SAN_PHAM}` : SAN_PHAM;
 const url = `${SITE}${duongDan}`;
 const nam = new Date().getFullYear();
@@ -23,8 +23,8 @@ const menu = [
   { href: '/an-toan/', ten: 'Cơ chế an toàn' },
   { href: '/quyen-rieng-tu/', ten: 'Quyền riêng tư' },
 ];
-// Ba lựa chọn như tsudev.com (phiếu 20261110-05 mục 3); public/theme.js đọc data-chon-giao-dien.
-// Icon 16px nét 1.5, cùng hình với ThemeToggle của tsudev.com; màu theo currentColor.
+// Ba lựa chọn như tsumind.com (phiếu 20261110-05 mục 3); public/theme.js đọc data-chon-giao-dien.
+// Icon 16px nét 1.5, cùng hình với ThemeToggle của tsumind.com; màu theo currentColor.
 const cheDo = [
   { ma: 'light', ten: 'Sáng', icon: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>' },
   { ma: 'dark', ten: 'Tối', icon: '<path d="M20.5 14.3A8.5 8.5 0 1 1 9.7 3.5a6.8 6.8 0 0 0 10.8 10.8Z"/>' },
@@ -51,7 +51,7 @@ const dangO = (href: string) => duongDan.startsWith(href);
     <link rel="preload" href="/fonts/montserrat-600-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/montserrat-600-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="canonical" href={url}>
-    <meta property="og:site_name" content="TsuDEV">
+    <meta property="og:site_name" content="TsuMIND">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="vi_VN">
     <meta property="og:title" content={ogTitle}>
@@ -95,22 +95,22 @@ const dangO = (href: string) => duongDan.startsWith(href);
       <div class="khung">
         <div class="chan-trang__trong">
           <div class="chan-trang__cot">
-            <a class="thuong-hieu thuong-hieu--nho" href="https://tsudev.com" target="_blank" rel="noopener noreferrer">
-              <picture><source type="image/avif" srcset="/brand/logo-tsudev-48.avif 1x, /brand/logo-tsudev-96.avif 2x, /brand/logo-tsudev-144.avif 3x"><source type="image/webp" srcset="/brand/logo-tsudev-48.webp 1x, /brand/logo-tsudev-96.webp 2x, /brand/logo-tsudev-144.webp 3x"><img src="/brand/logo-tsudev-96.webp" alt="" width="28" height="28"></picture>
-              <span>TsuDEV</span>
+            <a class="thuong-hieu thuong-hieu--nho" href="https://tsumind.com" target="_blank" rel="noopener noreferrer">
+              <picture><source type="image/avif" srcset="/brand/logo-tsumind-48.avif 1x, /brand/logo-tsumind-96.avif 2x, /brand/logo-tsumind-144.avif 3x"><source type="image/webp" srcset="/brand/logo-tsumind-48.webp 1x, /brand/logo-tsumind-96.webp 2x, /brand/logo-tsumind-144.webp 3x"><img src="/brand/logo-tsumind-96.webp" alt="" width="28" height="28"></picture>
+              <span>TsuMIND</span>
             </a>
             <p>TsuDisk là phần mềm mã nguồn mở, phát hành theo
               <a href="/ban-quyen/">giấy phép Apache 2.0</a>. Thao tác phân vùng luôn có rủi ro: hãy sao lưu dữ liệu
               quan trọng trước khi thay đổi ổ đĩa.</p>
-            <p><strong>TsuDEV</strong> là hệ sinh thái sản phẩm và công cụ phần mềm tại
-              <a href="https://tsudev.com" target="_blank" rel="noopener noreferrer">tsudev.com</a>.</p>
+            <p><strong>TsuMIND</strong> là hệ sinh thái sản phẩm và công cụ phần mềm tại
+              <a href="https://tsumind.com" target="_blank" rel="noopener noreferrer">tsumind.com</a>.</p>
           </div>
-          <nav aria-label="Hệ sinh thái TsuDEV">
+          <nav aria-label="Hệ sinh thái TsuMIND">
             <ul class="chan-trang__lien-ket">
-              <li><a href="https://tsudev.com/terms" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a></li>
-              <li><a href="https://tsudev.com/privacy" target="_blank" rel="noopener noreferrer">Chính sách riêng tư</a></li>
-              <li><a href="https://tsudev.com/apps" target="_blank" rel="noopener noreferrer">Sản phẩm khác</a></li>
-              <li><a href={UNG_HO_URL} target="_blank" rel="noopener noreferrer">Ủng hộ TsuDEV</a></li>
+              <li><a href="https://tsumind.com/terms" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a></li>
+              <li><a href="https://tsumind.com/privacy" target="_blank" rel="noopener noreferrer">Chính sách riêng tư</a></li>
+              <li><a href="https://tsumind.com/apps" target="_blank" rel="noopener noreferrer">Sản phẩm khác</a></li>
+              <li><a href={UNG_HO_URL} target="_blank" rel="noopener noreferrer">Ủng hộ TsuMIND</a></li>
             </ul>
           </nav>
           <nav aria-label="Dự án">
@@ -125,7 +125,7 @@ const dangO = (href: string) => duongDan.startsWith(href);
           </nav>
         </div>
         <div class="chan-trang__cuoi">
-          <p>© {nam} TsuDEV</p>
+          <p>© {nam} TsuMIND</p>
           <div class="giao-dien" id="giao-dien" role="radiogroup" aria-label="Giao diện" hidden>
             {cheDo.map((c) => (
               <button type="button" role="radio" aria-checked={c.ma === 'dark' ? 'true' : 'false'} tabindex={c.ma === 'dark' ? '0' : '-1'}

@@ -1,4 +1,4 @@
-# QUY ƯỚC GIAO DIỆN TOÀN PROJECT (DESIGN SYSTEM) - v4.3.0
+# QUY ƯỚC GIAO DIỆN TOÀN PROJECT (DESIGN SYSTEM) - v4.5.0
 
 > Áp dụng cho MỌI website, tool, phần mềm desktop (Electron/C#/Python/C++), app trong hệ sinh thái.
 > Nguồn giá trị duy nhất: `tokens/design-tokens.json` (lớp nền chung), `tokens/products/<id>.json` (lớp bản sắc) và
@@ -11,7 +11,7 @@
 
 ## 1. Hệ màu & chế độ nền
 
-> **Từ v5.0.0 (tsudev-standards, quyết định 21/11/2026 - chủ dự án giao agent chọn phương án): hai lớp.**
+> **Từ v5.0.0 (tsumind-standards, quyết định 21/11/2026 - chủ dự án giao agent chọn phương án): hai lớp.**
 > **Lớp nền chung** (mục 1.1) giống nhau ở mọi sản phẩm: nền đen tuyền / trắng, chữ, viền, màu trạng thái, ngưỡng
 > tương phản. **Lớp bản sắc** (mục 1.2) KHÁC nhau ở từng sản phẩm: màu nhấn lấy từ logo, kiểu bố cục, bo góc, hoạ
 > tiết, font tiêu đề. Mục tiêu: người dùng nhìn là nhận ra đang ở sản phẩm nào, mà chất lượng (độ đọc, tiếp cận,
@@ -25,7 +25,7 @@
 ### 1.1. Lớp nền chung (`tokens/design-tokens.json`)
 
 Nền đen tuyền + chữ trung tính, đã chạy thật ở tsudev.com từ v3.8.0 (`ECOSYSTEM_IDENTITY.md` mục 4.2), nay là giá trị
-chuẩn của token. Vai trò nhấn trong file này là bộ **mặc định của TsuDEV** - sản phẩm khai `data-product` thì lớp
+chuẩn của token. Vai trò nhấn trong file này là bộ **mặc định của hệ** (xanh của lớp cũ `tsudev`) - sản phẩm khai `data-product` thì lớp
 bản sắc ghi đè đúng các vai trò nhấn, KHÔNG đụng vai trò nền/chữ/trạng thái.
 
 | Vai trò | Sáng | Tối |
@@ -36,7 +36,7 @@ bản sắc ghi đè đúng các vai trò nhấn, KHÔNG đụng vai trò nền/
 | Chữ `text-primary` / `text-secondary` / `text-muted` | `#0A0A0A` / `#334155` / `#475569` | `#EDEDED` / `#B4B4B4` / `#8F8F8F` |
 | Trạng thái success / warning / danger / info | `#15803D` `#B45309` `#DC2626` `#0369A1` | `#4ADE80` `#FBBF24` `#F87171` `#38BDF8` |
 | Chữ trên nền trạng thái `on-status` | `#FFFFFF` | `#0A0A0A` |
-| **Vai trò nhấn** (lớp 1.2 ghi đè): `text-link`, `primary`, `primary-hover`, `primary-active`, `on-primary`, `focus-ring`, `accent`, `glow`, `icon-info`, `icon-nav` | xanh TsuDEV `#0868C4`... | xanh TsuDEV `#38BDF8`... |
+| **Vai trò nhấn** (lớp 1.2 ghi đè): `text-link`, `primary`, `primary-hover`, `primary-active`, `on-primary`, `focus-ring`, `accent`, `glow`, `icon-info`, `icon-nav` | xanh lớp cũ `tsudev` `#0868C4`... | xanh lớp cũ `tsudev` `#38BDF8`... |
 
 **Hai vai trò viền, đừng gộp làm một.** `border-strong` là ranh giới **trang trí**
 (đường chia khối, nét mảnh của card): không mang thông tin thao tác, WCAG không đòi
@@ -76,15 +76,16 @@ tương tác** (viền nút phụ, viền ô nhập): chính nó nói cho ngư�
 ### 1.2. Lớp bản sắc sản phẩm (`tokens/products/<id>.json`)
 
 Mỗi sản phẩm có giao diện (website, app desktop, app di động) `MUST` có đúng một tệp `tokens/products/<id>.json` ở
-repo này, theo lược đồ `tokens/products/product.schema.json`. Tệp khai năm thứ làm nên bản sắc:
+repo này, theo lược đồ `tokens/products/product.schema.json`. Tệp khai sáu thứ làm nên bản sắc:
 
 | Trường | Nội dung | Ràng buộc |
 | --- | --- | --- |
-| `seed` + `hue` + `chroma` | Màu đo từ logo (ghi ảnh nguồn, ngày đo, lý do chọn sắc độ) | Màu chính cách mọi sản phẩm khác **≥ 20° sắc độ OKLCH** và **ΔE OKLab ≥ 0.045**, ở CẢ Sáng và Tối; cách `danger` ≥ 15° |
+| `seed` + `hue` + `chroma` | Màu đo từ logo (ghi ảnh nguồn, ngày đo, lý do chọn sắc độ) | Màu chính cách mọi sản phẩm khác **≥ 20° sắc độ OKLCH** và **ΔE OKLab ≥ 0.045**, ở CẢ Sáng và Tối; cách `danger` ≥ 15°. **Vòng trầm** (ADR-0016): ở chế độ mà hai màu chính khác độ bão hoà OKLCH ≥ 0.04, chỉ cần cách ≥ 15° nhưng ΔE ≥ 0.05. Lớp đã có kế nhiệm (`supersededBy`, sắp gỡ) chỉ còn kiểm ΔE + layout/shape, không giữ chỗ trên vòng sắc độ |
 | `layout` | Kiểu bố cục chữ ký (mục 1.2.2) | Hai sản phẩm màu gần (ΔE < 0.08) `MUST` khác cả `layout` lẫn `shape` |
 | `shape` | Bộ bo góc (mục 1.2.3) | như trên |
 | `motif` | Hoạ tiết chữ ký ở hero (mục 1.2.4) | **Không** hai sản phẩm trùng hoạ tiết |
 | `fontDisplay` | Font tiêu đề h1-h3 và số liệu lớn | Chỉ trong danh sách của lược đồ (đều có bộ ký tự tiếng Việt, giấy phép OFL); thân bài luôn là `--font-family` |
+| `fontMono` | Font mã, lệnh cài, thông số, phiên bản (`--font-mono`) | `JetBrains Mono` (nền) hoặc `Chivo Mono`, cách chọn ở mục 4.1 |
 
 **Màu không chọn tay.** `node scripts/gen-product-palette.mjs <id>` sinh 10 vai trò nhấn cho hai chế độ từ `hue` và
 `chroma`: dò độ sáng OKLCH theo từng bước tới khi mọi cặp ở mục 1.1 đạt (Tối: nút sáng chữ mực đen ≥ 8:1; Sáng: nút
@@ -93,25 +94,33 @@ chủ dự án đã chốt tay (TsuMIND - `ECOSYSTEM_IDENTITY.md` mục 4.2; Tsu
 
 **Danh bạ bản sắc hiện hành** (nguồn: `tokens/products/`; mẫu màu là nút chính ở chế độ Tối / Sáng):
 
-| `data-product` | Sản phẩm | Hue | Nút chính Tối / Sáng | Bố cục | Bo góc | Hoạ tiết | Font tiêu đề |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `contact` | TsuContact | 350 | `#F182BA` / `#AB437B` | cong-cu | tron | the-xep | Nunito |
-| `compass` | La bàn | 47 | `#FF843F` / `#AE4C05` | do-luong | tron | vong-dong-tam | Montserrat |
-| `swico` | TsuSwico | 68 | `#E49324` / `#955C04` | cong-cu | sac | mach-in | Space Grotesk |
-| `trafficmonitor` | TsuTramon | 105 | `#B3A90F` / `#716A04` | trinh-dien | mem | duong-bieu-do | JetBrains Mono |
-| `sounddb` | Sound Db | 130 | `#7DB530` / `#4B7403` | do-luong | chuan | song-am | Space Grotesk |
-| `qulythuchi` | Quly Thu Chi | 160 | `#39BA81` / `#05794F` | bang-dieu-khien | mem | cot-tang-truong | Be Vietnam Pro |
-| `disk` | TsuDisk | 183 | `#24B9A8` / `#04776B` | cong-cu | chuan | khoi-phan-vung | Montserrat |
-| `cwico` | TsuCwico | 212 | `#0EB5CE` / `#087485` | trinh-dien | sac | luoi-quet | Be Vietnam Pro |
-| `tsudev` | TsuDEV (tsudev.com, cũ - kế nhiệm `tsumind`) | 233 | `#38BDF8` / `#0868C4` | cong | chuan | quang-sang | Be Vietnam Pro |
-| `tsumind` | TsuMIND (tsumind.com) | 249 | `#4DAAFF` / `#046CB6` | cong | chuan | quang-sang | Exo 2 |
-| `files` | TsuFiles | 293 | `#A970FF` / `#7C3AED` | cong-cu | mem | quy-dao | Lexend |
-| `lotus` | Lotus Share | 320 | `#E47DFB` / `#A03BB6` | trinh-dien | tron | canh-sen | Quicksand |
+| `data-product` | Sản phẩm | Hue | Nút chính Tối / Sáng | Bố cục | Bo góc | Hoạ tiết | Font tiêu đề | Font mã |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `contact` | TsuContact | 350 | `#F182BA` / `#AB437B` | cong-cu | tron | the-xep | Nunito | JetBrains Mono |
+| `compass` | La bàn | 47 | `#FF843F` / `#AE4C05` | do-luong | tron | vong-dong-tam | Montserrat | Chivo Mono |
+| `swico` | TsuSwico | 68 | `#E49324` / `#955C04` | cong-cu | sac | mach-in | Space Grotesk | Chivo Mono |
+| `trafficmonitor` | TsuTramon | 105 | `#B3A90F` / `#716A04` | trinh-dien | mem | duong-bieu-do | JetBrains Mono | JetBrains Mono |
+| `sounddb` | Sound Db | 130 | `#7DB530` / `#4B7403` | do-luong | chuan | song-am | Space Grotesk | Chivo Mono |
+| `qulythuchi` | Quly Thu Chi | 160 | `#39BA81` / `#05794F` | bang-dieu-khien | mem | cot-tang-truong | Be Vietnam Pro | JetBrains Mono |
+| `disk` | TsuDisk | 183 | `#24B9A8` / `#04776B` | cong-cu | chuan | khoi-phan-vung | Montserrat | Chivo Mono |
+| `cwico` | TsuCwico | 212 | `#0EB5CE` / `#087485` | trinh-dien | sac | luoi-quet | Be Vietnam Pro | JetBrains Mono |
+| `tsudev` | TsuDEV (tsudev.com, cũ - kế nhiệm `tsumind`) | 233 | `#38BDF8` / `#0868C4` | cong | chuan | quang-sang | Be Vietnam Pro | JetBrains Mono |
+| `tsumind` | TsuMIND (tsumind.com) | 249 | `#4DAAFF` / `#046CB6` | cong | chuan | quang-sang | Exo 2 | Chivo Mono |
+| `guard` | Tsu Guard | 273 | `#8BA0FE` / `#4E5ECC` | cong-cu | sac | cham-luoi | Be Vietnam Pro | Chivo Mono |
+| `files` | TsuFiles | 293 | `#A970FF` / `#7C3AED` | cong-cu | mem | quy-dao | Lexend | Chivo Mono |
+| `tmylink` | Tsu Tmy LINK | 87 | `#B6A47B` / `#786740` | tai-lieu | chuan | song-cheo | Inter | Chivo Mono |
+| `lotus` | Lotus Share | 320 | `#E47DFB` / `#A03BB6` | trinh-dien | tron | canh-sen | Quicksand | JetBrains Mono |
 
 Chọn sắc độ khi logo không tự quyết được (ghi trong `seed.note` của từng tệp): TsuContact (bạc hà trùng TsuDisk),
-TsuTramon (id `trafficmonitor`, dùng chung logo cú TsuDEV), TsuSwico (logo đơn sắc), La bàn (vòng xanh hoàng gia cách xanh TsuDEV 10°
+TsuTramon (id `trafficmonitor`, dùng chung logo cú TsuMIND), TsuSwico (logo đơn sắc), La bàn (vòng xanh hoàng gia cách xanh lớp cũ `tsudev` 10°
 ở chế độ Sáng - lấy cam của kim la bàn), Lotus Share (trước 21/11/2026 dùng chung `#A970FF` với TsuFiles - lấy tím ngả
-hồng của cánh sen).
+hồng của cánh sen), Tsu Guard (ô nền logo xanh lam 249,5° trùng TsuMIND - lệch về chàm 273°, khoảng trống
+duy nhất giữa TsuMIND và TsuFiles; logo giữ màu gốc), Tsu Tmy LINK (chưa có logo; vòng sắc độ đậm đã kín - mọi khoảng trống
+còn lại < 20° - nên là sản phẩm đầu tiên ở vòng trầm, đồng thau trầm C 0.06 giữa TsuSwico và TsuTramon).
+
+**Hai vòng màu (ADR-0016, 03/12/2026).** Vòng đậm (C ≥ 0.10, 13 sản phẩm, cách nhau ≥ 20°) đã kín. Sản phẩm mới vào **vòng
+trầm** (C 0.05-0.07): đứng giữa hai sản phẩm vòng đậm, cách mỗi bên ≥ 15° với ΔE ≥ 0.05; hai sản phẩm cùng vòng trầm vẫn cần
+≥ 20°. Màu trầm sinh bằng cùng `gen-product-palette.mjs` nên vẫn đạt mọi cặp WCAG mục 1.1.
 
 #### 1.2.1. Cách dùng ở repo sản phẩm
 
@@ -120,7 +129,7 @@ hồng của cánh sen).
 - Desktop/di động: đọc `.standards/tokens/products/<id>.json` lúc build (mục 7) và gộp đè lên `color.light`/`color.dark`.
 - Thêm sản phẩm mới hoặc đổi màu: PR vào repo này (tệp JSON + chạy `gen-product-palette.mjs` + `build-tokens.mjs`),
   cổng kiểm xanh rồi mới sync xuống. `MUST NOT` ghi đè vai trò nhấn tại chỗ ở repo con.
-- Khối liên kết về hệ sinh thái (chân trang có logo TsuMIND, thẻ trên tsudev.com/apps) giữ nhận diện TsuMIND, không
+- Khối liên kết về hệ sinh thái (chân trang có logo TsuMIND, thẻ trên tsumind.com/apps) giữ nhận diện TsuMIND, không
   đổi theo sản phẩm.
 
 #### 1.2.2. Kiểu bố cục chữ ký (`layout`)
@@ -130,7 +139,7 @@ vẫn theo `ECOSYSTEM_IDENTITY.md` mục 4 - bố cục chữ ký chỉ quyết 
 
 | Giá trị | Bố cục | Hợp với |
 | --- | --- | --- |
-| `cong` | Hero ngắn rồi tới thẳng sản phẩm; lưới thẻ danh mục nhiều cột ở đầu trang danh bạ (vd. `/apps`) hoặc ngay dưới hero | Cổng tập hợp nhiều sản phẩm (tsudev.com) |
+| `cong` | Hero ngắn rồi tới thẳng sản phẩm; lưới thẻ danh mục nhiều cột ở đầu trang danh bạ (vd. `/apps`) hoặc ngay dưới hero | Cổng tập hợp nhiều sản phẩm (tsumind.com) |
 | `trinh-dien` | Hero hai cột (chữ trái, ảnh chụp app lớn tràn phải) + khối tính năng dạng bento | App cần cho xem giao diện trước khi tải |
 | `cong-cu` | Vùng thao tác chính (kéo thả, chọn tệp, nút chạy) ngay màn đầu, căn giữa; giới thiệu nằm dưới | Công cụ làm một việc |
 | `bang-dieu-khien` | Thanh bên trái cố định + vùng làm việc + thẻ số liệu trên cùng | App dữ liệu dùng hằng ngày |
@@ -156,7 +165,7 @@ Một hoạ tiết **tĩnh** (không chuyển động) ở nền hero và ảnh 
 `quang-sang` quầng sáng đỉnh trang · `luoi-quet` vạch quét ngang · `mach-in` đường mạch in · `the-xep` thẻ xếp chồng
 lệch · `quy-dao` vòng quỹ đạo · `canh-sen` cánh sen nối điểm · `duong-bieu-do` đường biểu đồ lưu lượng ·
 `cot-tang-truong` cột tăng dần · `khoi-phan-vung` thanh chia phân vùng · `song-am` sóng âm · `vong-dong-tam` vòng
-đồng tâm · `cham-luoi` lưới chấm · `song-cheo` sọc chéo (hai giá trị cuối còn trống cho sản phẩm mới).
+đồng tâm · `cham-luoi` lưới chấm (Tsu Guard) · `song-cheo` sọc chéo (Tsu Tmy LINK). Danh mục đã dùng hết: sản phẩm mới thêm giá trị vào lược đồ + mục này trong cùng PR.
 
 ### 1.3. Chủ đề Pro (`tokens/pro-themes.json`) - quyền lợi Q2
 
@@ -252,13 +261,13 @@ Mọi website và app trong hệ sinh thái TsuMIND dùng cùng một khung đ�
 
 ## 4. Typography (chuẩn tiếng Việt, chống mỏi mắt)
 
-- Font thống nhất: **Inter** (hỗ trợ đầy đủ dấu tiếng Việt), fallback: `'SF Pro Text', 'Segoe UI', 'Roboto', system-ui, sans-serif`. Font code: `JetBrains Mono` → `Cascadia Code` → `Consolas`.
+- Font thống nhất: **Inter** (hỗ trợ đầy đủ dấu tiếng Việt), fallback: `'SF Pro Text', 'Segoe UI', 'Roboto', system-ui, sans-serif`. Font code (`--font-mono`): theo `fontMono` của sản phẩm (mục 4.1), nền `JetBrains Mono` → `Cascadia Code` → `Consolas`.
 - Body text: Desktop Tools **14-15px**, Web **15-16px**. Không bao giờ nhỏ hơn 12px (kể cả caption).
 - Line-height: heading `1.3`, body `1.55`, văn bản dài `1.6`.
 - Thang cỡ chữ: 12 / 13 / 14 / 15 / 16 / 18(H4) / 20(H3) / 24(H2) / 30(H1).
 - Weight: 400 body, 500 label/menu, 600 heading & button, 700 chỉ dùng nhấn mạnh số liệu. Không dùng weight 300 (mảnh, khó đọc tiếng Việt có dấu).
 - Không dùng ALL CAPS cho tiếng Việt có dấu ở đoạn dài; chỉ cho nhãn ngắn ≤ 2 từ với letter-spacing `0.04em`.
-- **Nạp font trên web (v6.0.0, bài học tsudev.com 25/11/2026)**: font tự host `MUST` có subset `vietnamese`; 2-4 tệp
+- **Nạp font trên web (v6.0.0, bài học tsumind.com 25/11/2026)**: font tự host `MUST` có subset `vietnamese`; 2-4 tệp
   woff2 của màn đầu (nét thường + đậm, subset `latin` + `vietnamese`) `SHOULD` được `<link rel="preload" as="font"
   crossorigin>`; `@font-face` dự phòng `SHOULD` có `size-adjust`/`ascent-override`/`descent-override` ĐO THẬT theo
   từng nhóm độ đậm (Be Vietnam Pro so với Arial: 105,4% nét 400-500, 102,4% nét 600-700; ascent 94,9%/97,7%, descent
@@ -269,6 +278,28 @@ Mọi website và app trong hệ sinh thái TsuMIND dùng cùng một khung đ�
 **Định dạng ngày giờ (bắt buộc toàn hệ thống):**
 - Ngày: `DD/MM/YYYY` hiển thị dạng **số**, ví dụ `01/02/2027`. **Tuyệt đối không** in ra giao diện chuỗi chữ kiểu `dd/mm/yyyy`.
 - Ngày giờ: `HH:mm DD/MM/YYYY`, ví dụ `14:30 19/08/2026`. Placeholder input ngày dùng ví dụ số thật: `VD: 01/02/2027`.
+
+### 4.1. Phông mã theo sản phẩm (`fontMono`, v4.4.0, chủ dự án chốt 03/12/2026)
+
+Phông mã hiện ở lệnh cài (`winget`/`scoop`), terminal, thông số, phiên bản, mã băm - trên website sản phẩm đó là chữ
+người dùng chép nhiều nhất. Hai giá trị:
+
+| `fontMono` | Đặc điểm | Dùng cho |
+| --- | --- | --- |
+| `Chivo Mono` | Số 0 **trơn** (không gạch/chấm), nét grotesque gọn, chữ thường rộng; subset `vietnamese` | Website chính `tsumind.com` (`MUST`) và sản phẩm phần mềm/công cụ có font tiêu đề hình học/grotesque (Exo 2, Montserrat, Space Grotesk, Lexend) hoặc nội dung chính là terminal/lệnh |
+| `JetBrains Mono` | Giá trị nền; số 0 có chấm, nét kỹ thuật | Sản phẩm có font tiêu đề mềm/nhân văn (Nunito, Quicksand, Be Vietnam Pro) và sản phẩm đã dùng JetBrains Mono làm font tiêu đề (một họ, không trộn hai phông mono) |
+
+- Chọn trong PR thêm/sửa `tokens/products/<id>.json`; ghi lý do khi lệch bảng trên (vd. Tsu Guard: tiêu đề Be Vietnam Pro
+  nhưng màn đầu là terminal ⇒ `Chivo Mono`). Phông mã là MỘT nét của bản sắc - bản sắc riêng vẫn do màu, bố cục, bo góc,
+  hoạ tiết, font tiêu đề quyết (mục 1.2), không sản phẩm nào chỉ khác nhau ở phông mã.
+- `tokens/products.css` ghi đè `--font-mono` khi `fontMono` khác nền; CSS riêng `MUST` dùng `var(--font-mono)`, không
+  ghi tên phông.
+- Web tự host (mục 4 "Nạp font"): Chivo Mono là phông biến thiên, một tệp mỗi subset - chép
+  `chivo-mono-400-700-{latin,latin-ext,vietnamese}.woff2` từ website chính (`apps/frontend-main/public/fonts/` repo
+  `tsumind-org/tsumind`) hoặc website Tsu Guard (`website/public/fonts/`, kèm `OFL-ChivoMono.txt` - `MUST` kèm giấy phép).
+  `MUST` có subset `vietnamese` - thiếu thì phông hệ thống dự phòng vỡ dấu ("xử lý", bài học KN8 Tsu Guard). Chỉ
+  preload khi phông mã nằm ở màn đầu (hero có lệnh cài/terminal).
+- App desktop/di động: theo cùng giá trị khi app có vùng mã/terminal; không bắt buộc nhúng nếu app chỉ hiện phiên bản.
 
 ## 5. Chuẩn hóa Component (Web + Desktop dùng chung)
 

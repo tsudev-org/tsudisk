@@ -56,7 +56,7 @@ public sealed class EcdsaDpopKey : IDpopKey
 
 /// <summary>
 /// Dung bang chung DPoP (RFC 9449 muc 4.2) va thumbprint khoa (RFC 7638) - tu viet bang BCL nhu
-/// <see cref="EntitlementVerifier"/>, khong them thu vien JWT. Hop dong phia may chu: tsudev ADR-0004 muc 6
+/// <see cref="EntitlementVerifier"/>, khong them thu vien JWT. Hop dong phia may chu: tsumind ADR-0004 muc 6
 /// (<c>typ</c> dpop+jwt, ES256, <c>jwk</c> P-256 cong khai, <c>htm</c>, <c>htu</c>, <c>iat</c> ±60 giay, <c>jti</c> mot lan,
 /// <c>ath</c>).
 /// </summary>

@@ -1,4 +1,4 @@
-// Nang `latest` cua mot kenh phat hanh tren ban ke phien ban tsudev.com (ADR-0012 muc 12, APP_INTEGRITY 2.1).
+// Nang `latest` cua mot kenh phat hanh tren ban ke phien ban tsumind.com (ADR-0012 muc 12, APP_INTEGRITY 2.1).
 // Dung chung cho job `nang-latest` cua release.yml (kenh github) va workflow kenh-phat-hanh.yml (github/winget/scoop).
 //
 //   TSU_VERSIONS_TOKEN=... node packaging/tools/raise-latest.mjs --channel github|winget|scoop --version 26.11.2601 \
@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const ENDPOINT = 'https://tsudev.com/api/versions/raise';
+export const ENDPOINT = 'https://tsumind.com/api/versions/raise';
 export const VERSION_RE = /^[0-9]{2}\.[1-9][0-9]?\.[0-3][0-9][0-9]{2}$/;
 export const CHANNELS = ['github', 'winget', 'scoop'];
 const SCOOP_BUCKET = 'tsumind-org/scoop-bucket';

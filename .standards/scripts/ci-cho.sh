@@ -19,6 +19,11 @@
 #      MỘT lần cho SHA đó với mọi workflow có cả `workflow_dispatch:` và `pull_request` (đo 03/12/2026: dispatch đi qua API,
 #      không qua hàng đợi webhook, tạo run ngay cả lúc Actions `major_outage`; run gắn SHA đầu nhánh nên ruleset tính).
 #      Đặt CI_CHO_WORKFLOWS="ci.yml security.yml" để chỉ định tay.
+#   2b. Có check mà không check nào đang chạy CHƯA đủ để kết luận XANH (phiếu LO-0002 tsulink 04/12/2026: workflow CodeQL xong trong khi
+#      workflow CI 10 job chưa tạo check-run nào ⇒ báo XANH sớm). Chỉ kết luận khi ĐỦ: (a) không còn workflow run `queued`/`in_progress`/
+#      `pending`/`requested` gắn SHA (`actions/runs?head_sha=` - chỉ dùng để CHẶN, không để xác nhận; API lỗi ⇒ bỏ qua lớp này);
+#      (b) xanh ổn định qua 2 nhịp liên tiếp với cùng số check; (c) đích là PR ⇒ đủ check bắt buộc của ruleset nhánh đích, thiếu thì
+#      chờ thêm tới TRE giây (workflow xếp hàng chậm) rồi mới kết luận thiếu (mã 5).
 #   3. Kết luận theo check-run MỚI NHẤT theo tên (như ruleset xét): chạy lại job trên cùng SHA hay run trùng (dispatch + sự kiện PR tới
 #      trễ) không làm đếm đôi, check đỏ cũ đã chạy lại xanh không bị tính (phiếu KN4 03/12/2026).
 #   4. Đã dispatch cho SHA đó ⇒ sau khi xanh chờ thêm CI_CHO_SAU_KICH giây (mặc định 300) cho run trễ của sự kiện PR (đo 03/12: trễ
@@ -31,14 +36,17 @@
 #           (thường do workflow thiếu `workflow_dispatch` nên không tự kích được - GIT_WORKFLOW 4.6).
 # CẤM (script không bao giờ làm, agent cũng không): commit rỗng, đóng/mở PR lặp, `gh pr merge --admin`, thêm `bypass_actors`, tắt check
 # bắt buộc, nhờ phiên khác duyệt/gộp hộ.
-# Token: GH_TOKEN có sẵn thì dùng; không thì `gh auth token --user $GH_USER` (mặc định tsudev-tsudev) - không bao giờ in token.
+# Token: GH_TOKEN có sẵn thì dùng; không thì `gh auth token --user $GH_USER` (mặc định tsumind-tsudev; nhãn `tsudev-tsudev` nay là tài khoản `cam` - ADR-0002, 13.0.1) - không bao giờ in token.
 set -euo pipefail
 
 HAN_CHO="${HAN_CHO:-5400}"
 NHIP="${NHIP:-60}"
 TRE="${TRE:-600}"
 SAU_KICH="${CI_CHO_SAU_KICH:-300}"
-GH_USER="${GH_USER:-tsudev-tsudev}"
+GH_USER="${GH_USER:-tsumind-tsudev}"
+for _v in HAN_CHO TRE SAU_KICH; do # số học bash chỉ nhận số nguyên: giá trị lẻ làm so sánh trần luôn sai ⇒ treo
+  [[ "${!_v}" =~ ^[0-9]+$ ]] || { echo "ci-cho: $_v phải là số giây nguyên (được '${!_v}')" >&2; exit 4; }
+done
 KICH=1
 TAT_CA=0
 DICH=()
@@ -59,8 +67,18 @@ if [[ -z "${GH_TOKEN:-}" ]]; then
 fi
 [[ -n "$GH_TOKEN" ]] || { echo "ci-cho: không lấy được token gh" >&2; exit 4; }
 export GH_TOKEN
-REPO="${REPO:-$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null || true)}"
-[[ -n "$REPO" ]] || { echo "ci-cho: không xác định được REPO (đặt REPO=org/ten)" >&2; exit 4; }
+# Repo đích: REPO > remote `origin` > `gh repo view`. KHÔNG dựa vào mặc định của gh trước: ở hard fork có remote `upstream`
+# mà chưa `gh repo set-default`, `gh repo view` trả repo upstream (phiếu LO1 tsufiles 03/12/2026).
+repo_tu_url() { # git@github.com:o/r.git | https://github.com/o/r(.git) | ssh://git@github.com/o/r ⇒ o/r
+  local u="${1%.git}"; u="${u%/}"
+  [[ "$u" =~ github\.com[:/]([^/]+)/([^/]+)$ ]] && echo "${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
+  return 0
+}
+if [[ -z "${REPO:-}" ]]; then
+  REPO="$(repo_tu_url "$(git remote get-url origin 2>/dev/null || true)")"
+  [[ -n "$REPO" ]] || REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null || true)"
+fi
+[[ "$REPO" =~ ^[^/[:space:]]+/[^/[:space:]]+$ ]] || { echo "ci-cho: không xác định được REPO (đặt REPO=org/ten)" >&2; exit 4; }
 
 if (( TAT_CA )); then
   toi=$(gh api user --jq .login)
@@ -121,6 +139,14 @@ tom_tat() { # tom_tat <sha> ⇒ "tổng chưa_xong đỏ" của check-run github
     | \"\\(\$r | length) \\([\$r[] | select(.status != \"completed\")] | length) \\([\$r[] | select($DO)] | length)\"" 2>/dev/null || echo "0 0 0"
 }
 
+run_dang_chay() { # run_dang_chay <sha> ⇒ số workflow run gắn SHA còn xếp hàng/đang chạy (lỗi API ⇒ 0: lớp này chỉ chặn, không xác nhận)
+  local n
+  n=$(gh api "repos/$REPO/actions/runs?head_sha=$1&per_page=100" --jq '[.workflow_runs[]
+        | select(.status == "queued" or .status == "in_progress" or .status == "pending" or .status == "requested")] | length' 2>/dev/null) || n=0
+  [[ "$n" =~ ^[0-9]+$ ]] || n=0
+  echo "$n"
+}
+
 thieu_bat_buoc() { # thieu_bat_buoc <sha> <base>: in tên check bắt buộc của ruleset nhánh base chưa có check-run (mọi app) hay commit status trên SHA
   local can co
   # Hai nguồn: ruleset (rules/branches) + bảo vệ nhánh cổ điển (branches/<base>/protection - cần quyền admin, thiếu quyền thì bỏ qua).
@@ -150,7 +176,7 @@ in_loi() { # in_loi <sha>: tên job đỏ (mới nhất theo tên) + dòng lỗi
 }
 
 echo "ci-cho: $REPO, đích: ${DICH[*]} (trần ${HAN_CHO}s, tự dispatch sau ${TRE}s: $([[ $KICH == 1 ]] && echo có || echo không))"
-declare -A THAY_LUC=() DA_KICH=() DA_DISPATCH=() XANH_LUC=() DA_BAO_TRE=() KQ=()
+declare -A THAY_LUC=() DA_KICH=() DA_DISPATCH=() XANH_LUC=() DA_BAO_TRE=() KQ=() XANH_TONG=() DA_BAO_RUN=() THIEU_LUC=() DA_BAO_THIEU=()
 bat_dau=$SECONDS
 da_bao=0
 while :; do
@@ -159,9 +185,25 @@ while :; do
   khong_run=0
   for d in "${DICH[@]}"; do
     read -r sha nhanh base < <(giai "$d")
-    [[ -n "${sha:-}" ]] || { echo "ci-cho: không giải được đích $d" >&2; exit 4; }
-    read -r tong chua do < <(tom_tat "$sha")
+    # gh api 404 kèm --jq vẫn in "  -" (null + " ") ⇒ sha = "-": trước đây đi tiếp và thoát 1 như "đỏ" (phiếu LO1).
+    if [[ ! "${sha:-}" =~ ^[[:alnum:]]{4,64}$ || "$sha" == null ]]; then # đích không tồn tại/không đọc được = lỗi dùng (mã 4)
+      if [[ "$d" =~ ^[0-9]+$ ]]; then
+        echo "ci-cho: không thấy PR $d ở $REPO (repo fork? đặt REPO=org/ten hoặc \`gh repo set-default\`)" >&2
+      else echo "ci-cho: không giải được đích $d" >&2; fi
+      exit 4
+    fi
+    read -r tong chua so_do < <(tom_tat "$sha")
     if (( tong > 0 && chua == 0 )); then
+      dang=$(run_dang_chay "$sha")
+      if (( dang > 0 )); then # (a) LO-0002: workflow khác còn xếp hàng/đang chạy, chưa có check-run
+        XANH_TONG[$sha]=""
+        [[ -n "${DA_BAO_RUN[$sha]:-}" ]] || { DA_BAO_RUN[$sha]=1; echo "ci-cho: $d ($tong check xanh) còn $dang workflow run chưa xong - chờ tiếp"; }
+        continue
+      fi
+      if [[ "${XANH_TONG[$sha]:-}" != "$tong" ]]; then # (b) xanh phải ổn định 2 nhịp liên tiếp, cùng số check
+        XANH_TONG[$sha]=$tong
+        continue
+      fi
       if [[ -n "${DA_DISPATCH[$sha]:-}" ]]; then # chờ run trễ của sự kiện PR sau dispatch
         : "${XANH_LUC[$sha]:=$SECONDS}"
         if (( SECONDS - XANH_LUC[$sha] < SAU_KICH )); then
@@ -169,7 +211,17 @@ while :; do
           continue
         fi
       fi
-      KQ[$d]="$sha $tong $do ${base:--}"
+      if [[ "${base:--}" != - ]]; then # (c) PR: check bắt buộc của ruleset chưa có ⇒ chờ thêm tới TRE giây
+        thieu=$(thieu_bat_buoc "$sha" "$base")
+        if [[ -n "$thieu" ]]; then
+          : "${THIEU_LUC[$sha]:=$SECONDS}"
+          if (( SECONDS - THIEU_LUC[$sha] < TRE )); then
+            [[ -n "${DA_BAO_THIEU[$sha]:-}" ]] || { DA_BAO_THIEU[$sha]=1; echo "ci-cho: $d xanh $tong check nhưng ruleset '$base' còn đòi: $(paste -sd, <<<"$thieu") - chờ thêm ${TRE}s"; }
+            continue
+          fi
+        fi
+      fi
+      KQ[$d]="$sha $tong $so_do ${base:--}"
       xong=$((xong + 1))
       continue
     fi
@@ -214,8 +266,8 @@ done
 
 ma=0
 for d in "${DICH[@]}"; do
-  read -r sha tong do base <<<"${KQ[$d]}"
-  if (( do == 0 )); then
+  read -r sha tong so_do base <<<"${KQ[$d]}"
+  if (( so_do == 0 )); then
     thieu=""
     [[ "$base" == - ]] || thieu=$(thieu_bat_buoc "$sha" "$base")
     if [[ -n "$thieu" ]]; then
@@ -231,7 +283,7 @@ for d in "${DICH[@]}"; do
       fi
     fi
   else
-    echo "ci-cho: ĐỎ $d (${sha:0:12}) - $do/$tong check hỏng:"
+    echo "ci-cho: ĐỎ $d (${sha:0:12}) - $so_do/$tong check hỏng:"
     in_loi "$sha"
     ma=1
   fi

@@ -30,7 +30,7 @@ public sealed record UpdateRequiredResponse(string? Latest, Uri? Url);
 /// </summary>
 public sealed class ProHttp(HttpClient http, ProEndpoints endpoints, string clientId, string? appHeader = null)
 {
-    /// <summary>Gan <see cref="ProContract.AppHeader"/> (neu co) vao moi luot goi tsudev.com.</summary>
+    /// <summary>Gan <see cref="ProContract.AppHeader"/> (neu co) vao moi luot goi tsumind.com.</summary>
     private HttpRequestMessage Request(HttpMethod method, Uri uri, HttpContent? body = null)
     {
         var req = new HttpRequestMessage(method, uri) { Content = body };
@@ -87,7 +87,7 @@ public sealed class ProHttp(HttpClient http, ProEndpoints endpoints, string clie
     /// <summary>Do lech dong ho may nay so voi may chu, hoc tu header <c>Date</c> khi bang chung bi tu choi.</summary>
     private TimeSpan _serverSkew;
 
-    /// <summary>Lech qua muc nay moi coi la "sai gio" (may chu cho ±60 giay, ADR-0004 tsudev muc 6).</summary>
+    /// <summary>Lech qua muc nay moi coi la "sai gio" (may chu cho ±60 giay, ADR-0004 tsumind muc 6).</summary>
     internal static readonly TimeSpan SkewTolerance = TimeSpan.FromSeconds(30);
 
     /// <summary>

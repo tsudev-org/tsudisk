@@ -256,13 +256,16 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 
 ## Phase TM7a - Đổi tên hiển thị + mã TsuDEV -> TsuMIND (phiếu TM7 B0-B7)
 
-- [ ] B1 kiểm kê `NAMING_LEGACY=full .standards/scripts/check-naming.sh` (dán số vào PR); B2 `allowlist-legacy.txt`.
-- [ ] B3 chuỗi hiển thị (README, website, GUI vi/en, CLI, PRIVACY, tài liệu) `TsuDEV` -> `TsuMIND`; CHANGELOG mục cũ giữ.
-- [ ] B4 định danh mã `TsuDev*`/`tsudev*` -> `TsuMind*`/`tsumind*` (không đổi thư mục dữ liệu - để TM7b).
-- [ ] B5 logo/favicon/OG theo `.standards/assets/brand/tsumind/`, giữ màu nhấn `disk`.
-- [ ] B7 thêm `NAMING_LEGACY=full NAMING_STRICT=1 check-naming.sh` vào CI sau khi B3-B5 xong.
+- [x] B1 kiểm kê `NAMING_LEGACY=full .standards/scripts/check-naming.sh` (dán số vào PR); B2 `allowlist-legacy.txt`.
+- [x] B3 chuỗi hiển thị (README, website, GUI vi/en, CLI, PRIVACY, tài liệu) `TsuDEV` -> `TsuMIND`; CHANGELOG mục cũ giữ.
+- [x] B4 định danh mã `TsuDev*`/`tsudev*` -> `TsuMind*`/`tsumind*` (không đổi thư mục dữ liệu - để TM7b).
+- [x] B5 logo/favicon/OG theo `.standards/assets/brand/tsumind/`, giữ màu nhấn `disk`.
+- [x] B7 thêm `NAMING_LEGACY=full NAMING_STRICT=1 check-naming.sh` vào CI sau khi B3-B5 xong.
 
 **Nghiệm thu**: build + 637+ test xanh, `check-naming` STRICT thoát 0, ảnh GUI/website có chữ TsuMIND, PR `chore(brand)` riêng.
+
+Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và chặn trong CI. Tên cũ còn giữ khai theo nội dung ở
+`allowlist-legacy.txt` (B8, B10, hợp đồng chung, host cũ tới TM11, bản quyền).
 
 ## Phase TM7b - Định danh, tên miền, gói (phiếu TM7 B8-B10, DL1, TMD1)
 

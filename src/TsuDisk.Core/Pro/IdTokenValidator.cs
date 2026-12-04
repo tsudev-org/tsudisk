@@ -13,13 +13,13 @@ public sealed record IdTokenCheck(string? Subject, string? Error)
 
 /// <summary>
 /// Kiem id_token (OIDC Core 3.1.3.7) bang ECDsa cua BCL, cung tinh than <see cref="EntitlementVerifier"/>:
-/// CHI <c>alg</c> = ES256 (tsudev.com chi ky ES256 - discovery <c>id_token_signing_alg_values_supported</c>),
+/// CHI <c>alg</c> = ES256 (tsumind.com chi ky ES256 - discovery <c>id_token_signing_alg_values_supported</c>),
 /// khoa theo <c>kid</c> tu JWKS, <c>iss</c>, <c>aud</c> = client_id (mang nhieu phan tu ⇒ <c>azp</c> phai
 /// = client_id), <c>exp</c>, <c>iat</c> khong o tuong lai, <c>nonce</c> dung luot nay.
 /// </summary>
 public static class IdTokenValidator
 {
-    /// <summary>Lech dong ho chap nhan duoc giua may khach va tsudev.com.</summary>
+    /// <summary>Lech dong ho chap nhan duoc giua may khach va tsumind.com.</summary>
     public static readonly TimeSpan ClockSkew = TimeSpan.FromMinutes(5);
 
     public static IdTokenCheck Validate(string? idToken, JwksKeySet keys, string clientId, string nonce,

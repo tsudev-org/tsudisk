@@ -38,12 +38,16 @@ Branch protection cổ điển (nếu repo còn dùng) `required_approving_revie
 ### 2.2. Ai duyệt
 
 1. PR tác giả vai trò `agent` (`tsumind-tsudev`): tài khoản `nguoi-duyet` Approve trong ĐÚNG rào chắn ADR-0005 mục 2.2 (check xanh, đọc
-   toàn diff, `kiem-tai-khoan-may.sh` OK, `--tep-nhay-cam` thoát 0). Sau đó tài khoản agent gộp (ADR-0002 mục 2, 6 giữ nguyên).
+   toàn diff, `kiem-tai-khoan-may.sh` OK, `--tep-nhay-cam` thoát 0). Sau đó tài khoản agent gộp (ADR-0002 mục 2.6 giữ nguyên).
 2. PR chạm tệp nhạy cảm (ADR-0005 mục 2.3: workflow, cổng, CODEOWNERS/ruleset, bản quyền, phát hành/ký/updater/deploy, kênh ủng hộ) hoặc
    làm yếu bảo mật: chủ dự án tự duyệt trên web/GitHub Mobile.
 3. PR Dependabot (thay ADR-0004 mục 2.3): bản vá/minor đủ rào chắn ADR-0004 ⇒ agent **gom vào MỘT PR của máy** (`git cherry-pick -x` từng
    commit bot, chạy một vòng CI), PR đó đi luồng (1); PR bot đóng kèm liên kết. MAJOR ⇒ PR nâng cấp riêng (luồng 1 hoặc 2).
-4. PR tài khoản ngoài máy (người ngoài, bot khác): giữ ADR-0002 mục 5 - thống kê, báo chủ dự án, không Approve.
+4. PR tài khoản ngoài máy (người ngoài, bot khác): giữ ADR-0002 mục 2.5 - thống kê, báo chủ dự án, không Approve.
+5. **Bổ sung 03/12/2026 (phiếu HD3, chủ dự án ủy quyền)**: "tài khoản trên máy" và "PR của máy" đo bằng `kiem-tai-khoan-may.sh` +
+   `--pr <n>` (tác giả PR vai trò `agent`, mọi commit có tác giả + committer là tài khoản trên máy). Luồng 1 là ủy quyền thường trực:
+   agent tự làm trọn PR → CI → Approve → gộp → deploy, không hỏi lại. Luồng 4 báo chủ dự án **NGAY** (không đợi cuối phiên) kèm gợi ý
+   theo mẫu `AGENT_PROTOCOL.md` 6.3.1 điểm 5. Điểm 2 (tệp nhạy cảm do chủ dự án duyệt) GIỮ NGUYÊN - phương án A của phiếu HD3.
 
 ### 2.3. Cấm (giữ nguyên + bổ sung)
 
@@ -61,12 +65,15 @@ Branch protection cổ điển (nếu repo còn dùng) `required_approving_revie
 ### 2.5. Lộ trình áp
 
 1. **Thí điểm** `tsumind-org/tsumind-standards` ngay sau khi PR chứa ADR này được gộp: phiên điều phối áp ruleset mẫu bằng tài khoản admin
-   (`GH_TOKEN=$(gh auth token --user tsudev-tsudev) gh api -X PUT repos/<r>/rulesets/<id> --input <json>`), gỡ bypass `DeployKey`,
+   (`GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh api -X PUT repos/<r>/rulesets/<id> --input <json>`), gỡ bypass `DeployKey`,
    đo bằng `scripts/gh-ra-quet.sh` (dòng "Ruleset": số người duyệt 1, bypass 0).
 2. **Từng repo** qua phiếu con `20261203-RQ1-<repo>` mục 6: agent repo kiểm điều kiện 2.4 và đường gộp PR đang mở, báo về; phiên điều phối
    áp ruleset (thao tác cấu hình là hướng siết, nên làm một lần cho cả hệ - agent repo con KHÔNG tự sửa ruleset), ghi
    `logs/RQ1_TRACKER.md`.
 3. Repo chưa báo sau 48 giờ ⇒ phiên điều phối vẫn áp (quyết định của chủ dự án là bắt buộc), ghi lý do trong tracker.
+4. **Sửa theo ADR-0014 2.3 điểm 4 (03/12/2026)**: ruleset thuộc nhóm DỪNG - hook `quyen-guard.py` chặn agent ghi ruleset. Ở điểm 1-3,
+   "phiên điều phối áp" nghĩa là phiên điều phối soạn JSON (ảnh chụp trước + bản mới) và dòng `! GH_TOKEN=... gh api -X PUT ...`, chủ dự án
+   chạy; phiên điều phối đối chiếu sau bằng `gh-ra-quet.sh` và ghi tracker.
 
 ### 2.6. Bảo mật chi phí 0 (MUST)
 

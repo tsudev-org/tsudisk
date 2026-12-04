@@ -1,17 +1,17 @@
 namespace TsuDisk.Core.Pro;
 
 /// <summary>
-/// Dinh danh chung cua TsuDEV Pro - chep NGUYEN VAN tu .standards/docs/PRODUCT_POLICY.md
+/// Dinh danh chung cua TsuMIND Pro - chep NGUYEN VAN tu .standards/docs/PRODUCT_POLICY.md
 /// muc 7.4 va AUTH_AND_ACCOUNT.md muc 14.3. MUST NOT tu dat khac (ADR-0007).
 /// </summary>
 public static class ProContract
 {
-    public const string Issuer = "https://tsudev.com/oidc";
-    public const string JwksUrl = "https://tsudev.com/oidc/jwks";
-    public const string EntitlementsUrl = "https://tsudev.com/api/me/entitlements";
+    public const string Issuer = "https://tsumind.com/oidc";
+    public const string JwksUrl = "https://tsumind.com/oidc/jwks";
+    public const string EntitlementsUrl = "https://tsumind.com/api/me/entitlements";
 
     /// <summary>
-    /// Client OIDC native cua TsuDisk tren tsudev.com - da dang ky 22/11/2026 (phieu tsudev
+    /// Client OIDC native cua TsuDisk tren tsumind.com - da dang ky 22/11/2026 (phieu tsumind
     /// 20261122-DK1, ADR-0007). Cung la <c>aud</c> cua JWS quyen loi va tham so <c>app</c> cua trang Pro.
     /// </summary>
     public const string ClientId = "tsudisk";
@@ -21,7 +21,7 @@ public static class ProContract
     /// lay quyen loi phai mo trinh duyet. oidc-provider BO <c>offline_access</c> neu yeu cau khong kem
     /// <c>prompt=consent</c> (xem AuthorizationRequest cua tsuswico).
     /// </summary>
-    public const string Scope = "openid offline_access tsudev.entitlements";
+    public const string Scope = "openid offline_access tsumind.entitlements";
 
     /// <summary>Duong callback da dang ky (<c>http://127.0.0.1/callback</c>, <c>http://[::1]/callback</c>, cong bat ky).</summary>
     public const string CallbackPath = "/callback";
@@ -37,10 +37,10 @@ public static class ProContract
 
     public const string InstallationHeader = "X-Tsu-Installation";
 
-    /// <summary>APP_INTEGRITY 2.1: moi luot goi API tsudev.com gui <c>X-Tsu-App: &lt;ma-san-pham&gt;/&lt;phien ban&gt;/&lt;kenh&gt;</c>.</summary>
+    /// <summary>APP_INTEGRITY 2.1: moi luot goi API tsumind.com gui <c>X-Tsu-App: &lt;ma-san-pham&gt;/&lt;phien ban&gt;/&lt;kenh&gt;</c>.</summary>
     public const string AppHeader = "X-Tsu-App";
 
-    // Cung khuon voi cong cua tsudev.com (services/auth-service/src/appVersionGate.ts) - sai khuon thi may chu tra 400.
+    // Cung khuon voi cong cua tsumind.com (services/auth-service/src/appVersionGate.ts) - sai khuon thi may chu tra 400.
     private static readonly System.Text.RegularExpressions.Regex AppHeaderShape = new(
         @"^[a-z0-9][a-z0-9-]{1,39}/\d{1,4}\.\d{1,4}\.\d{1,6}(-[0-9A-Za-z.-]{1,32})?/[a-z][a-z0-9-]{1,23}$",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant);
@@ -71,17 +71,17 @@ public static class ProContract
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "tsudev", "tsudisk");
 
     /// <summary>
-    /// AUTH_AND_ACCOUNT v5.0.0 muc 2.1: app CHI co nut "Mo trang tai khoan" va "Xoa tai khoan" dan toi CONG tsudev.com -
+    /// AUTH_AND_ACCOUNT v5.0.0 muc 2.1: app CHI co nut "Mo trang tai khoan" va "Xoa tai khoan" dan toi CONG tsumind.com -
     /// dang nhap/dang ky/QR/mat khau/xoa (xac thuc lai) deu nam o cong, app khong co o nhap nao. Do 27/11/2026: trang tai
     /// khoan cua cong la <c>/settings/security</c> (200), muc xoa co neo <c>#xoa-tai-khoan</c>; bo duong <c>/tai-khoan</c>
     /// cua muc 13.1 chua co (404). Dang nhap KHONG ghi cung trang nao: di qua <c>/authorize</c> cua issuer
     /// (<see cref="ProEndpoints"/>), cong tu chuyen toi trang dang nhap hien hanh.
     /// </summary>
-    public const string AccountPageUrl = "https://tsudev.com/settings/security";
+    public const string AccountPageUrl = "https://id.tsumind.com/settings/security";
 
     /// <summary>Trang xoa tai khoan cua cong (muc 2.1 "Xoa tai khoan": mo dung trang xoa, xac thuc lai nam o cong).</summary>
-    public const string DeleteAccountUrl = "https://tsudev.com/settings/security#xoa-tai-khoan";
+    public const string DeleteAccountUrl = "https://id.tsumind.com/settings/security#xoa-tai-khoan";
 
     /// <summary>Trang Pro cho ban ngoai cua hang (muc 7.3 "Kenh").</summary>
-    public static string ProUrl(string clientId) => "https://tsudev.com/pro?app=" + Uri.EscapeDataString(clientId);
+    public static string ProUrl(string clientId) => "https://tsumind.com/pro?app=" + Uri.EscapeDataString(clientId);
 }

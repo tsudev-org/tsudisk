@@ -31,8 +31,8 @@ Ranh giới: nội dung tệp chỉ vào `main` qua PR (ruleset ADR-0011), CI ki
 2. **Cảnh báo OpenSSF Scorecard về quy trình** (đóng "won't fix" có lý do, xem lại mỗi lần đổi quy ước):
    - *Fuzzing*: repo chỉ có tài liệu, bash và Node xử lý tệp cấu hình của chính repo (không bộ phân tích dữ liệu nhị phân/không tin cậy);
      Scorecard chỉ nhận OSS-Fuzz/ClusterFuzzLite. Test hành vi script nằm trong CI (`scripts/test-*.sh`).
-   - *CII-Best-Practices*: huy hiệu OpenSSF Best Practices (miễn phí) cần chủ dự án đăng nhập bestpractices.dev để đăng ký - việc 👤,
-     ghi trong `docs/PLAN.md` Phase RQ1; khi có huy hiệu thì cảnh báo tự hết.
+   - *CII-Best-Practices*: hồ sơ OpenSSF Best Practices 17429 (ADR-0012, `docs/certification/openssf-best-practices.md`); cảnh báo
+     tự hết khi hồ sơ đạt passing và Scorecard chạy lại.
    - *SAST*: repo CÓ CodeQL dạng workflow (`javascript-typescript`, `actions`) là check bắt buộc; Scorecard tính trên 30 commit gần nhất
      nên commit cũ gộp lúc Actions sự cố (02-03/12/2026) kéo điểm - tự hết khi commit mới đều qua CodeQL. Không dismiss nếu cảnh báo còn
      sau 30 ngày (khi đó là lỗi thật cần sửa).

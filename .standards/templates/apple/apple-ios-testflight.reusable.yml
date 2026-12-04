@@ -1,8 +1,8 @@
 # Workflow DÙNG CHUNG (workflow_call): ký "Apple Distribution" + tải bản iOS (Flutter) lên App Store Connect / TestFlight.
-# Chuẩn: tsudev-standards v6.2.0 `docs/APPLE_CICD.md` mục 8; phiếu toàn hệ 20261125-AP2.
+# Chuẩn: tsumind-standards v6.2.0 `docs/APPLE_CICD.md` mục 8; phiếu toàn hệ 20261125-AP2.
 #
 # Cách gọi: chép `templates/apple/apple-testflight.yml` của bộ quy ước vào `<repo>/.github/workflows/`, sửa khối `with:`.
-#   uses: tsudev-org/.github/.github/workflows/apple-ios-testflight.yml@<SHA ghim>
+#   uses: tsumind-org/.github/.github/workflows/apple-ios-testflight.yml@<SHA ghim>
 #   secrets: inherit
 # Bí mật nằm ở environment `apple` CỦA REPO GỌI (chỉ nhánh main + nhãn v*), đặt bằng
 # `scripts/apple/setup_apple_signing.sh push` của bộ quy ước. `team-id-pin` trống ⇒ job không chạy (chưa có tài khoản).
@@ -17,7 +17,7 @@ on:
         type: string
         required: true
       bundle-id:
-        description: 'Bundle ID chính, vd com.tsudev.qulythuchi (= applicationId Android)'
+        description: 'Bundle ID chính, vd com.tsumind.qulythuchi (= applicationId Android)'
         type: string
         required: true
       extension-ids:
@@ -185,7 +185,7 @@ jobs:
           (umask 077; printf '%s' "$APPLE_ASC_KEY_P8_BASE64" | base64 --decode > "$p8")
           grep -q 'BEGIN PRIVATE KEY' "$p8" || { echo "::error::APPLE_ASC_KEY_P8_BASE64 không phải khoá .p8"; exit 1; }
           echo "ASC_P8=$p8" >> "$GITHUB_ENV"
-          kc="$RUNNER_TEMP/tsudev-ky.keychain-db"; kc_pw="$(openssl rand -hex 24)"
+          kc="$RUNNER_TEMP/tsumind-ky.keychain-db"; kc_pw="$(openssl rand -hex 24)"
           security create-keychain -p "$kc_pw" "$kc"
           security set-keychain-settings -lut 3600 "$kc"
           security unlock-keychain -p "$kc_pw" "$kc"

@@ -97,7 +97,7 @@ public sealed class ProAccountStore(string directory, ITokenProtector protector)
     }
 
     /// <summary>
-    /// Khoa doc quyen quanh luot refresh. VI SAO: refresh token XOAY VONG moi lan dung va tsudev.com
+    /// Khoa doc quyen quanh luot refresh. VI SAO: refresh token XOAY VONG moi lan dung va tsumind.com
     /// coi mot token cu dung lai la bi danh cap ⇒ thu hoi CA CAY PHIEN (AUTH_AND_ACCOUNT muc 7). Hai
     /// cua so tsudisk mo cung luc ma cung refresh thi lan thu hai tu dang xuat nguoi dung o moi noi.
     /// Khong lay duoc khoa trong <paramref name="wait"/> ⇒ null (ben goi dung JWS dem).

@@ -1,8 +1,8 @@
-# Website disk.tsudev.com
+# Website disk.tsumind.com
 
 Trang sản phẩm của TsuDisk: [Astro](https://astro.build) dựng trang tĩnh; JavaScript phía trình duyệt chỉ có
-`public/theme.js` (bộ chọn giao diện Sáng/Tối/Hệ thống ở chân trang, khóa `tsudev-theme` như tsudev.com, nạp chặn
-trong `<head>`, CSP `script-src 'self'`). Khung dùng chung với swico.tsudev.com và files.tsudev.com.
+`public/theme.js` (bộ chọn giao diện Sáng/Tối/Hệ thống ở chân trang, khóa `tsudev-theme` như tsumind.com, nạp chặn
+trong `<head>`, CSP `script-src 'self'`). Khung dùng chung với swico.tsumind.com và files.tsumind.com.
 
 ## Kiến trúc phục vụ và chuẩn hóa URL
 
@@ -18,7 +18,7 @@ yêu cầu ──> Cloudflare (HTTPS, HSTS preload) ──> khớp tệp trong d
 
 - **Tệp tĩnh không qua Worker**: không tốn lượt Worker, kẻ tấn công không làm cạn hạn mức miễn phí bằng cách gọi
   trang thật. Worker chỉ xử lý đường dẫn hỏng.
-- **Dạng chuẩn**: `https://disk.tsudev.com`, đường dẫn chữ thường, một `/` giữa các đoạn, kết thúc bằng `/` (trừ tệp
+- **Dạng chuẩn**: `https://disk.tsumind.com`, đường dẫn chữ thường, một `/` giữa các đoạn, kết thúc bằng `/` (trừ tệp
   có đuôi), không `index.html`, không `.html`, bỏ tham số theo dõi (`utm_*`, `fbclid`, `gclid`...). Trang nào cũng có
   `<link rel="canonical">` trỏ đúng dạng này.
 - **Chống open redirect**: đích chuyển hướng luôn là origin cố định + đường dẫn bắt đầu bằng đúng một `/`.
@@ -49,8 +49,8 @@ theo RFC 9116.
 
 ## Tài sản thương hiệu
 
-Sinh bằng `scripts/brand-assets.mjs` từ MỘT ảnh gốc `assets/brand/source/logo-tsudev.png` (bản gốc chính thức của
-TsuDEV, SHA-256 ghi trong `assets/brand/brand.json`). Không sửa tay; CI chạy `--check`.
+Sinh bằng `scripts/brand-assets.mjs` từ MỘT ảnh gốc `assets/brand/source/logo-tsumind.png` (bản gốc chính thức của
+TsuMIND, SHA-256 ghi trong `assets/brand/brand.json`). Không sửa tay; CI chạy `--check`.
 
 ## Lệnh
 

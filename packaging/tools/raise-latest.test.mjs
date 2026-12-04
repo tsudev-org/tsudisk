@@ -26,8 +26,8 @@ function fakeFetch(...responses) {
 }
 
 test('URL dung cho tung kenh', () => {
-  assert.equal(raiseEndpoint(pkg, 'github'), 'https://tsudev.com/api/versions/raise/tsudisk/github');
-  assert.equal(raiseEndpoint(pkg, 'scoop'), 'https://tsudev.com/api/versions/raise/tsudisk/scoop');
+  assert.equal(raiseEndpoint(pkg, 'github'), 'https://tsumind.com/api/versions/raise/tsudisk/github');
+  assert.equal(raiseEndpoint(pkg, 'scoop'), 'https://tsumind.com/api/versions/raise/tsudisk/scoop');
   assert.throws(() => raiseEndpoint(pkg, 'play'));
   assert.equal(githubReleaseUrl(pkg, V), `https://github.com/tsumind-org/tsudisk/releases/tag/v${V}`);
   assert.equal(wingetPageUrl(pkg, V), `https://github.com/microsoft/winget-pkgs/tree/master/manifests/t/tsudev/TsuDisk/${V}`);
@@ -53,7 +53,7 @@ test('github: POST dung endpoint, header token, body {latest,url}', async () => 
   assert.equal(out.status, 'raised');
   assert.equal(f.calls.length, 1);
   const { url, init } = f.calls[0];
-  assert.equal(url, 'https://tsudev.com/api/versions/raise/tsudisk/github');
+  assert.equal(url, 'https://tsumind.com/api/versions/raise/tsudisk/github');
   assert.equal(init.method, 'POST');
   assert.equal(init.headers['x-versions-token'], TOKEN);
   assert.deepEqual(JSON.parse(init.body), { latest: V, url: githubReleaseUrl(pkg, V) });

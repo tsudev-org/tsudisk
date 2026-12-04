@@ -28,7 +28,7 @@ TsuDisk **không sao chép mã** của dự án GPL nào (Apache-2.0 không tư�
 - [x] Mở rộng ổ bằng vùng trống liền kề, dời Recovery/WinRE theo KB5028997 (`ke-hoach`, `mo-rong`)
 - [x] Mô phỏng + bất biến + dấu vân tay + kiểm lại trước từng bước + hoàn tác + nhật ký nguyên tử + `nhat-ky`
 - [x] CLI tiếng Việt + bí danh tiếng Anh, JSON, mã thoát; E2E trên VHDX trong CI Windows
-- [x] Website disk.tsudev.com
+- [x] Website disk.tsumind.com
 
 ### Giai đoạn 2 - Giao diện và thao tác rủi ro thấp
 
@@ -54,7 +54,7 @@ trống (`tao-phan-vung`). Đã xong ở 26.11.1704: thu nhỏ ổ NTFS tổng q
 
 - Bộ cài + bản di động, ký số SignPath, winget (`tsudev.TsuDisk`), Scoop (`tsumind-org/scoop-bucket`)
 - Giao diện tiếng Anh; xuất báo cáo bố cục HTML
-- Gói vào danh bạ tsudev.com/apps (phiếu gửi repo `tsudev`)
+- Gói vào danh bạ tsumind.com/apps (phiếu gửi repo `tsumind`)
 
 ### Giai đoạn 4 - Thao tác rủi ro cao (mỗi mục một ADR riêng, mặc định TẮT)
 

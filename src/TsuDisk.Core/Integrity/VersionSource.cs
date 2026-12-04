@@ -13,7 +13,7 @@ public interface IVersionSource
 }
 
 /// <summary>
-/// GET ban ke tu host co dinh <c>tsudev.com</c> qua https (<see cref="VersionKeys"/>). Chi nhan 200 (3xx ⇒ loi - ben goi
+/// GET ban ke tu host co dinh <c>tsumind.com</c> qua https (<see cref="VersionKeys"/>). Chi nhan 200 (3xx ⇒ loi - ben goi
 /// tao HttpClient KHONG theo chuyen huong, giong <see cref="Pro.ProHttp"/>), gioi han byte. KHONG gui gi ngoai
 /// User-Agent cua HttpClient (APP_INTEGRITY I5).
 /// </summary>

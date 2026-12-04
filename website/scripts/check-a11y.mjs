@@ -1,4 +1,4 @@
-// Kiểm tra khả năng truy cập (ACCESSIBILITY.md của tsudev) bằng axe-core: mọi trang trong dist/,
+// Kiểm tra khả năng truy cập (ACCESSIBILITY.md của tsumind) bằng axe-core: mọi trang trong dist/,
 // cả hai chế độ Sáng và Tối (trang web: chọn qua localStorage "tsudev-theme" như người dùng bấm bộ chọn ở chân trang;
 // báo cáo mẫu /bao-cao-mau/xem/: theo prefers-color-scheme như tệp báo cáo thật), quy tắc WCAG 2.0/2.1/2.2 mức A và AA.
 // Chạy sau `npm run build`: `npm run check:a11y` (CI: website.yml). Cần Chromium của Playwright:
