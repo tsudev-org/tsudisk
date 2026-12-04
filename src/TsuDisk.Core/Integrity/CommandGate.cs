@@ -35,7 +35,7 @@ public static class CommandGate
     /// </summary>
     public static readonly FrozenSet<string> RetiredAccountCommands = new[]
     {
-        "dang-nhap", "dang-xuat", "tai-khoan", "xoa-tai-khoan", "login", "logout", "account",
+        "dang-nhap", "dang-xuat", "tai-khoan", "xoa-tai-khoan", "login", "logout", "account", "delete-account",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     public const string RetiredAccountMessage = "TsuDisk không còn tài khoản - dữ liệu chỉ ở máy bạn (ADR-0014). Pro: tsudisk kich-hoat <tệp .tsulic>";

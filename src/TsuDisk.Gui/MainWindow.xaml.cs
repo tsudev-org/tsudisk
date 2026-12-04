@@ -76,7 +76,7 @@ internal sealed partial class MainWindow : Window
 
     private void OnAbout(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
 
-    private void OnAccount(object sender, RoutedEventArgs e) => new AccountWindow { Owner = this }.ShowDialog();
+    private void OnLicense(object sender, RoutedEventArgs e) => new LicenseWindow { Owner = this }.ShowDialog();
 
     internal static void OpenLink(RequestNavigateEventArgs e)
     {

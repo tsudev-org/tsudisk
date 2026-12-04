@@ -55,6 +55,18 @@ public class ResxParityTests
     }
 
     [Fact]
+    public void Moi_loi_ma_kich_hoat_co_chuoi_hai_ngon_ngu()
+    {
+        // LicenseWindow ghep khoa "LicenseErr_" + TsuLicenseError - KeysUsedInGui_Exist khong thay khoa ghep dong.
+        foreach (var file in new[] { "Strings.resx", "Strings.vi.resx" })
+        {
+            var keys = Load(file).Keys.ToHashSet();
+            foreach (var e in Enum.GetValues<TsuDisk.Core.Pro.License.TsuLicenseError>())
+                Assert.Contains("LicenseErr_" + e, keys);
+        }
+    }
+
+    [Fact]
     public void NoEmDash_InStrings()
     {
         foreach (var file in new[] { "Strings.resx", "Strings.vi.resx" })

@@ -296,7 +296,7 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
   - [x] b. Core gỡ OIDC/DPoP/InstallationId/JWKS/EntitlementVerifier/ServerLock(426); `CommandGate` bỏ `isSignedIn`; `VersionGate` bỏ
         `serverLock`/`FromServer`; `ProContract` còn định danh sản phẩm + kênh + thư mục `tsumind\tsudisk`; `ProRenewal` đọc `.tsulic`;
         `LegacyAccountCleanup` dọn `%LOCALAPPDATA%\tsudev\tsudisk` (phiên, `*.dpapi`, `installation-id`, `session.lock`).
-  - [ ] c. Windows/CLI/GUI: gỡ `DpopKeyStore` (giữ hàm xoá khoá CNG cũ), `ProAdapters` phần tài khoản; CLI `kich-hoat` + lệnh cũ báo một
+  - [x] c. Windows/CLI/GUI: gỡ `DpopKeyStore` (giữ hàm xoá khoá CNG cũ), `ProAdapters` phần tài khoản; CLI `kich-hoat` + lệnh cũ báo một
         dòng + mã 2; GUI bỏ `AccountWindow`, thêm "Nhập mã kích hoạt" ở Giới thiệu; `GuiGate`/`CliGate` kiểm mọi lúc.
   - [x] d. GET bản kê gửi `X-Tsu-App` đúng khuôn E1, không header khác (test).
   - [ ] e. `network-egress.json` + cổng trong CI; CHANGELOG/PRIVACY/README; test kiến trúc (không còn kiểu OIDC/DPoP); phiếu XD sang `tsumind`.

@@ -33,7 +33,7 @@
           <TextBlock Text="{g:T Language}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource text-secondary}" />
           <ComboBox Width="150" ItemsSource="{Binding LanguageChoices}" ItemTemplate="{StaticResource LabelItem}" SelectedValuePath="Value"
                     SelectedValue="{Binding Language}" AutomationProperties.Name="{g:T Language}" Margin="0,0,12,0" />
-          <Button x:Name="AccountButton" Content="{g:T Account}" Style="{StaticResource Ghost}" Click="OnAccount" Margin="0,0,4,0" />
+          <Button x:Name="LicenseButton" Content="{g:T License}" Style="{StaticResource Ghost}" Click="OnLicense" Margin="0,0,4,0" />
           <Button Content="{g:T About}" Style="{StaticResource Ghost}" Click="OnAbout" />
         </StackPanel>
       </DockPanel>

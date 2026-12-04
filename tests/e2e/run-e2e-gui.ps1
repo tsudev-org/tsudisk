@@ -413,30 +413,35 @@ try {
     $proc.WaitForExit(15000) | Out-Null
     $proc = $null
 
-    Write-Host "`n=== Ca G12: cua so Tai khoan chi co nut, khong o nhap (AUTH_AND_ACCOUNT 2.1, QR4) ==="
-    # May CI chua dang nhap: mo cua so KHONG goi mang, khong tao tep. Khong bam Dang nhap/Mo trang (se mo trinh duyet).
+    Write-Host "`n=== Ca G12: cua so Ma kich hoat - khong tai khoan, ma sai bi tu choi, khong mang (ADR-0014) ==="
+    # May CI khong co .tsulic: trang thai Mien phi, nut Go an. Nhap chuoi rac ⇒ thong bao loi, KHONG tao tep giay phep.
     $startWatch = [Diagnostics.Stopwatch]::StartNew()
     $proc = Start-Process -FilePath $Exe -PassThru -ArgumentList @('--du-lieu-mau', '--thu-muc-nhat-ky', "`"$Logs`"")
     $mainCond = New-Object System.Windows.Automation.PropertyCondition($UIA::ProcessIdProperty, $proc.Id)
     $main = Wait-Until { $proc.Refresh(); if ($proc.HasExited) { throw "tsudisk-gui thoat som (ma $($proc.ExitCode))" }; $UIA::RootElement.FindFirst($Scope::Children, $mainCond) } 'cua so chinh (G12)' 60
     # Ngan sach desktop (LANGUAGE_SELECTION 5.1): IN so do, KHONG chan - ngoai le .NET ghi o AGENTS.md B.4.
     Write-Host ("  Khoi dong toi cua so chinh (du lieu mau): {0:N0} ms" -f $startWatch.ElapsedMilliseconds)
-    Invoke-Element (Find-ById $main 'AccountButton')
-    $accCond = New-Object System.Windows.Automation.AndCondition($mainCond,
-        (New-Object System.Windows.Automation.PropertyCondition($UIA::AutomationIdProperty, 'AccountWindow')))
-    $account = Wait-Until { $UIA::RootElement.FindFirst($Scope::Descendants, $accCond) } 'cua so Tai khoan' 20
-    $editCond = New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)
-    Assert-True ($null -eq $account.FindFirst($Scope::Descendants, $editCond)) 'cua so Tai khoan khong co o nhap (UIA Edit)'
+    Invoke-Element (Find-ById $main 'LicenseButton')
+    $licCond = New-Object System.Windows.Automation.AndCondition($mainCond,
+        (New-Object System.Windows.Automation.PropertyCondition($UIA::AutomationIdProperty, 'LicenseWindow')))
+    $license = Wait-Until { $UIA::RootElement.FindFirst($Scope::Descendants, $licCond) } 'cua so Ma kich hoat' 20
     $buttonCond = New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
-    $ids = (@($account.FindAll($Scope::Descendants, $buttonCond)) | ForEach-Object { $_.Current.AutomationId } | Sort-Object) -join ','
-    Assert-True ($ids -eq 'CloseButton,DeleteAccountButton,OpenAccountButton,SignInButton') "chua dang nhap: dung bon nut ($ids)"
-    Assert-True ((Find-ById $account 'AccountState').Current.Name.Length -gt 20) 'trang thai tai khoan doc duoc bang UIA'
-    $account.SetFocus()
+    $ids = (@($license.FindAll($Scope::Descendants, $buttonCond)) | ForEach-Object { $_.Current.AutomationId } | Sort-Object) -join ','
+    Assert-True ($ids -eq 'CloseButton,ImportButton,PickFileButton') "chua co ma: dung ba nut, khong nut Go ($ids)"
+    Assert-True ((Find-ById $license 'LicenseState').Current.Name.Length -gt 5) 'trang thai ma kich hoat doc duoc bang UIA'
+    $licFile = Join-Path $env:LOCALAPPDATA 'tsumind\tsudisk\license.tsulic'
+    $hadLicense = Test-Path $licFile
+    Set-Text (Find-ById $license 'LicenseCode') 'khong-phai-ma.rac.tsu-lic-2026'
+    Invoke-Element (Find-ById $license 'ImportButton')
+    $msg = Wait-Until { $m = Find-ById $license 'LicenseMessage'; if ($m -and $m.Current.Name.Length -gt 5) { $m } } 'thong bao ma sai' 10
+    Assert-True ($null -ne $msg) 'ma sai co thong bao loi'
+    Assert-True ((Test-Path $licFile) -eq $hadLicense) 'ma sai KHONG tao tep giay phep'
+    $license.SetFocus()
     Start-Sleep -Milliseconds 300
     Add-Type -AssemblyName System.Windows.Forms
     [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-    $closed = Wait-Until { if ($null -eq $UIA::RootElement.FindFirst($Scope::Descendants, $accCond)) { $true } } 'Esc dong cua so Tai khoan' 10
-    Assert-True $closed 'Esc dong cua so Tai khoan'
+    $closed = Wait-Until { if ($null -eq $UIA::RootElement.FindFirst($Scope::Descendants, $licCond)) { $true } } 'Esc dong cua so Ma kich hoat' 10
+    Assert-True $closed 'Esc dong cua so Ma kich hoat'
 }
 catch {
     Write-Host "LOI: $_" -ForegroundColor Red

@@ -2,85 +2,13 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
+using System.Security.Cryptography;
+using TsuDisk.Core.Integrity;
 using TsuDisk.Core.Pro;
 
 namespace TsuDisk.Windows;
 
-/// <summary>
-/// DPAPI pham vi CurrentUser (ADR-0007) bang P/Invoke <c>crypt32!CryptProtectData</c>.
-///
-/// VI SAO KHONG dung goi NuGet <c>System.Security.Cryptography.ProtectedData</c>: no chi boc dung hai
-/// ham nay; them mot goi (va mot dong lock file, mot muc THIRD-PARTY-NOTICES) cho 40 dong ma BCL lam
-/// duoc la khong dang. Entropy rieng cua app: mot tien trinh khac cung tai khoan goi
-/// CryptUnprotectData tren tep nay ma khong biet entropy thi khong giai duoc (khong phai bi mat that,
-/// chi chan doc nham/doc hang loat).
-/// </summary>
-[SupportedOSPlatform("windows")]
-public sealed class DpapiTokenProtector : ITokenProtector
-{
-    private const int CryptProtectUiForbidden = 0x1;
-    private static readonly byte[] Entropy = Encoding.ASCII.GetBytes("tsudev.tsudisk.refresh-token.v1");
-
-    public byte[] Protect(byte[] plaintext)
-        => Run(plaintext, protect: true) ?? throw new Win32Exception(Marshal.GetLastWin32Error(), "CryptProtectData");
-
-    public byte[]? Unprotect(byte[] ciphertext) => Run(ciphertext, protect: false);
-
-    private static byte[]? Run(byte[] input, bool protect)
-    {
-        var inHandle = GCHandle.Alloc(input, GCHandleType.Pinned);
-        var entHandle = GCHandle.Alloc(Entropy, GCHandleType.Pinned);
-        var output = default(DataBlob);
-        try
-        {
-            var inBlob = new DataBlob { Size = input.Length, Data = inHandle.AddrOfPinnedObject() };
-            var entBlob = new DataBlob { Size = Entropy.Length, Data = entHandle.AddrOfPinnedObject() };
-            var ok = protect
-                ? CryptProtectData(ref inBlob, null, ref entBlob, IntPtr.Zero, IntPtr.Zero, CryptProtectUiForbidden, ref output)
-                : CryptUnprotectData(ref inBlob, IntPtr.Zero, ref entBlob, IntPtr.Zero, IntPtr.Zero, CryptProtectUiForbidden, ref output);
-            if (!ok) return null;
-            var result = new byte[output.Size];
-            Marshal.Copy(output.Data, result, 0, output.Size);
-            return result;
-        }
-        finally
-        {
-            if (output.Data != IntPtr.Zero)
-            {
-                // Xoa ban ro trong bo nho cua he thong truoc khi tra lai.
-                if (!protect) ZeroMemory(output.Data, (IntPtr)output.Size);
-                LocalFree(output.Data);
-            }
-            inHandle.Free();
-            entHandle.Free();
-        }
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct DataBlob
-    {
-        public int Size;
-        public IntPtr Data;
-    }
-
-    [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CryptProtectData(ref DataBlob dataIn, string? description, ref DataBlob entropy,
-        IntPtr reserved, IntPtr prompt, int flags, ref DataBlob dataOut);
-
-    [DllImport("crypt32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CryptUnprotectData(ref DataBlob dataIn, IntPtr description, ref DataBlob entropy,
-        IntPtr reserved, IntPtr prompt, int flags, ref DataBlob dataOut);
-
-    [DllImport("kernel32.dll")]
-    private static extern IntPtr LocalFree(IntPtr mem);
-
-    [DllImport("kernel32.dll", EntryPoint = "RtlZeroMemory")]
-    private static extern void ZeroMemory(IntPtr dest, IntPtr size);
-}
-
-/// <summary>Mo trinh duyet he thong cho luong dang nhap.</summary>
+/// <summary>Mo trinh duyet he thong (lien ket trang tinh, khong kem du lieu nguoi dung).</summary>
 [SupportedOSPlatform("windows")]
 public static class SystemBrowser
 {
@@ -186,36 +114,58 @@ public static class SystemBrowser
 }
 
 /// <summary>
-/// Dung <see cref="ProAccount"/> that cho CLI va GUI (mot cho duy nhat): tep phien DPAPI + ma cai dat trong
-/// <see cref="ProContract.DefaultStateDirectory"/>, khoa DPoP CNG (TPM truoc), header <c>X-Tsu-App</c> theo kenh.
+/// Cong phien ban cho CLI va GUI (mot cho duy nhat, ADR-0014 muc 2.4): HttpClient KHONG theo chuyen huong, User-Agent chung
+/// <c>TsuMIND/tsudisk</c>, header <c>X-Tsu-App</c> theo kenh, dem ban ke trong <see cref="ProContract.DefaultStateDirectory"/>.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public static class ProAccountFactory
+public static class VersionGateFactory
 {
-    public static HttpClient NewHttpClient(TimeSpan timeout, string version)
+    public const string UserAgent = "TsuMIND/tsudisk";
+
+    public static string VersionsDirectory => Path.Combine(ProContract.DefaultStateDirectory(), "versions");
+
+    public static HttpClient NewHttpClient(TimeSpan timeout)
     {
 #pragma warning disable CA2000 // HttpClient so huu handler (disposeHandler mac dinh = true)
-        var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = timeout };
+        var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = timeout };
 #pragma warning restore CA2000
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("TsuDisk/" + version);
+        http.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
         return http;
     }
 
-    /// <param name="updateRequired">ADR-0012 muc 8: 426 o luot lay quyen loi ⇒ ghi dau de cong CLI + GUI cung khoa.</param>
-    public static ProAccount Create(HttpClient http, string version, Action<UpdateRequiredResponse>? updateRequired)
+    public static VersionGate Create(HttpClient http, string version, string channel)
+        => new(new HttpVersionSource(http, ProContract.AppHeaderValue(version, channel)),
+               new VersionManifestCache(VersionsDirectory), () => DateTimeOffset.UtcNow);
+}
+
+/// <summary>
+/// Don dau vet ban co tai khoan (ADR-0014 muc 2.2): tep trong <c>%LOCALAPPDATA%\tsudev\tsudisk</c> (Core) + khoa CNG/TPM DPoP
+/// <c>tsudev.tsudisk.dpop.v1</c> pham vi nguoi dung. Chay moi lan khoi dong - lan thu hai tro di khong con gi, rat nhanh. Moi loi bi nuot.
+/// </summary>
+[SupportedOSPlatform("windows")]
+public static class LegacyAccountCleanupWindows
+{
+    public const string LegacyDpopKeyName = "tsudev.tsudisk.dpop.v1";
+
+    private static readonly CngProvider[] Providers =
+        [new("Microsoft Platform Crypto Provider"), CngProvider.MicrosoftSoftwareKeyStorageProvider];
+
+    /// <returns>So muc da don (tep + khoa); 0 = khong co gi.</returns>
+    public static int Run()
     {
-        var dir = ProContract.DefaultStateDirectory();
-        return new ProAccount(
-            new ProAccountStore(dir, new DpapiTokenProtector()),
-            new InstallationIdStore(dir),
-            new ProHttp(http, ProEndpoints.Production, ProContract.ClientId,
-                        ProContract.AppHeaderValue(version, ProContract.DetectChannel(Environment.ProcessPath))),
-            ProEndpoints.Production,
-            ProContract.ClientId,
-            () => DateTimeOffset.UtcNow)
+        var removed = LegacyAccountCleanup.Run(ProContract.LegacyStateDirectory());
+        foreach (var p in Providers)
         {
-            DpopKeys = new CngDpopKeyStore(),   // ADR-0012 muc 13: TPM neu co, khong thi KSP phan mem
-            UpdateRequired = updateRequired,
-        };
+            try
+            {
+                if (CngKey.Exists(LegacyDpopKeyName, p))
+                {
+                    CngKey.Open(LegacyDpopKeyName, p).Delete();   // Delete() giai phong luon handle
+                    removed++;
+                }
+            }
+            catch (CryptographicException) { }
+        }
+        return removed;
     }
 }

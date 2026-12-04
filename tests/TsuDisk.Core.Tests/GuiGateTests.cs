@@ -220,7 +220,10 @@ public sealed partial class GuiGateTests : IDisposable
         var flags = FlagLiteral().Matches(app).Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal).ToArray();
         Assert.Equal(["--chi-o-ao", "--chup-man-hinh", "--dia", "--du-lieu-mau", "--thu-muc-nhat-ky", "--xem-khoa-mau"], flags);
         Assert.Contains("VersionKeys.Product", gate, StringComparison.Ordinal);
-        Assert.Contains("AllowAutoRedirect = false", gate, StringComparison.Ordinal);
+        Assert.Contains("VersionGateFactory.NewHttpClient", gate, StringComparison.Ordinal);
+        var factory = File.ReadAllText(DocumentationConsistencyTests.RepoPath("src", "TsuDisk.Windows", "NetworkAndLegacy.cs"));
+        Assert.Contains("AllowAutoRedirect = false", factory, StringComparison.Ordinal);
+        Assert.Contains("UseCookies = false", factory, StringComparison.Ordinal);
         Assert.DoesNotContain("ServerLock", gate, StringComparison.Ordinal);
         Assert.DoesNotContain("IsSignedIn", gate, StringComparison.Ordinal);   // ADR-0014: kiem cho moi ban, khong can dang nhap
     }

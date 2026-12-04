@@ -14,12 +14,13 @@ CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("vi-VN");
 
 try
 {
+    // ADR-0014 muc 2.2: don MOT LAN token/khoa thiet bi cua ban co tai khoan; co don thi bao mot dong (stderr, khong doi ma thoat).
+    if (LegacyAccountCleanupWindows.Run() > 0)
+        Console.Error.WriteLine(ProHook.LegacyNotice);
     var cli = CliArgs.Parse(args);
-    if (CliGate.Check(cli) is { } locked)   // ADR-0012: cong phien ban TRUOC moi lenh (chi khi da dang nhap)
+    if (CliGate.Check(cli) is { } locked)   // ADR-0012/0014: cong phien ban TRUOC moi lenh, moi ban da cai, khong can dang nhap
         return locked;
-    ProHook.Run(cli);   // ADR-0007: chua dang nhap => khong mang, khong tep, khong in; chi nhac gia han 7.6
-    if (CliGate.CheckServerLock(cli) is { } refused)   // ADR-0012 muc 8: luot lam moi vua nhan 426 => khoa ngay
-        return refused;
+    ProHook.Run(cli);   // ADR-0007/0014: chi nhac gia han 7.6 theo .tsulic tren may - khong mang
     return cli.Command switch
     {
         "danh-sach" => Commands.List(cli),
@@ -44,7 +45,7 @@ try
         "kiem-tra-mbr2gpt" => Commands.CheckMbr2Gpt(cli),
         "sao-luu" => Commands.Backup(cli),
         "xuat-du-lieu" => Commands.Export(cli),
-        "dang-nhap" or "dang-xuat" or "tai-khoan" or "xoa-tai-khoan" => ProHook.AccountCommand(cli),
+        "kich-hoat" => ProHook.Activate(cli),
         "phien-ban" => Commands.Version(),
         _ => Commands.Help(),
     };
@@ -354,9 +355,7 @@ internal static partial class Commands
               tsudisk kiem-tra-mbr2gpt [--dia N] [--json] Chuyển đĩa MBR sang GPT được không (mbr2gpt /validate, chỉ đọc) - quản trị
               tsudisk sao-luu [--dia N] [--thu-muc-nhat-ky DIR]  Sao lưu sector GPT thô + bố cục + SHA-256 - quản trị
               tsudisk xuat-du-lieu <thư mục> [--thu-muc-nhat-ky DIR] [--json]  Xuất nhật ký, bản sao lưu GPT, cài đặt ra một tệp .zip kèm SHA-256
-              tsudisk tai-khoan                           Tài khoản TsuMIND và gói Pro (không bắt buộc; chưa đăng nhập thì không gọi mạng)
-              tsudisk dang-nhap | dang-xuat               Đăng nhập bằng trình duyệt (tsumind.com) / đăng xuất và xóa dữ liệu tài khoản trên máy
-              tsudisk xoa-tai-khoan                       Mở trang xóa tài khoản TsuMIND trên tsumind.com (xác nhận ở đó)
+              tsudisk kich-hoat [<tệp .tsulic | mã>] [--go]  Xem / nhập / gỡ mã kích hoạt TsuMIND Pro (kiểm ngoại tuyến, không mạng)
               tsudisk phien-ban | tro-giup
 
             Tùy chọn cho ke-hoach / mo-rong / doi-ten / thu-nho / tao-phan-vung:
