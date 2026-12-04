@@ -1,7 +1,7 @@
 # PHIẾU - NB1R: dữ liệu tuyệt đối ở thiết bị - kiểm kê đường mạng, gỡ tài khoản/báo lỗi mạng, khai `network-egress.json`
 
 - **Mã phiếu**: 20261202-NB1R - **Từ**: phiên điều phối `tsudev-standards` - **Đến**: phiên của repo `tsudisk`
-- **Trạng thái**: MỞ - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
+- **Trạng thái**: ĐANG XỬ LÝ - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
   `PRODUCT_POLICY.md` v5.0.0 mục 7, `APP_INTEGRITY.md` v2.0.0, `SECURITY_BASELINE.md` 12.8
 - **Hạn**: trước bản phát hành kế tiếp của repo (cổng `check-standards.sh` 5f đang LƯU Ý, sẽ TRƯỢT khi có `network-egress.json`)
 
@@ -33,4 +33,9 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
 
 ## Kết quả (phiên repo điền)
 
--
+- 04/12/2026 (phiên 29): **kiểm kê xong** - bảng đầy đủ ở `docs/adr/0014-bo-tai-khoan-du-lieu-o-thiet-bi.md` mục 1.1. Tóm tắt: 7 đường
+  (N1-N4 OIDC đăng nhập/làm mới/JWKS/quyền lợi, N7 khoá thiết bị TPM-DPoP ⇒ GỠ; N5 bản kê phiên bản = E1 ⇒ GIỮ, bỏ điều kiện đăng nhập;
+  N6 liên kết mở trình duyệt trang tĩnh ⇒ giữ, gỡ `id.tsumind.com`). Không telemetry, báo lỗi mạng, SDK mạng, phông CDN, cấu hình từ xa.
+  Cổng tĩnh với tệp khai nháp: 1 vi phạm (`website/src/pages/tai-ve.astro:99` `docs.sigstore.dev` - khai `allow_open_in_browser`).
+  Lưu ý cho bộ quy ước: cổng tĩnh không thấy N1-N4 vì cùng máy chủ `tsumind.com` với E1 - repo phải gỡ bằng mã + test kiến trúc.
+- Phase gỡ: `docs/PLAN.md` Phase NB1; ADR-0014 bản **Đề xuất**, chờ chủ dự án duyệt rồi mới sửa mã.

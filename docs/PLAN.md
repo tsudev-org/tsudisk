@@ -287,9 +287,9 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 
 ## Phase NB1 - Dữ liệu tuyệt đối ở thiết bị (phiếu NB1R, ADR-0008 bộ quy ước) ⚠ cần chủ dự án duyệt ADR
 
-- [ ] Kiểm kê mọi đường mạng (bảng vào phiếu NB1R): `ProHttp`/OIDC đăng nhập + DPoP (INT6), `ProAccount` (`tai-khoan`,
+- [x] (04/12/2026) Kiểm kê mọi đường mạng (bảng ở ADR-0014 mục 1.1, tóm tắt vào phiếu NB1R): `ProHttp`/OIDC đăng nhập + DPoP (INT6), `ProAccount` (`tai-khoan`,
       `dang-nhap`, `xoa-tai-khoan`), kiểm bản kê `versions` (E1), liên kết tài liệu, `mbr2gpt`/aka.ms (chỉ liên kết).
-- [ ] ADR-0014 thay ADR-0007/0012 phần tài khoản: bỏ đăng nhập/tài khoản/DPoP; Pro = mã kích hoạt ngoại tuyến `.tsulic`.
+- [ ] ADR-0014 (bản Đề xuất đã viết 04/12/2026, chờ chủ dự án duyệt) thay ADR-0007/0012 phần tài khoản: bỏ đăng nhập/tài khoản/DPoP; Pro = mã kích hoạt ngoại tuyến `.tsulic`.
 - [ ] **Cổng phiên bản KHÔNG cần đăng nhập** (chủ dự án chốt 03/12/2026, thay quyết định 26/11): mọi bản đã cài, khi máy có
       internet, GET bản kê có chữ ký (E1, không gửi định danh/dữ liệu người dùng) lúc mở + chu kỳ của `GuiGate`; có bản mới bắt buộc
       ⇒ modal yêu cầu cập nhật (GUI `UpdateRequiredWindow`, CLI mã thoát 6 trừ `phien-ban`/`tro-giup`/`xuat-du-lieu`). Không có mạng

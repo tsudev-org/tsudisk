@@ -3,11 +3,14 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **NB1** (⚠ cần chủ dự án duyệt ADR-0014; gộp TM7b B8) -> WR1. WEB1 xong phần repo; winget-pkgs gộp ⇒ đổi `WINGET_DA_DUYET = true` ở `website/goi-cai.mjs`. TM7b B10 xong phần repo (PR phiên 26).
+> **Phiên kế tiếp**: Phase **NB1** - 👤 chủ dự án duyệt `docs/adr/0014-bo-tai-khoan-du-lieu-o-thiet-bi.md` (bản Đề xuất, kiểm kê xong) rồi mới sửa mã; gộp TM7b B8 -> WR1. WEB1 xong phần repo; winget-pkgs gộp ⇒ đổi `WINGET_DA_DUYET = true` ở `website/goi-cai.mjs`. TM7b B10 xong phần repo (PR phiên 26).
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] HD-0019 (bộ quy ước, chủ dự án chốt phương án A 04/12/2026): URL website tiếng Anh thuật ngữ ngành (`/download/`, `/docs/`,
+      `/changelog/`, `/privacy/`, `/terms/`, `/security/`, `/license/`) + bảng thuật ngữ giao diện. Chờ phiếu con khi bộ quy ước phát hành
+      ⇒ PR riêng: đảo các 301 của WEB1, sửa liên kết trong exe/README/ADR-0014 (`/quyen-rieng-tu` → `/privacy/`). KHÔNG làm trước phiếu con.
 - [ ] HD-0018 (ADR-0021, chỉ tiếng Việt) - PR riêng `refactor(i18n)`, phát hành cùng bản kế: đồng bộ bộ quy ước 13.37.0; GUI gỡ chuỗi EN +
       mục chọn Ngôn ngữ, máy `en` ⇒ vẫn tiếng Việt (sửa test khởi động, ảnh chụp chỉ vi); `packaging/package.json` + manifest winget/Scoop
       mặc định `vi-VN`; README/ghi chú phát hành chỉ tiếng Việt. Website đã xong trong WEB1. Từ nay chuỗi mới KHÔNG dịch EN.
@@ -49,6 +52,11 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 (phiên 29) - Phase NB1 bước 1: kiểm kê đường mạng (7 đường, N1-N4 + N7 gỡ, N5 = E1 giữ), soạn ADR-0014 bản Đề xuất, ghi
+  kết quả vào phiếu NB1R (ĐANG XỬ LÝ). Cổng egress chạy thử với tệp khai nháp: 1 vi phạm (liên kết `docs.sigstore.dev`).
+- 04/12/2026 (phiên 29) - Chủ dự án yêu cầu: gửi phiếu HD-0019 sang bộ quy ước (quy ước URL + thuật ngữ menu/bố cục/modal/nút toàn hệ);
+  phiên `tsudev-standards-22` nhận, chủ dự án chốt phương án A.
 
 - 04/12/2026 (phiên 28) - PR #119 (WEB1) chủ dự án duyệt, gộp squash `2ad0170`; deploy website `deploy-2026.12.04.2` (Version
   `cfc3d446`). Kiểm trên disk.tsumind.com: không `hreflang`, 2 JSON-LD, 8 câu hỏi thường gặp, `lang="vi"`; 301 `/privacy`, `/terms`, `/en`,
