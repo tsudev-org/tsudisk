@@ -8,6 +8,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] 👤 PR #119 (WEB1): CI xanh hết, không tệp nhạy cảm; lệnh Approve bằng `nguyentrangtinhsu` bị từ chối quyền ⇒ chủ dự án duyệt + gộp,
+      rồi deploy website (`website/scripts/deploy.sh --kiem` trước).
 - [ ] Deploy website bản TsuMIND (`website/scripts/deploy.sh --kiem` trước); đo lại SSL Labs + Observatory cho `disk.tsumind.com` rồi đổi
       `docs/security/trust.json`.
 - [ ] HD-0007 còn lại: B8 (làm cùng NB1); 👤 G8 phiếu DP-0006: đổi mã PR winget #490487 sang `tsumind.TsuDisk`, đóng 7 PR cũ; dòng bản quyền LICENSE/NOTICE còn `tsudev` (👤 tệp bản quyền, mục 21.2 cho giữ).
