@@ -35,7 +35,7 @@ public static class LegacyAccountCleanup
                 TryRemoveEmpty(versions);
             }
             TryRemoveEmpty(legacyDirectory);
-            TryRemoveEmpty(Path.GetDirectoryName(legacyDirectory)!);   // %LOCALAPPDATA%\tsudev - chi khi rong (app TsuMIND khac co the dung)
+            TryRemoveEmpty(Path.GetDirectoryName(legacyDirectory)!);   // thu muc cha, chi khi rong - TMNC-EXCEPTION: thu muc ban cu (ADR-0014 muc 2.2)
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

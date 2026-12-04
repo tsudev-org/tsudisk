@@ -9,7 +9,7 @@ public sealed class LegacyAccountCleanupTests
     public void Xoa_tep_phien_va_dem_roi_xoa_thu_muc_rong()
     {
         using var root = new TempDir();
-        var dir = Path.Combine(root.Path, "tsudev", "tsudisk");
+        var dir = Path.Combine(root.Path, "tsudev", "tsudisk");   // TMNC-EXCEPTION: thu muc ban cu can don (ADR-0014 muc 2.2)
         Directory.CreateDirectory(Path.Combine(dir, "versions"));
         foreach (var f in LegacyAccountCleanup.KnownFiles) File.WriteAllText(Path.Combine(dir, f), "x");
         File.WriteAllText(Path.Combine(dir, "khac.dpapi"), "x");
@@ -17,7 +17,7 @@ public sealed class LegacyAccountCleanupTests
 
         Assert.Equal(LegacyAccountCleanup.KnownFiles.Count + 2, LegacyAccountCleanup.Run(dir));
         Assert.False(Directory.Exists(dir));
-        Assert.False(Directory.Exists(Path.Combine(root.Path, "tsudev")));
+        Assert.False(Directory.Exists(Path.Combine(root.Path, "tsudev")));   // TMNC-EXCEPTION: thu muc ban cu can don (ADR-0014 muc 2.2)
         Assert.Equal(0, LegacyAccountCleanup.Run(dir));   // lan hai: khong con gi
     }
 
@@ -25,7 +25,7 @@ public sealed class LegacyAccountCleanupTests
     public void Tep_la_cua_nguoi_dung_duoc_giu_va_thu_muc_khong_bi_xoa()
     {
         using var root = new TempDir();
-        var dir = Path.Combine(root.Path, "tsudev", "tsudisk");
+        var dir = Path.Combine(root.Path, "tsudev", "tsudisk");   // TMNC-EXCEPTION: thu muc ban cu can don (ADR-0014 muc 2.2)
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, "refresh-token.dpapi"), "x");
         File.WriteAllText(Path.Combine(dir, "ghi-chu.txt"), "cua toi");
@@ -42,7 +42,7 @@ public sealed class LegacyAccountCleanupTests
     public void Thu_muc_moi_la_tsumind_khong_trung_thu_muc_cu()
     {
         Assert.EndsWith(Path.Combine("tsumind", "tsudisk"), ProContract.DefaultStateDirectory(), StringComparison.Ordinal);
-        Assert.EndsWith(Path.Combine("tsudev", "tsudisk"), ProContract.LegacyStateDirectory(), StringComparison.Ordinal);
+        Assert.EndsWith(Path.Combine("tsudev", "tsudisk"), ProContract.LegacyStateDirectory(), StringComparison.Ordinal);   // TMNC-EXCEPTION: thu muc ban cu can don (ADR-0014 muc 2.2)
     }
 
     /// <summary>ADR-0014 muc 2.7: test kien truc - Core khong con kieu/hang so tai khoan, ma nguon khong con dich OIDC/quyen loi.</summary>
