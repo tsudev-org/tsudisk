@@ -13,7 +13,6 @@ namespace TsuDisk.Core.Tests;
 public sealed partial class GuiGateTests : IDisposable
 {
     private readonly string dir = Path.Combine(Path.GetTempPath(), "tsudisk-guigate-" + Guid.NewGuid().ToString("N"));
-    private readonly ManifestSigner signer = new();
     private DateTimeOffset now = ManifestSigner.Now;
 
     public void Dispose()
@@ -128,111 +127,6 @@ public sealed partial class GuiGateTests : IDisposable
         Assert.Equal(UpdateAction.ReleasesPage, UpdateAction.For("github", new Uri("file:///C:/x.exe")).OpenUrl);
     }
 
-    // --- Dau 426 (ADR-0012 muc 8) ---
-
-    private VersionGate Gate(IVersionSource source) =>
-        new(source, new VersionManifestCache(dir), () => now, signer.Keys, new ServerLockStore(dir));
-
-    private FakeVersionSource SameOnGithub()
-    {
-        var m = ManifestSigner.Manifest(github: "26.11.2601");
-        var sig = signer.Sign(m);
-        return new FakeVersionSource(() => new VersionDocument(m, sig));
-    }
-
-    [Fact]
-    public async Task Dau_426_khoa_cong_khong_goi_mang()
-    {
-        new ServerLockStore(dir).Save(new UpdateRequiredResponse("26.11.2701",
-            new Uri("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701")), "26.11.2601", now);
-        var source = SameOnGithub();
-        var d = await Gate(source).CheckAsync(VersionKeys.Product, "github", "26.11.2601", CancellationToken.None);
-        Assert.True(d.IsLocked);
-        Assert.Equal("26.11.2701", d.Latest!.Text);
-        Assert.Equal("v26.11.2701", d.Url!.Segments[^1]);
-        Assert.Equal(0, source.Calls);
-        Assert.True(CommandGate.MustBlock("mo-rong", d));
-        Assert.False(CommandGate.MustBlock("xuat-du-lieu", d));
-    }
-
-    [Fact]
-    public async Task Dau_426_cua_ban_khac_hoac_het_han_thi_bo_qua()
-    {
-        var store = new ServerLockStore(dir);
-        store.Save(new UpdateRequiredResponse("26.11.2601", null), "26.11.2501", now);   // da nang cap tu 2501
-        var d = await Gate(SameOnGithub()).CheckAsync(VersionKeys.Product, "github", "26.11.2601", CancellationToken.None);
-        Assert.Equal(GateStatus.Ok, d.Status);
-
-        store.Save(new UpdateRequiredResponse(null, null), "26.11.2601", now - ServerLockStore.Lifetime);
-        d = await Gate(SameOnGithub()).CheckAsync(VersionKeys.Product, "github", "26.11.2601", CancellationToken.None);
-        Assert.Equal(GateStatus.Ok, d.Status);
-
-        store.Save(new UpdateRequiredResponse(null, null), "26.11.2601", now + TimeSpan.FromHours(1));   // dong ho lui
-        Assert.Null(store.Load(Current, now));
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("khong phai json")]
-    [InlineData("[]")]
-    [InlineData("""{"current":123,"at":1796000000}""")]
-    [InlineData("""{"current":"26.11.2601","at":"x"}""")]
-    [InlineData("""{"current":"26.11.2601"}""")]
-    [InlineData("""{"current":"26.11.2601","at":99999999999999999}""")]
-    public void Tep_dau_hong_coi_nhu_khong_co(string content)
-    {
-        Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, ServerLockStore.FileName), content);
-        Assert.Null(new ServerLockStore(dir).Load(Current, now));
-    }
-
-    [Fact]
-    public void Dau_khong_dung_url_khong_https_va_426_khong_noi_ban()
-    {
-        Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, ServerLockStore.FileName),
-            $$"""{"current":"26.11.2601","latest":null,"url":"http://evil.test/","at":{{now.ToUnixTimeSeconds()}}}""");
-        var d = new ServerLockStore(dir).Load(Current, now)!;
-        Assert.True(d.IsLocked);
-        Assert.Null(d.Url);
-        Assert.Null(d.Latest);
-        Assert.Equal("Đã có phiên bản mới nhất. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản 26.11.2601 không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.",
-            UpdateRequiredText.Vi.Body(d.Latest, d.Current));
-    }
-
-    [Fact]
-    public void Khong_dau_thi_khong_tao_tep()
-    {
-        Assert.Null(new ServerLockStore(dir).Load(Current, now));
-        Assert.False(Directory.Exists(dir));
-    }
-
-    [Fact]
-    public async Task ProAccount_nhan_426_bao_UpdateRequired_va_goi_callback()
-    {
-        using var rig = new ProRig();
-        Assert.True((await rig.LoginAsync()).IsSuccess);
-        rig.Idp.UpgradeRequired = true;
-        var r = await rig.Account.RefreshAsync(CancellationToken.None);
-        Assert.Equal(RefreshStatus.UpdateRequired, r.Status);
-        var u = Assert.Single(rig.Upgrades);
-        Assert.Equal("26.11.2701", u.Latest);
-        Assert.Equal(Uri.UriSchemeHttps, u.Url!.Scheme);
-        Assert.True(rig.Account.IsSignedIn);            // 426 KHONG xoa phien
-        Assert.NotNull(r.Entitlement);                   // giu JWS dem cu
-    }
-
-    [Fact]
-    public async Task ProAccount_dang_nhap_luc_may_chu_tra_426_van_goi_callback()
-    {
-        using var rig = new ProRig();
-        rig.Idp.UpgradeRequired = true;
-        var login = await rig.LoginAsync();
-        Assert.True(login.IsSuccess);
-        Assert.Null(login.Entitlement);
-        Assert.Single(rig.Upgrades);
-    }
-
     // --- Nguon Xuat du lieu dung chung CLI/GUI (ADR-0012 muc 11) ---
 
     [Fact]
@@ -327,7 +221,8 @@ public sealed partial class GuiGateTests : IDisposable
         Assert.Equal(["--chi-o-ao", "--chup-man-hinh", "--dia", "--du-lieu-mau", "--thu-muc-nhat-ky", "--xem-khoa-mau"], flags);
         Assert.Contains("VersionKeys.Product", gate, StringComparison.Ordinal);
         Assert.Contains("AllowAutoRedirect = false", gate, StringComparison.Ordinal);
-        Assert.Contains("new ServerLockStore(", gate, StringComparison.Ordinal);
+        Assert.DoesNotContain("ServerLock", gate, StringComparison.Ordinal);
+        Assert.DoesNotContain("IsSignedIn", gate, StringComparison.Ordinal);   // ADR-0014: kiem cho moi ban, khong can dang nhap
     }
 
     [GeneratedRegex(@"""(--[a-z-]+)""")]

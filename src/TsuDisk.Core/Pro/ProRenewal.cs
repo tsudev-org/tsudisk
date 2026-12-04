@@ -1,3 +1,4 @@
+using TsuDisk.Core.Pro.License;
 using System.Globalization;
 
 namespace TsuDisk.Core.Pro;
@@ -47,7 +48,7 @@ public static class ProRenewal
     public static readonly TimeSpan Window = TimeSpan.FromDays(7);
     public static readonly TimeSpan ResumeGap = TimeSpan.FromMinutes(30);
 
-    public static ProRenewalDecision Decide(Entitlement? entitlement, long? seenProUntil, long? notifiedUntil,
+    public static ProRenewalDecision Decide(TsuLicense? entitlement, long? seenProUntil, long? notifiedUntil,
                                             DateTimeOffset now, bool interactive, TimeSpan? resumedAfter = null)
     {
         if (!interactive) return None(ProRenewalReason.NonInteractive);
@@ -131,7 +132,7 @@ public enum ProRenewalChoice { NotShown, Renew, Later }
 /// thay Pro con han, va <see cref="ProRenewal.NotifiedUntilKey"/> TRUOC khi cho phim (tat ngang = da bao).
 /// </summary>
 public sealed class ProRenewalPrompt(
-    IEntitlementSource entitlements,
+    ILicenseSource entitlements,
     LocalStateStore state,
     string clientId,
     TextWriter output,

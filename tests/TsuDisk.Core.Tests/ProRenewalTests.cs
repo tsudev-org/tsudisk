@@ -12,7 +12,7 @@ public class ProRenewalTests
 
     private static long Days(double d) => Now.AddDays(d).ToUnixTimeSeconds();
 
-    private static ProRenewalPrompt Prompt(IEntitlementSource src, LocalStateStore state, StringWriter output,
+    private static ProRenewalPrompt Prompt(TsuDisk.Core.Pro.License.ILicenseSource src, LocalStateStore state, StringWriter output,
                                            string? answer = "2", Action<string>? open = null)
         => new(src, state, ProTestKit.ClientId, output, () => answer, open ?? (_ => { }));
 
@@ -109,13 +109,16 @@ public class ProRenewalTests
     }
 
     [Fact]
-    public void Bat_buoc_6_ngoai_tuyen_JWS_het_han_khong_nhac_khong_loi()
+    public void Tep_tsulic_bi_sua_khong_nhac_khong_loi()
     {
-        using var kit = new ProTestKit();
-        // JWS dem tu 8 ngay truoc (song 7 ngay) ⇒ qua exp; pro_until con 2 ngay nhung khong co JWS con han.
-        var stale = kit.Sign(ProTestKit.Claims(proUntil: Days(2), iat: Now.AddDays(-8)));
-        var src = new CachedEntitlementSource(stale, kit.Verifier());
+        var signer = new LicenseSigner("tsu-lic-2026");
+        var verifier = new TsuDisk.Core.Pro.License.TsuLicenseVerifier(ProTestKit.ClientId, signer.Keys);
         using var dir = new TempDir();
+        var store = new TsuDisk.Core.Pro.License.LicenseStore(dir.Path);
+        Assert.True(store.Import(signer.Sign(ProTestKit.ClientId, "pro", Days(2)), verifier).IsValid);
+        var text = File.ReadAllText(store.FilePath);
+        File.WriteAllText(store.FilePath, text[..10] + (text[10] == 'A' ? 'B' : 'A') + text[11..]);   // sua mot ky tu payload
+        var src = new TsuDisk.Core.Pro.License.StoredLicenseSource(store, verifier);
         var output = new StringWriter();
         var prompt = new ProRenewalPrompt(src, new LocalStateStore(dir.Path), ProTestKit.ClientId, output,
                                           () => throw new InvalidOperationException("khong duoc hoi"), _ => { });

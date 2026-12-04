@@ -451,43 +451,6 @@ public sealed class VersionGateTests : IDisposable
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Gate(src).CheckAsync("tsudisk", "github", "26.11.2601", cts.Token));
     }
 
-    // --- 426 tu may chu ---
-
-    [Fact]
-    public void May_chu_426_thi_khoa()
-    {
-        var r = ProHttp.UpdateRequiredFrom((HttpStatusCode)426,
-            JsonDocument.Parse("{\"error\":\"update_required\",\"latest\":\"26.11.2701\",\"url\":\"https://github.com/tsumind-org/tsudisk/releases/latest\"}").RootElement.Clone());
-        var d = VersionGate.FromServer(r!, "26.11.2601");
-        Assert.True(d.IsLocked);
-        Assert.Equal("26.11.2701", d.Latest!.Text);
-        Assert.NotNull(d.Url);
-    }
-
-    [Fact]
-    public void May_chu_426_than_hong_van_khoa_url_http_bi_bo()
-    {
-        var r = ProHttp.UpdateRequiredFrom((HttpStatusCode)426,
-            JsonDocument.Parse("{\"latest\":\"x\",\"url\":\"http://evil.example\"}").RootElement.Clone());
-        var d = VersionGate.FromServer(r!, "26.11.2601");
-        Assert.True(d.IsLocked);
-        Assert.Null(d.Latest);
-        Assert.Null(d.Url);
-        Assert.Null(ProHttp.UpdateRequiredFrom(HttpStatusCode.Forbidden, null));
-    }
-
-    [Fact]
-    public async Task Luot_lay_quyen_loi_426_tra_ve_tin_hieu_khoa()
-    {
-        using var handler = new StubHandler((HttpStatusCode)426, "{\"error\":\"update_required\",\"latest\":\"26.11.2701\",\"url\":\"https://github.com/tsumind-org/tsudisk/releases/latest\"}");
-        using var http = new HttpClient(handler);
-        var pro = new ProHttp(http, ProEndpoints.Production, "tsudisk", "tsudisk/26.11.2601/github");
-        var r = await pro.GetEntitlementAsync("at", "inst", default);
-        Assert.Equal("update_required", r.Error);
-        Assert.Equal("26.11.2701", r.UpdateRequired!.Latest);
-        Assert.Null(r.Jws);
-    }
-
     // --- HttpVersionSource ---
 
     [Fact]
@@ -514,7 +477,17 @@ public sealed class VersionGateTests : IDisposable
         using var ok = new StubHandler(HttpStatusCode.OK, "{}");
         using var http = new HttpClient(ok);
         await new HttpVersionSource(http).FetchAsync(default);
-        Assert.All(ok.HeaderNames, h => Assert.DoesNotContain(h, new[] { "Authorization", "X-Tsu-Installation", "Cookie" }));
+        Assert.Empty(ok.HeaderNames);   // HttpClient trong: khong header nao ngoai cua chinh HttpClient
+    }
+
+    [Fact]
+    public async Task Nguon_http_chi_gui_X_Tsu_App_dung_khuon_E1()
+    {
+        using var ok = new StubHandler(HttpStatusCode.OK, "{}");
+        using var http = new HttpClient(ok);
+        await new HttpVersionSource(http, ProContract.AppHeaderValue("26.12.0501", "winget")).FetchAsync(default);
+        Assert.Equal(new[] { ProContract.AppHeader, ProContract.AppHeader }, ok.HeaderNames);
+        Assert.All(ok.HeaderValues, v => Assert.Equal("tsudisk/26.12.0501/winget", v));
     }
 
     // --- Nguyen van modal ---
@@ -547,11 +520,13 @@ internal sealed class StubHandler(HttpStatusCode status, string body) : HttpMess
 {
     public List<string> Requests { get; } = [];
     public List<string> HeaderNames { get; } = [];
+    public List<string> HeaderValues { get; } = [];
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Requests.Add(request.RequestUri!.AbsoluteUri);
         HeaderNames.AddRange(request.Headers.Select(h => h.Key));
+        HeaderValues.AddRange(request.Headers.SelectMany(h => h.Value));
         return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body) });
     }
 }

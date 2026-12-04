@@ -32,13 +32,13 @@ public static partial class DataExport
     [GeneratedRegex("^[a-z0-9][a-z0-9-]{0,39}$", RegexOptions.CultureInvariant)]
     private static partial Regex FolderShape();
 
-    /// <summary>Tep bi mat thiet bi hoac tep tam - khong bao gio vao zip.</summary>
+    /// <summary>Tep bi mat thiet bi (ban cu: <c>*.dpapi</c>, <c>session.lock</c>) hoac tep tam - khong bao gio vao zip.</summary>
     public static bool IsExcluded(string fileName)
     {
         ArgumentNullException.ThrowIfNull(fileName);
         return fileName.EndsWith(".dpapi", StringComparison.OrdinalIgnoreCase)
             || fileName.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(fileName, Pro.ProAccountStore.LockFile, StringComparison.OrdinalIgnoreCase);
+            || string.Equals(fileName, "session.lock", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary><c>%ProgramData%\TsuDisk\nhat-ky</c> - nhat ky lan chay + ban sao luu GPT (CLI va GUI ghi chung).</summary>
@@ -51,7 +51,7 @@ public static partial class DataExport
 
     /// <summary>
     /// Nguon chung cho lenh <c>xuat-du-lieu</c> va nut tren modal khoa GUI (ADR-0012 muc 11). KHONG co thu muc trang thai
-    /// Pro (<c>%LOCALAPPDATA%\tsudev\tsudisk</c>: refresh token, dem ban ke) - do la bi mat/du lieu thiet bi.
+    /// cua app (<c>%LOCALAPPDATA%\tsumind\tsudisk</c>: dem ban ke, giay phep) - du lieu thiet bi, tai tao duoc.
     /// </summary>
     public static IReadOnlyList<ExportSource> StandardSources(string? logRoot = null) =>
     [

@@ -14,10 +14,11 @@ public interface IVersionSource
 
 /// <summary>
 /// GET ban ke tu host co dinh <c>tsumind.com</c> qua https (<see cref="VersionKeys"/>). Chi nhan 200 (3xx ⇒ loi - ben goi
-/// tao HttpClient KHONG theo chuyen huong, giong <see cref="Pro.ProHttp"/>), gioi han byte. KHONG gui gi ngoai
-/// User-Agent cua HttpClient (APP_INTEGRITY I5).
+/// tao HttpClient KHONG theo chuyen huong), gioi han byte. Duong mang E1 (ADR-0008, ADR-0014 muc 2.4): KHONG gui gi ngoai
+/// User-Agent chung cua HttpClient va <c>X-Tsu-App</c> (<paramref name="appHeader"/>, da qua khuon
+/// <see cref="Pro.ProContract.AppHeaderValue"/>; null ⇒ khong gui). Khong cookie, token, ma cai dat, ngon ngu.
 /// </summary>
-public sealed class HttpVersionSource(HttpClient http) : IVersionSource
+public sealed class HttpVersionSource(HttpClient http, string? appHeader = null) : IVersionSource
 {
     public const int MaxSignatureBytes = DetachedJws.MaxLength;
 
@@ -31,6 +32,8 @@ public sealed class HttpVersionSource(HttpClient http) : IVersionSource
     private async Task<byte[]> GetAsync(Uri uri, int max, CancellationToken cancel)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, uri);
+        if (appHeader is not null)
+            req.Headers.TryAddWithoutValidation(Pro.ProContract.AppHeader, appHeader);
         using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false);
         if (res.StatusCode != HttpStatusCode.OK)
             throw new HttpRequestException("Ban ke tra ma " + ((int)res.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture), null, res.StatusCode);
