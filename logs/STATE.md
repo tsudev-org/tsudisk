@@ -14,10 +14,8 @@
 - [ ] 👤 [OWNER] HD-0017 (bộ quy ước, xếp sau HD-0015/0016): khi phiên bộ quy ước gộp mẫu quyền mới, chạy MỘT dòng
       `! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (attribution rỗng + hook chặn dấu
       vết AI + deny bổ sung). Agent không tự sửa `settings.json` (SECURITY_BASELINE 12.9, HD-0002).
-- [ ] 👤 PR #119 (WEB1): CI xanh hết, không tệp nhạy cảm; lệnh Approve bằng `nguyentrangtinhsu` bị từ chối quyền ⇒ chủ dự án duyệt + gộp,
-      rồi deploy website (`website/scripts/deploy.sh --kiem` trước).
-- [ ] Deploy website bản TsuMIND (`website/scripts/deploy.sh --kiem` trước); đo lại SSL Labs + Observatory cho `disk.tsumind.com` rồi đổi
-      `docs/security/trust.json`.
+- [ ] Đo lại SSL Labs + Observatory cho `disk.tsumind.com` rồi đổi `docs/security/trust.json` (website đã deploy 04/12, thẻ
+      `deploy-2026.12.04.2`).
 - [ ] HD-0007 còn lại: B8 (làm cùng NB1); 👤 G8 phiếu DP-0006: chạy `! bash packaging/tools/winget-g8.sh` (nộp 1 PR `tsumind.TsuDisk`, đóng 8 PR mã cũ); dòng bản quyền LICENSE/NOTICE còn `tsudev` (👤 tệp bản quyền, mục 21.2 cho giữ).
 - [ ] 12 phiếu MỞ 03-04/12 chưa xử lý (đã commit vào `logs/handover/`): DP-0005/DP-0006
       (khoá ký, gói winget/Scoop tsumind - TM7b B10), DP-0003 (cập nhật một chạm), DP-0001 (sổ định danh), HD3/KN9R/XD1 (tự duyệt/gộp,
@@ -54,6 +52,10 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 (phiên 28) - PR #119 (WEB1) chủ dự án duyệt, gộp squash `2ad0170`; deploy website `deploy-2026.12.04.2` (Version
+  `cfc3d446`). Kiểm trên disk.tsumind.com: không `hreflang`, 2 JSON-LD, 8 câu hỏi thường gặp, `lang="vi"`; 301 `/privacy`, `/terms`, `/en`,
+  `/en/download`, `/download`, `/changelog` đúng đích; HSTS + CSP có.
 
 - 04/12/2026 (phiên 28) - Phase WEB1 xong phần repo: lệnh winget trên website bật bằng cờ `website/goi-cai.mjs` (`check-dist` giữ khớp, build
   thử cả hai trạng thái); script chủ dự án `packaging/tools/winget-g8.sh` (G8 DP-0006). build + a11y/theme/biểu tượng/knip/tốc độ, 15 test
