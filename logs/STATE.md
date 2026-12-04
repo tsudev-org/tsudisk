@@ -9,6 +9,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] [OWNER] PR #114 (LO-0006, làn B, đã rà: check-dist chỉ chặt hơn, không workflow/quyền/bí mật): lệnh Approve bằng `nguyentrangtinhsu`
+      bị lớp quyền Claude Code chặn ⇒ chủ dự án chạy Approve + gộp, rồi phiên sau: `cd website && scripts/deploy.sh --kiem` rồi deploy, `curl -sI`
+      các đường dẫn mục 3 phiếu LO-0006 trên `disk.tsumind.com` (không `Location` về tsudev.com), ghi giờ deploy vào mục 7, đóng phiếu.
+
 - [ ] 13 phiếu MỞ 03-04/12 chưa xử lý (đã commit vào `logs/handover/`): HD-0007 (đổi hết sang TsuMIND - gộp TM7a), DP-0005/DP-0006
       (khoá ký, gói winget/Scoop tsumind - TM7b B10), DP-0003 (cập nhật một chạm), DP-0001 (sổ định danh), HD3/KN9R/XD1 (tự duyệt/gộp,
       PR tài khoản `cam`), HH1/HD4R/HD9R (kế hoạch huy hiệu), KN5R (một target x64), FM1 (phông Chivo Mono).
