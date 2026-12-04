@@ -3,7 +3,7 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: PR NB1 (`refactor/nb1-bo-tai-khoan`) chờ CI Windows E2E + duyệt; xanh ⇒ đo proxy, đóng NB1R. Sau đó WR1. 👤 khoá công khai `tsu-lic-2026`.
+> **Phiên kế tiếp**: PR #121 (NB1) CI XANH cả E2E Windows (ca 16, G12) - 👤 chủ dự án duyệt + gộp (PR có sửa `.github/workflows/ci.yml` ⇒ tệp nhạy cảm, agent không tự duyệt). Gộp xong: đo proxy trước phát hành, đóng NB1R, rồi WR1. 👤 khoá công khai `tsu-lic-2026`.
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
