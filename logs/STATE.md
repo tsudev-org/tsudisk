@@ -50,6 +50,7 @@
 - 04/12/2026 (phiên 25) - Phase TM7a XONG (gộp HD-0007): TsuDEV -> TsuMIND ở CLI, GUI vi/en, website, tài liệu, gói; logo master TsuMIND; OIDC,
   quyền lợi, bản kê phiên bản gọi `tsumind.com` (issuer mới ⇒ phiên cũ đăng nhập lại); bộ quy ước v13.29.1; cổng
   `NAMING_LEGACY=full NAMING_STRICT=1` trong `standards.yml`. 639 test xanh. Website CHƯA deploy.
+  PR #117, làn B, đã rà: workflow chỉ thêm bước check-naming và đổi chú thích, cổng không nới, `.standards` trùng MANIFEST v13.29.1, khoá không đổi.
 
 - 04/12/2026 (phiên 24) - LO-0006 + TM7b B9 (phần host website): địa chỉ chuẩn `disk.tsumind.com` gom ở `website/site.mjs` +
   `TsuDisk.Core.ProductLinks` (test đối chiếu hai nơi); worker 301 `disk.tsudev.com` SANG host mới; canonical/robots/security.txt kiểm
