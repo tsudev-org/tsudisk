@@ -3,14 +3,14 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **TM7b** (B8, B10) trong `docs/PLAN.md`, rồi NB1 -> WR1 -> WEB1.
+> **Phiên kế tiếp**: Phase **NB1** (⚠ cần chủ dự án duyệt ADR-0014; gộp TM7b B8) -> WR1 -> WEB1. TM7b B10 xong phần repo (PR phiên 26).
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] Deploy website bản TsuMIND (`website/scripts/deploy.sh --kiem` trước); đo lại SSL Labs + Observatory cho `disk.tsumind.com` rồi đổi
       `docs/security/trust.json`.
-- [ ] HD-0007 còn lại: B8, B10 (Phase TM7b); dòng bản quyền LICENSE/NOTICE còn `tsudev` (👤 tệp bản quyền, mục 21.2 cho giữ).
+- [ ] HD-0007 còn lại: B8 (làm cùng NB1); 👤 G8 phiếu DP-0006: đổi mã PR winget #490487 sang `tsumind.TsuDisk`, đóng 7 PR cũ; dòng bản quyền LICENSE/NOTICE còn `tsudev` (👤 tệp bản quyền, mục 21.2 cho giữ).
 - [ ] 12 phiếu MỞ 03-04/12 chưa xử lý (đã commit vào `logs/handover/`): DP-0005/DP-0006
       (khoá ký, gói winget/Scoop tsumind - TM7b B10), DP-0003 (cập nhật một chạm), DP-0001 (sổ định danh), HD3/KN9R/XD1 (tự duyệt/gộp,
       PR tài khoản `cam`), HH1/HD4R/HD9R (kế hoạch huy hiệu), KN5R (một target x64), FM1 (phông Chivo Mono).
@@ -46,6 +46,10 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 (phiên 26) - TM7b B10 (phần repo, phiếu DP-0006): mã winget `tsumind.TsuDisk` ở `packaging/package.json`, gợi ý cập nhật,
+  `raise-latest`, CI; manifest 26.11.2702 `winget validate` đạt; Scoop đã là `tsumind/tsudisk`. 639 test .NET + 12 test packaging +
+  `check-naming` xanh. Còn 👤 G8 trên winget-pkgs.
 
 - 04/12/2026 (phiên 25) - Phase TM7a XONG (gộp HD-0007): TsuDEV -> TsuMIND ở CLI, GUI vi/en, website, tài liệu, gói; logo master TsuMIND; OIDC,
   quyền lợi, bản kê phiên bản gọi `tsumind.com` (issuer mới ⇒ phiên cũ đăng nhập lại); bộ quy ước v13.29.1; cổng

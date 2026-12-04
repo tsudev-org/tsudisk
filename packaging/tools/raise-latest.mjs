@@ -6,7 +6,7 @@
 //
 // Chot chan (khong nang khi kenh chua co ban de tai - nguoi dung bi khoa ma khong co loi ra):
 //   - github: url = trang Release `v<ban>`; may chu tu GET url do.
-//   - winget: chi nang khi `manifests/t/tsudev/TsuDisk/<ban>` da co tren microsoft/winget-pkgs (PR da gop).
+//   - winget: chi nang khi `manifests/t/tsumind/TsuDisk/<ban>` da co tren microsoft/winget-pkgs (PR da gop).
 //   - scoop : chi nang khi bucket/tsudisk.json o tsumind-org/scoop-bucket co `version` = ban moi; url = URL tai exe.
 // Ket qua: 2xx = da nang; 409 `version_not_newer` = da nang tu truoc (xong); 409 `download_unverified` = thu lai;
 // kenh chua co ban = bo qua (ma thoat 0, in `skip`). KHONG BAO GIO in token: moi dong in ra deu qua `redact`.
@@ -58,7 +58,7 @@ export function assertAllowedUrl(url) {
   return u.href;
 }
 
-/** Thu muc manifest winget cua goi, vd `manifests/t/tsudev/TsuDisk`. */
+/** Thu muc manifest winget cua goi, vd `manifests/t/tsumind/TsuDisk`. */
 export function wingetDir(pkg) {
   const id = pkg.winget;
   if (!WINGET_ID_RE.test(id ?? '')) throw new Error('ma winget sai khuon');

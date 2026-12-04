@@ -250,7 +250,7 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 - [ ] Hero có hình: ảnh GUI Sáng/Tối (đã có ở `/tai-ve/`) cạnh bảng thao tác, giữ LCP <= 2,5 s.
 - [ ] 301 `/privacy` -> `/quyen-rieng-tu/`, `/terms` -> `/dieu-khoan/` trong `worker/chuan-hoa-url.mjs` + test.
 - [ ] `hreflang` vi/en: cần bản tiếng Anh - hỏi chủ dự án phạm vi trước khi làm.
-- [ ] winget merge ⇒ thêm `winget install --id tsudev.TsuDisk -e` (đổi id theo TM7b) vào `NenTang.astro` + `/tai-ve/`.
+- [ ] winget merge ⇒ thêm `winget install --id tsumind.TsuDisk -e` vào `NenTang.astro` + `/tai-ve/`.
 
 **Nghiệm thu**: `npm run build` + mọi `check:*` đạt; `ARCHITECTURE.md` mục 9/10 hết ❌.
 
@@ -276,7 +276,9 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
       cũ, liên kết trợ giúp trong exe) ⇒ ghi phiếu TMD1 mục 5.
 - [ ] B8 + DL1: `%LocalAppData%\tsudev\tsudisk` (`ProContract.cs`) - xử lý CÙNG Phase NB1 (nếu NB1 bỏ lưu phiên Pro thì không cần
       chuyển; nếu còn: chép lần chạy đầu sang `tsumind\tsudisk` + test nâng cấp, không xoá chỗ cũ tới TM11).
-- [ ] B10: winget `tsudev.TsuDisk*` -> `tsumind.TsuDisk*` + bản cầu nối; Scoop `tsumind/tsudisk` - theo `TSUMIND_MIGRATION.md` 0.5.
+- [x] B10 (phần repo, 04/12/2026, phiếu DP-0006): `packaging/package.json` `winget` = `tsumind.TsuDisk` (chưa mã nào được duyệt ⇒ thay
+      thẳng, không cầu nối - PACKAGING 2.2/2.3 điểm 5); gợi ý `winget upgrade`, `raise-latest`, CI đổi theo; manifest 26.11.2702
+      `winget validate` đạt. Scoop đã là `tsumind/tsudisk`. Còn 👤 G8: đổi mã trên PR winget đang chờ, giữ MỘT PR, đóng PR cũ.
 
 **Nghiệm thu**: `curl -sI` hai host cùng mã; không còn URL `tsudev.com` rải rác ngoài một chỗ cấu hình + `TMNC-EXCEPTION`.
 

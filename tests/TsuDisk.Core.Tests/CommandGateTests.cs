@@ -153,7 +153,7 @@ public sealed partial class CommandGateTests : IDisposable
         Assert.Contains(lines, l => l == "Cập nhật ngay: https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701");
         Assert.Contains(lines, l => l.StartsWith("Xuất dữ liệu: tsudisk xuat-du-lieu", StringComparison.Ordinal));
         Assert.Contains("Cập nhật ngay: scoop update tsudisk",CommandGate.LockedLines(d, "scoop"));
-        Assert.Equal("winget upgrade tsudev.TsuDisk", CommandGate.UpdateHint("winget", d.Url));
+        Assert.Equal("winget upgrade tsumind.TsuDisk", CommandGate.UpdateHint("winget", d.Url));
         Assert.Equal("https://github.com/tsumind-org/tsudisk/releases/latest", CommandGate.UpdateHint("github", null));
     }
 
@@ -167,7 +167,7 @@ public sealed partial class CommandGateTests : IDisposable
         Assert.Equal("26.11.2701", j.RootElement.GetProperty("latest").GetString());
         Assert.Equal("26.11.2601", j.RootElement.GetProperty("current").GetString());
         Assert.Equal("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701", j.RootElement.GetProperty("url").GetString());
-        Assert.Equal("winget upgrade tsudev.TsuDisk", j.RootElement.GetProperty("update").GetString());
+        Assert.Equal("winget upgrade tsumind.TsuDisk", j.RootElement.GetProperty("update").GetString());
     }
 
     [Fact]

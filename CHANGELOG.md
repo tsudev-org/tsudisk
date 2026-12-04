@@ -14,6 +14,7 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 - Bản đồ phân vùng: vùng trống có viền rõ hơn (đạt tương phản 3:1 ở cả chế độ Sáng và Tối).
 - Hệ sinh thái TsuDEV đổi tên thành **TsuMIND**: tên, logo và liên kết trong ứng dụng, website, tài liệu đổi theo. Máy chủ tài khoản
   là `tsumind.com`; ai đã đăng nhập ở bản trước cần đăng nhập lại một lần.
+- Mã gói winget đổi thành `tsumind.TsuDisk` (cài: `winget install --id tsumind.TsuDisk -e`); hướng dẫn cập nhật trong ứng dụng in mã mới.
 
 ## [26.11.2702] - 27/11/2026
 
