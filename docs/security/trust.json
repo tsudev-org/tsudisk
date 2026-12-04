@@ -1,5 +1,5 @@
 {
-  "$comment": "Nguồn dữ liệu của trang https://disk.tsudev.com/security/ (phiếu 20261125-SEC2). Chỉ ghi số đo THẬT, mỗi mục 'bang_chung' phải có liên kết tới trang kết quả do bên thứ ba lưu trữ + ngày đo (YYYY-MM-DD). Không có liên kết kiểm chứng => đưa vào 'chua_co' kèm lý do. website/src/lib/tin-cay.ts dừng build khi thiếu trường hoặc ngày đo quá 120 ngày.",
+  "$comment": "Nguồn dữ liệu của trang https://disk.tsumind.com/security/ (phiếu 20261125-SEC2). Chỉ ghi số đo THẬT, mỗi mục 'bang_chung' phải có liên kết tới trang kết quả do bên thứ ba lưu trữ + ngày đo (YYYY-MM-DD). Không có liên kết kiểm chứng => đưa vào 'chua_co' kèm lý do. website/src/lib/tin-cay.ts dừng build khi thiếu trường hoặc ngày đo quá 120 ngày.",
   "cap_nhat": "2026-11-26",
   "bang_chung": [
     {
@@ -79,7 +79,7 @@
     {
       "ma": "E9",
       "ten": "Tín nhiệm mạng / Thông báo Bộ Công Thương",
-      "ly_do": "Chưa có cho disk.tsudev.com. Website không bán hàng, không nhận thanh toán nên không thuộc diện thông báo Bộ Công Thương."
+      "ly_do": "Chưa có cho disk.tsumind.com (và host cũ disk.tsudev.com). Website không bán hàng, không nhận thanh toán nên không thuộc diện thông báo Bộ Công Thương."
     }
   ]
 }

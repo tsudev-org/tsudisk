@@ -1,5 +1,6 @@
 // Dữ liệu trang /security/: bằng chứng tin cậy TỰ KIỂM CHỨNG ĐƯỢC (phiếu 20261125-SEC2).
 // Nguồn: docs/security/trust.json, đọc lúc build (không gọi dịch vụ ngoài khi người xem mở trang). Sai dữ liệu thì dừng build.
+import { HOST_CUA_SITE } from '../../site.mjs';
 import { docTep } from './noi-dung';
 
 interface BangChung { ma: string; ten: string; ket_qua: string; lien_ket: string; ngay_do: string; ghi_chu?: string }
@@ -13,7 +14,7 @@ function kiemLienKet(url: string, noi: string): void {
   const u = new URL(url);
   if (u.protocol !== 'https:') throw new Error(`trust.json: ${noi} phải là liên kết https: ${url}`);
   // Trang kết quả phải do bên thứ ba lưu trữ, không trỏ về chính website này
-  if (u.hostname === 'disk.tsudev.com') throw new Error(`trust.json: ${noi} không được trỏ về chính website: ${url}`);
+  if (HOST_CUA_SITE.includes(u.hostname)) throw new Error(`trust.json: ${noi} không được trỏ về chính website: ${url}`);
 }
 
 const duLieu = JSON.parse(docTep('docs/security/trust.json')) as { cap_nhat: string; bang_chung: BangChung[]; chua_co: ChuaCo[] };

@@ -1,4 +1,5 @@
 using TsuDisk.Cli;
+using TsuDisk.Core;
 using System.Globalization;
 using TsuDisk.Core.Conversion;
 using TsuDisk.Core.Execution;
@@ -173,7 +174,7 @@ internal static partial class Commands
             Console.WriteLine($"Đĩa {disk.Number}: đã sao lưu 2 vùng GPT thô + bố cục + kiểm tra - GPT {(report.Healthy ? "toàn vẹn" : "CÓ LỖI, xem kiem-tra-gpt")}.");
         }
         Console.WriteLine($"\nThư mục sao lưu: {directory}");
-        Console.WriteLine("Giữ thư mục này ở nơi an toàn (ổ khác/USB). Khôi phục là thao tác chuyên gia - xem hướng dẫn trên disk.tsudev.com.");
+        Console.WriteLine("Giữ thư mục này ở nơi an toàn (ổ khác/USB). Khôi phục là thao tác chuyên gia - xem hướng dẫn trên " + ProductLinks.WebsiteHost + ".");
         return ok ? ExitCodes.Ok : ExitCodes.Failed;
     }
 

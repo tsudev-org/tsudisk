@@ -76,7 +76,7 @@ có dữ liệu cá nhân, không đọc nội dung tệp. Lưu cục bộ ở `
 | Dịch vụ | Dùng cho | Hạn mức miễn phí | Mức dùng dự kiến |
 | --- | --- | --- | --- |
 | GitHub (repo công khai) | Mã, CI Linux + Windows, Releases | Phút CI không giới hạn cho repo công khai | ~10 phút/PR |
-| Cloudflare Workers Static Assets | disk.tsudev.com | Tệp tĩnh không giới hạn yêu cầu | Nhỏ |
+| Cloudflare Workers Static Assets | disk.tsumind.com (+ disk.tsudev.com tới TM11) | Tệp tĩnh không giới hạn yêu cầu | Nhỏ |
 
 ## 7. Ràng buộc bên ngoài
 
@@ -110,7 +110,7 @@ Ngày đạt cổng Windows: _chưa đạt_ (ghi DD/MM/YYYY khi đủ các ô tr
 
 ## 9. Website sản phẩm (`PRODUCT_POLICY.md` 5.1)
 
-- **Host**: `disk.tsumind.com` (chuẩn, canonical chuyển ở Phase TM7b); `disk.tsudev.com` song song tới TM11. Astro tĩnh trên
+- **Host**: `disk.tsumind.com` (chuẩn, canonical từ 04/12/2026, LO-0006); `disk.tsudev.com` song song tới TM11. Astro tĩnh trên
   Cloudflare Workers Static Assets (`website/wrangler.jsonc`, `account_id` ghim), deploy `npm run deploy` (token tầng 1).
 - **Kiểu hero**: *bảng thao tác dòng lệnh* - tiêu đề một câu + bảng "Bắt đầu trong 3 bước" mỗi bước có nút/lệnh thật, nằm trên hoạ
   tiết chữ ký `khoi-phan-vung` (thanh chia phân vùng SVG tĩnh). Không ảnh lớn, không thiết bị đặt nghiêng.

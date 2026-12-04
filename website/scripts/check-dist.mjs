@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SITE } from '../site.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '../dist');
 const loi = [];
@@ -21,7 +22,7 @@ function kiemTra(tep, html) {
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
   if (!/^(.+ - )?TsuDisk \| TsuDEV$/.test(title)) loi.push(`${ten}: title sai khuôn: ${title}`);
   if (!html.includes('<meta property="og:site_name" content="TsuDEV">')) loi.push(`${ten}: thiếu og:site_name TsuDEV`);
-  if (!/<link rel="canonical" href="https:\/\/disk\.tsudev\.com\//.test(html)) loi.push(`${ten}: thiếu canonical`);
+  if (!html.includes(`<link rel="canonical" href="${SITE}/`)) loi.push(`${ten}: thiếu canonical`);
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);
@@ -71,12 +72,17 @@ for (const [ten, duong] of lienKet) {
 // Expires còn ít nhất 30 ngày và không quá 1 năm kể từ lúc build (hết hạn thì dừng deploy để đổi ngày).
 const sec = readFileSync(join(dist, '.well-known/security.txt'), 'utf8');
 if (!/^Contact: mailto:security@tsudev\.com$/m.test(sec)) loi.push('security.txt: thiếu Contact: mailto:security@tsudev.com');
-if (!/^Canonical: https:\/\/disk\.tsudev\.com\/\.well-known\/security\.txt$/m.test(sec)) loi.push('security.txt: Canonical sai');
-if (!/^Policy: https:\/\/disk\.tsudev\.com\/security\/$/m.test(sec)) loi.push('security.txt: Policy phải trỏ /security/');
+if (!sec.split(/\r?\n/).includes(`Canonical: ${SITE}/.well-known/security.txt`)) loi.push('security.txt: Canonical sai');
+if (!sec.split(/\r?\n/).includes(`Policy: ${SITE}/security/`)) loi.push('security.txt: Policy phải trỏ /security/');
 const het = Date.parse(sec.match(/^Expires: (\S+)$/m)?.[1] ?? '');
 const ngay = (het - Date.now()) / 86_400_000;
 if (!(ngay >= 30 && ngay <= 366)) loi.push(`security.txt: Expires phải còn 30-366 ngày (hiện ${Math.round(ngay)})`);
 if (!existsSync(join(dist, 'security/index.html'))) loi.push('thiếu trang /security/');
+// Tên miền chuẩn (site.mjs, LO-0006): robots, canonical, og:url phải trỏ SITE; không còn host cũ ở các chỗ đó.
+if (!readFileSync(join(dist, 'robots.txt'), 'utf8').split(/\r?\n/).includes(`Sitemap: ${SITE}/sitemap.xml`)) loi.push(`robots.txt: Sitemap phải là ${SITE}/sitemap.xml`);
+const trangChu = readFileSync(join(dist, 'index.html'), 'utf8');
+if (!trangChu.includes(`<link rel="canonical" href="${SITE}/"`)) loi.push(`index.html: canonical phải là ${SITE}/`);
+if (/(canonical|og:url)"[^>]*disk\.tsudev\.com/.test(trangChu)) loi.push('index.html: canonical/og:url còn trỏ host cũ disk.tsudev.com');
 for (const l of loi) console.error('[check-dist] LỖI', l);
 console.log(`[check-dist] ${loi.length} lỗi`);
 process.exit(loi.length ? 1 : 0);

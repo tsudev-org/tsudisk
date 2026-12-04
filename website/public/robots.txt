@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://disk.tsudev.com/sitemap.xml
+Sitemap: https://disk.tsumind.com/sitemap.xml

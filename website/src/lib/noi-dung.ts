@@ -9,7 +9,9 @@ export const REPO_URL = `https://github.com/${REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;
 // Lệnh cài qua Scoop (PACKAGING 8.1): tên kho gói cục bộ tự đặt nên dùng `tsumind` ngay; người đã thêm kho tên khác vẫn cập nhật bình thường.
 export const SCOOP_LENH = 'scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket\nscoop install tsumind/tsudisk';
-export const SITE = 'https://disk.tsudev.com';
+import { HOST_CUA_SITE, SITE } from '../../site.mjs';
+
+export { SITE };
 // Ủng hộ: một trang trung tâm của hệ sinh thái (phiếu 20261112-01/-02). Site này chỉ liên kết tới, KHÔNG chép số tài
 // khoản hay ảnh QR - sửa thông tin ủng hộ ở repo tsudev, mọi sản phẩm tự đúng theo.
 export const UNG_HO_URL = 'https://tsudev.com/ung-ho/';
@@ -58,7 +60,7 @@ function viTriLienKet(href: string, tepMd: string): string {
 function laNgoai(href: string): boolean {
   if (!/^https?:/i.test(href)) return false;
   try {
-    return new URL(href).hostname.toLowerCase() !== new URL(SITE).hostname;
+    return !HOST_CUA_SITE.includes(new URL(href).hostname.toLowerCase());
   } catch {
     return true;   // URL hỏng: coi là ngoài (thêm rel="noopener noreferrer")
   }

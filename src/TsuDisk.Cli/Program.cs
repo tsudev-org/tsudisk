@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using TsuDisk.Cli;
+using TsuDisk.Core;
 using TsuDisk.Core.Execution;
 using TsuDisk.Core.Model;
 using TsuDisk.Core.Planning;
@@ -320,14 +321,14 @@ internal static partial class Commands
 
     public static int Version()
     {
-        Console.WriteLine($"TsuDisk {ToolVersion} - https://disk.tsudev.com - Một sản phẩm của TsuDEV (https://tsudev.com)");
+        Console.WriteLine($"TsuDisk {ToolVersion} - {ProductLinks.Website} - Một sản phẩm của TsuDEV (https://tsudev.com)");
         return ExitCodes.Ok;
     }
 
     public static int Help()
     {
         Console.WriteLine($"""
-            TsuDisk {ToolVersion} - quản lý phân vùng ổ cứng Windows an toàn. https://disk.tsudev.com
+            TsuDisk {ToolVersion} - quản lý phân vùng ổ cứng Windows an toàn. {ProductLinks.Website}
 
             Cách dùng:
               tsudisk danh-sach [--dia N] [--json]        Liệt kê đĩa, phân vùng, vùng trống (không cần quyền quản trị)

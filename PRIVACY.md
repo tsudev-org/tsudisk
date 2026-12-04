@@ -50,7 +50,7 @@ tài khoản trên máy nằm ở `%LOCALAPPDATA%\tsudev\tsudisk`; `tsudisk dang
 mục đó và khóa thiết bị. Xóa hẳn tài khoản TsuDEV: `tsudisk xoa-tai-khoan` hoặc nút **Xóa tài khoản** mở trang xóa của
 tsudev.com (xác nhận và hủy trong 30 ngày ở đó).
 
-## Website disk.tsudev.com
+## Website disk.tsumind.com
 
 Trang tĩnh, không cookie, không công cụ phân tích. Lựa chọn giao diện Sáng/Tối được lưu trong trình duyệt của bạn
 (`localStorage`, khóa `tsudev-theme`). Máy chủ (Cloudflare) có thể ghi nhật ký truy cập kỹ thuật như mọi trang web.

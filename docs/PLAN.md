@@ -266,9 +266,10 @@ viền vùng trống 1,5:1 -> `border-control`, website 660 lượt đo >= 3:1; 
 
 ## Phase TM7b - Định danh, tên miền, gói (phiếu TM7 B8-B10, DL1, TMD1)
 
-- [ ] B9: gom URL `disk.tsudev.com`/`tsudev.com` về MỘT chỗ cấu hình (website `site` Astro + hằng C#); `disk.tsumind.com` đã 200
-      (phiên 21) ⇒ đổi canonical, `og:url`, `sitemap.xml`, `robots.txt`, liên kết trong app/README/manifest sang host mới.
-- [ ] Danh sách miễn trừ 301 cho phiên điều phối (đường bản đã cài còn gọi host cũ: `disk.tsudev.com/ban-quyen/` trong manifest winget
+- [x] B9 (phần host website, 04/12/2026, phiếu LO-0006): `website/site.mjs` + `TsuDisk.Core.ProductLinks` là MỘT chỗ; canonical,
+      `og:url`, sitemap, robots, security.txt, liên kết CLI/GUI/README/PRIVACY sang `disk.tsumind.com`; worker 301 host cũ SANG host mới
+      (test). Phần `tsudev.com` (trang chủ hệ, OIDC, bản kê versions) chuyển sang phiếu HD-0007 + Phase NB1.
+- [x] (04/12, ghi ở phiếu LO-0006 mục 7) Danh sách miễn trừ 301 cho phiên điều phối (đường bản đã cài còn gọi host cũ: `disk.tsudev.com/ban-quyen/` trong manifest winget
       cũ, liên kết trợ giúp trong exe) ⇒ ghi phiếu TMD1 mục 5.
 - [ ] B8 + DL1: `%LocalAppData%\tsudev\tsudisk` (`ProContract.cs`) - xử lý CÙNG Phase NB1 (nếu NB1 bỏ lưu phiên Pro thì không cần
       chuyển; nếu còn: chép lần chạy đầu sang `tsumind\tsudisk` + test nâng cấp, không xoá chỗ cũ tới TM11).

@@ -30,6 +30,10 @@ test('bỏ index.html và đuôi .html', () => {
 test('host lạ chuyển về tên miền chuẩn', () => {
   assert.equal(chuyen('https://tsudisk.example.workers.dev/tai-ve/'), `${ORIGIN}/tai-ve/`);
   assert.equal(chuyen('http://disk.tsudev.com/tai-ve/'), `${ORIGIN}/tai-ve/`);
+  // LO-0006: tên miền chuẩn là disk.tsumind.com - host cũ phải chuyển SANG host mới, không bao giờ ngược lại
+  assert.equal(ORIGIN, 'https://disk.tsumind.com');
+  assert.equal(chuyen('https://disk.tsudev.com/phien-ban'), 'https://disk.tsumind.com/phien-ban/');
+  assert.equal(chuyen('https://disk.tsumind.com/phien-ban'), 'https://disk.tsumind.com/phien-ban/');
 });
 
 test('bỏ tham số theo dõi, giữ tham số khác', () => {

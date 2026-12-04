@@ -3,7 +3,7 @@
   "name": "tsudisk",
   "winget": "tsudev.TsuDisk",
   "publisher": "TsuDEV",
-  "homepage": "https://disk.tsudev.com",
+  "homepage": "https://disk.tsumind.com",
   "license": "Apache-2.0",
   "description": {
     "vi": "Quản lý phân vùng ổ cứng Windows an toàn: phân tích, lập kế hoạch, mở rộng ổ C: kể cả khi Recovery chắn đường",
