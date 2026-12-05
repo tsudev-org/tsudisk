@@ -309,7 +309,8 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 - [ ] Thông báo trước + xuất (`xuat-du-lieu` đã có) + xoá tài khoản máy chủ theo Luật 91/2025/QH15 - phần repo này xong (bản mới tự dọn
       trên máy, thông báo một lần); phía máy chủ ⇒ phiếu `tsumind` XD-0005 (MỞ).
 - [x] `network-egress.json` ở gốc + `check-network-egress.sh` đạt; test chế độ máy bay (E2E ca 16); `/privacy` câu chuẩn.
-- [ ] Trên CI Windows: E2E CLI + GUI xanh; đo proxy một lần trước phát hành (chỉ 2 GET bản kê) - ghi số đo vào phiếu NB1R rồi ĐÓNG.
+- [x] (05/12/2026) CI Windows: E2E CLI + GUI xanh; đo proxy: `danh-sach` = 1 kết nối `tsumind.com:443`, không đích khác (phiếu NB1R).
+- [ ] 👤 Gộp PR #121 (hook quyền máy chặn agent tự Approve) ⇒ đóng NB1R.
 
 **Nghiệm thu**: 0 yêu cầu mạng ngoài E1-E5 khi đo proxy; cổng 5f đạt; phiếu NB1R ĐÓNG.
 
