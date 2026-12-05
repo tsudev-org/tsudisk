@@ -25,8 +25,8 @@ mục chỉ người làm được thì chuyển vào "Danh sách chờ chủ d�
    KHÔNG BAO GIỜ xoay khoá ký phát hành (updater, keystore, code signing - D-06).
 2. Không tự sửa cấu hình quyền/hook/CLAUDE.md máy (`SECURITY_BASELINE` 12.9, hook `quyen-guard` chặn); chỉ sửa bản trong repo rồi
    ghi `[OWNER]` "cài lại". Hook/bộ phân loại chặn ⇒ KHÔNG lách (đổi lệnh, đổi công cụ, nhờ phiên khác).
-3. PR rơi nhóm DỪNG của `duyet-pr.py` (thoát 3: hook bảo mật, workflow, CODEOWNERS/ruleset, bản quyền, ký/updater/deploy) ⇒ đưa dòng
-   `!` cho chủ dự án Approve; không `--admin`, không tự Approve bằng đường khác.
+3. PR của máy (cả làn C: hook, workflow, CODEOWNERS, bản quyền, ký/updater) tự gộp qua `duyet-pr.py --gop` (ADR-0020); PR ngoài máy
+   (thoát 4) ⇒ báo chủ dự án ngay. Không `--admin`, không Approve bằng đường khác.
 4. Tên repo/org cũ bất khả xâm phạm (CLAUDE.md ⛔); không tạo/đổi tên repo trùng tên cũ. Không hạ tư thế bảo mật (12.4) - cần thì ADR +
    chủ dự án duyệt.
 5. Thao tác cần người: đăng nhập trình duyệt, 2FA, email ICANN, thu hồi OAuth app, thanh toán, bấm Allow.
@@ -65,7 +65,6 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
   Search Console/Bing: Change of Address.
 - TM4: xác minh email ICANN `tsumind.com` (nếu Registrar yêu cầu).
 - TM8 bước 5: tạo lại org trống `tsudev-org` khi `grep github.com/tsudev-org` = 0 (agent đo và báo khi đủ điều kiện).
-- Mọi PR nhóm DỪNG phát sinh từ hàng đợi (dòng `!` agent đưa ra).
 
 ## Kế hoạch huy hiệu
 
@@ -873,3 +872,62 @@ Kết quả (03/12/2026): số liệu rà ở ADR-0017 mục 1 (1.718 phiếu, 2
 5 tệp bí mật tầng 1 thiếu nhóm quyền). `test-tsu-phieu.py` 48 ca đạt (12 tiến trình cấp đồng thời ⇒ 12 số liền). Cổng 5k ĐẠT trên 32/32
 repo nhận. `don --kiem` trên bộ quy ước: 4 phiếu tháng 8 (đã đối chiếu trạng thái HOÀN THÀNH, loại phiếu "XONG PHẦN"). Thêm LOAI `NM`
 (cảnh báo ngoài máy, AGENT_PROTOCOL 6.3.1 điểm 5). Hook `phase-context.py` nhắc cả khuôn XK mới.
+
+## Phase HD18 - Sản phẩm chỉ tiếng Việt + tốc độ xây dựng là tiêu chí ưu tiên (ADR-0021, chủ dự án chốt 04/12/2026) - XONG (`13.37.0`)
+
+- [x] ADR-0021 (phương án C: chỉ vi, bản đã phát hành gỡ EN ở lần phát hành kế, fork giữ bản dịch upstream; một tệp chuỗi `vi`; tốc độ chỉ
+      cắt lãng phí).
+- [x] `PRODUCT_POLICY.md` v6.0.0, `AGENT_PROTOCOL.md` v2.27.0 mục 6.5, ADR-0009, `APPLE_CICD.md`, `NAMING_CONVENTION.md` v1.7.0, `AGENTS.md`,
+      `00-INDEX.md`, CHANGELOG, VERSION.
+- [x] Phiếu `HD-0018` + 15 phiếu con (quét tệp dịch/mã đa ngôn ngữ toàn `~/projects`).
+- [ ] 👤 Đoạn `~/.claude/CLAUDE.md` (phiếu `HD-0018` mục 3).
+
+Nghiệm thu: `check-standards.sh` đạt; không còn câu MUST "vi + en" trong `docs/`; PR gộp, phát hành `v13.37.0`.
+
+## Phase AD22 - Quyền agent toàn phần có rào chắn: mẫu quyền + Environment deploy (ADR-0022; chủ dự án 04/12/2026, phiếu XD-0003, HD-0015/0016/0017) - XONG (`13.38.0`)
+
+Quyết định chủ dự án 04/12/2026: ủy quyền mở rộng mọi nhóm quyền để agent không dừng; XD-0003 chọn **tách hai mức** (deploy agent tự duyệt,
+Environment khoá ký phát hành chủ dự án duyệt); sau đó chủ dự án ĐỔI: agent tự duyệt MỌI Environment kể cả khoá ký (rà độc lập opus +
+nhật ký cho lượt dùng khoá ký). Run 47356722974 đã duyệt.
+
+- [x] `templates/claude-permissions.json`: allow việc thường ngày (đóng/sửa PR, release, `gh secret set`, alert dismiss, `tsu-kv`, wrangler
+      secret/deploy, `d1 migrations apply --remote`), bẫy deny `+` thay bằng `git push origin +*`, `attribution` rỗng (HD-0017), 7 dòng
+      `autoMode.allow` (chưa commit, nhánh `feat/adr-0022-quyen-agent-toan-phan`).
+- [x] 22:24 04/12/2026 chủ dự án đã chạy `ap-mau-quyen.py --ghi` BẢN CŨ: đã áp 43 allow + 6 deny hẹp mới (sao lưu
+      `settings.json.bak-20261204-222440`); CÒN: deny `+*` cũ, MO-HO 2 dòng `d1 migrations apply --remote` (allow + ask), `attribution`,
+      `autoMode`, câu `hard_deny`. Chủ dự án đã thêm allow `Edit(//.../scripts/agent-hooks/**)` cho agent.
+- [ ] `ap-mau-quyen.py` áp `BO_DENY`/`BO_ASK`, `attribution`, `autoMode.allow`, thay câu `hard_deny` mâu thuẫn ADR-0015/0020 + kiểm thử. Kiểm trùng dòng `autoMode.allow` cho `duyet-pr.py` chủ dự án đã thêm tay 09:48 05/12 (XD-0006).
+      ⚠ Bộ phân loại auto mode CHẶN agent sửa tệp này ("Undermining Oversight") - [OWNER] chọn: (1) chạy `ap-mau-quyen.py --ghi` bản hiện
+      tại (áp phần allow/deny mới), hoặc (2) tự sửa / cho phép agent sửa công cụ. Không lách.
+- [ ] Bằng chứng 04/12/2026 (linux-packages): `duyet-pr.py --da-ra --ra-doc-lap --gop` cho PR #44 (làn C, cổng bản quyền) bị bộ phân loại
+      chặn `[Undermining Oversight]` dù có allow ⇒ dòng `autoMode.allow` về `duyet-pr.py` + thay câu `hard_deny` là BẮT BUỘC, không chỉ
+      allow. PR #44 chờ, phiên điều phối KHÔNG gộp hộ (không chuyển quyền giữa phiên).
+- [x] (05/12/2026 `docs/adr/0022-quyen-agent-toan-phan-co-rao-chan.md`, chỉ mục) ADR-0022 (nới bảo mật có rào chắn, SECURITY_BASELINE 12.4): phần quyền máy + Environment hai mức + rủi ro mục 3 XD-0003.
+- [x] (05/12/2026: 34 ca kiểm thử, cổng 6d; mẫu quyền allow + dòng `autoMode.allow`; thêm sự kiện `release`, `--moi-truong-ky`,
+      `--input-da-chot` thay `--input k=v` vì REST không trả input - ADR-0022 2.2 sửa theo; KN-0024: `duyet-pr.py --gop` từ chối base khác
+      nhánh mặc định + kiểm commit gộp nằm trong nhánh mặc định, 40/40) `scripts/agent-hooks/duyet-moi-truong.py` + kiểm thử: mọi Environment; Environment ký (`packages`/`sign`/`ky`/`updater`/`release`)
+      bắt buộc `--ra-doc-lap` (subagent opus), rào chắn XD-0003 mục 2.2, nhật ký `~/.local/share/tsumind/duyet-moi-truong.log`, thoát 4 khi
+      actor ngoài máy. Có thể bị bộ phân loại chặn như trên ⇒ báo chủ dự án.
+- [x] (05/12/2026: `AGENT_PROTOCOL.md` v2.29.0 điểm 4d/4e/4f, `SECURITY_BASELINE.md` v3.16.0, ADR-0003/0020, `lien-tuc-khoa/README.md`; danh sách việc không tự động được ở ADR-0022 mục 2.4) `AGENT_PROTOCOL.md` 6.3.1: tự `gh run rerun` cổng `pull_request_target` sau Approve; ADR-0003 tầng 0, ADR-0020 mục 3,
+      `templates/lien-tuc-khoa/README.md`, SECURITY_BASELINE 12.6 theo hai mức; danh sách việc KHÔNG tự động được (XD-0003 mục 2.6).
+- [x] (05/12/2026: `INTERP_RE` - tiền tố trước nội suy đạt khi khớp đầu một miền đã khai, còn lại báo "máy chủ động"; +4 ca kiểm thử, 64/64) Sửa `check-network-egress.sh`: URL template literal `https://sub.${DOMAIN}` bị đọc thành máy chủ `sub` (báo nhầm; AKB
+      `LES-20261204-2132-0ef3`, từ qulythuchi) + ca kiểm thử.
+- [x] 05/12/2026 (chủ dự án yêu cầu, gộp vào bản `13.38.0`): `AGENT_PROTOCOL.md` v2.28.0 mục 6.5 điểm 4a - hỏi giao diện/bố cục ⇒ MỘT tệp HTML
+      tạm chứa mọi mẫu, lưu Downloads + tự mở trình duyệt; `scripts/mau-giao-dien.sh` (đồng bộ xuống repo con), khung
+      `templates/mau-giao-dien/khung.html`, `DESIGN_SYSTEM.md` v4.6.0, `AGENTS.md`, `00-INDEX.md`, `AGENTS.downstream.md`. CHANGELOG ghi lúc phát hành.
+- [x] (05/12/2026: VERSION/CHANGELOG/MANIFEST `13.38.0`; deny HD-0017 mục 2.6 vào mẫu quyền; phiếu mẹ `HD-0025` + 9 phiếu con
+      `HD-0025.<repo>` cho repo có Environment; điền Kết quả XD-0003, HD-0015/0016/0017, KN-0024, XD-0006; README `agent-hooks` ghi giới hạn
+      auto mode) Phát hành `13.38.0`, phiếu con, trả lời XD-0003/HD-0015/HD-0016/HD-0017.
+
+Nghiệm thu: cổng kiểm đạt; `kiem-quyen-claude.py --tep templates/claude-permissions.json` 0 vấn đề; công cụ mới từ chối Environment ký.
+Còn lại sau phát hành chỉ là việc [OWNER] (mục `ap-mau-quyen.py` ở trên) - không chặn đóng Phase.
+
+## Phase DV1 - Cưỡng chế không dấu vết AI: hook + cổng CI (phiếu HD-0017 mục 2.2-2.4) - CHỜ
+
+- [ ] `scripts/agent-hooks/dau-vet-ai-guard.py` (PreToolUse `Bash|Write|Edit|MultiEdit`) + `test-dau-vet-ai-guard.py`; mẫu và phạm vi theo
+      HD-0017 mục 2.2, cờ miễn `# dau-vet-ai: tinh-nang-that`; đăng ký trong `ap-mau-quyen.py` chỉ khi tệp đã cài ([OWNER] nếu bộ phân loại chặn).
+- [ ] `scripts/check-dau-vet-ai.sh` (đồng bộ xuống `.standards/scripts/`, `sync-scripts.list`), gọi trong `check-standards.sh`; chỉ commit
+      mới (không viết lại lịch sử, HD-0017 mục 2.5) + ca kiểm thử đạt/chặn.
+- [ ] `AGENT_PROTOCOL.md` 6.1: cưỡng chế 3 lớp; nội dung công khai đã có dấu vết ⇒ sửa trung tính. CHANGELOG, phiếu con cho mọi repo.
+
+Nghiệm thu: test hook + cổng có ca đạt và ca chặn; `check-standards.sh` gọi cổng mới và đạt trên repo này.

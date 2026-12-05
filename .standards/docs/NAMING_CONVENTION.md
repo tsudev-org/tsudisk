@@ -3,7 +3,7 @@
 | Mục | Giá trị |
 |---|---|
 | Tên tài liệu | TsuMIND Naming Convention (TMNC) |
-| Phiên bản | 1.5.0 (bộ quy ước `v13.27.0`: mục 21 ưu tiên TsuMIND + `tsumind.com` - phiếu HD-0006). 1.4.0 (bộ quy ước `v13.20.0`: mục 20 định danh kỹ thuật tiếng Anh, team `maintainers` - phiếu TEN1). 1.3.0 (bộ quy ước `v13.15.0`: mục 19 không gian định danh theo ADR-0017; 10.2 thêm loại nhánh `perf`, `sec`). 1.2.0 (bộ quy ước `v12.2.0`: 6.2 thư mục dự án theo ADR-0010). 1.1.1 - `v11.1.1` (14.2 tệp UTF-16) |
+| Phiên bản | 1.7.0 (bộ quy ước `v13.37.0`: mục 3.3, 11.6 tên/tagline tiếng Anh thành tuỳ chọn - ADR-0021). 1.6.0 (bộ quy ước `v13.33.0`: mục 21.3 tên cũ của sản phẩm và dự án gốc - phiếu HD-0009). 1.5.0 (bộ quy ước `v13.27.0`: mục 21 ưu tiên TsuMIND + `tsumind.com` - phiếu HD-0006). 1.4.0 (bộ quy ước `v13.20.0`: mục 20 định danh kỹ thuật tiếng Anh, team `maintainers` - phiếu TEN1). 1.3.0 (bộ quy ước `v13.15.0`: mục 19 không gian định danh theo ADR-0017; 10.2 thêm loại nhánh `perf`, `sec`). 1.2.0 (bộ quy ước `v12.2.0`: 6.2 thư mục dự án theo ADR-0010). 1.1.1 - `v11.1.1` (14.2 tệp UTF-16) |
 | Trạng thái | Bắt buộc áp dụng (Normative) |
 | Phạm vi | Mọi dự án, repo, website, ứng dụng, thư viện, script, pipeline thuộc hệ sinh thái TsuMIND |
 | Đối tượng | Lập trình viên, kỹ sư DevOps, người viết tài liệu, **và mọi AI agent/coding agent** |
@@ -99,14 +99,14 @@ product:
   canonical_display: TsuXxxx          # tên thương hiệu sản phẩm
   short_display: Xxxx                 # tên rút gọn (nếu có)
   full_name_vi: "..."                 # tên đầy đủ tiếng Việt, viết hoa chữ cái đầu câu
-  full_name_en: "..."
+  full_name_en: "..."                 # tuỳ chọn - chỉ khi có Phase thêm ngôn ngữ (ADR-0021)
   slug: tsuxxxx
   pascal: TsuXxxx
   camel: tsuXxxx
   snake: tsu_xxxx
   env_prefix: TSUXXXX
   tagline_vi: "..."
-  tagline_en: "..."
+  tagline_en: "..."                   # tuỳ chọn - chỉ khi có Phase thêm ngôn ngữ (ADR-0021)
 ```
 
 ### 3.4 Danh mục sản phẩm hiện có (chốt 27/11/2026)
@@ -416,7 +416,7 @@ Xem [TSUMIND_NAMING_CONVENTION.md](docs/naming-convention.md).
 |---|---|
 | `name` (package.json, pyproject…) | slug hoặc scope (`tsucwico`, `@tsumind/cwico-core`) |
 | `displayName` / `title` | `TsuCwico` |
-| `description` | Tagline EN (gói công khai) hoặc VI (ứng dụng nội địa) |
+| `description` | Tagline VI (ADR-0021); thư viện/gói dành cho lập trình viên trên kho công khai (npm, crates.io, pub.dev) dùng tagline EN |
 | `author` / `publisher` / `company` | `TsuMIND` |
 | `homepage`, `repository` | URL slug chuẩn |
 
@@ -660,6 +660,31 @@ hay kho tệp trên máy chủ.
 | Lịch sử: CHANGELOG, nhật ký, phiếu, ADR cũ; thông báo bản quyền; vector mật mã đã phát hành | Là hồ sơ đúng tại thời điểm ghi |
 | Host chưa có bản `tsumind.com` | Tới khi host mới chạy; repo chủ dựng host mới trước |
 
+### 21.3. Tên cũ của sản phẩm và tên dự án gốc (phiếu HD-0009)
+
+Gặp tên cũ của sản phẩm trong phần đang làm thì **PHẢI** đổi sang tên chuẩn ở mục 3.4, trong cùng PR.
+
+| Tên cũ | Tên chuẩn |
+|---|---|
+| Filee, `filee` | TsuFiles, `tsufiles` |
+| LocalSend, `localsend` | Lotus Share, `lotus-share` |
+| TrafficMonitor, `trafficmonitor` | TsuTramon, `tsutramon` |
+
+**Phạm vi đổi**: giao diện, README, tài liệu, website, hồ sơ cửa hàng, tên tệp, định danh và chú thích trong mã, câu tự giới thiệu trong tệp giấy
+phép, dòng bản quyền của chính chủ dự án (`tsudev` → `TsuMIND`).
+
+**KHÔNG ĐƯỢC đổi hay xoá**:
+
+1. Dòng bản quyền và văn bản giấy phép của tác giả gốc, ví dụ `Copyright 2022-2026 Tien Do Nam`. MIT và Apache-2.0 buộc giữ khi sản phẩm còn
+   mã của họ; xoá hẳn hoặc thay bằng TsuMIND là vi phạm giấy phép. **Được chuyển chỗ**: `LICENSE` chỉ ghi TsuMIND, dòng gốc chép nguyên văn kèm
+   toàn văn giấy phép sang `THIRD-PARTY-NOTICES`, và tệp này `MUST` đi kèm mã nguồn lẫn mọi bản phát hành. Chép xong mới xoá ở `LICENSE`, trong
+   cùng commit. Thông báo bản quyền ở đầu tệp mã giữ nguyên tại chỗ.
+2. Câu ghi nguồn gốc ("Dựa trên LocalSend"), liên kết tới dự án gốc, tên giao thức và định danh cần để tương thích với dự án gốc.
+3. Mã kế thừa nguyên văn ở repo còn gộp bản mới từ dự án gốc (`.standards-upstream`): đổi khi sửa dòng đó, không đổi hàng loạt.
+
+**Kiểm**: `NAMING_OLD='Filee' .standards/scripts/check-naming.sh` (nhiều tên ngăn bằng `|`). Lệnh bỏ qua `LICENSE*`, `NOTICE*`,
+`THIRD-PARTY-NOTICES*` và dòng có chữ `Copyright`; phần còn lại được giữ theo điểm 2, 3 thì khai ở `allowlist-legacy.txt`.
+
 ## 18. Quản trị tài liệu
 
 | Hạng mục | Quy định |
@@ -674,6 +699,7 @@ hay kho tệp trên máy chủ.
 ### Lịch sử thay đổi
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| 1.6.0 | 2026-12-04 | Mục 21.3: gặp tên cũ của sản phẩm, kể cả tên dự án gốc, thì đổi sang tên hệ TsuMIND; giữ bản quyền tác giả gốc (phiếu HD-0009). |
 | 1.5.0 | 2026-12-04 | Mục 21: ưu tiên tên TsuMIND và tên miền `tsumind.com` cho mọi dự án (phiếu HD-0006). |
 | 1.3.0 | 2026-12-03 | Mục 19 "Không gian định danh" (ADR-0017): mã phiếu cấp phát toàn hệ, Phase, ADR, nhánh, tag, bí mật, AKB; bảo mật tên. |
 | 1.1.0 | 2026-11-27 | Vào bộ quy ước `v10.0.0`: danh mục mọi sản phẩm (Mục 3.4), chốt Mục 17, bỏ em-dash. |

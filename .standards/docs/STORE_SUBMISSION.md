@@ -1,4 +1,4 @@
-# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.3.2)
+# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.3.3)
 
 > Quyết định chủ dự án 19/11/2026: agent của từng dự án `MUST` có quy trình **đề xuất chủ dự án mở một phiên riêng**
 > trong đó agent **tự mở trình duyệt và tự điền** từng trường của các biểu mẫu nộp duyệt (Google Play Console,
@@ -113,7 +113,7 @@ Lý do từ chối nhận được ⇒ chép nguyên văn vào `logs/store/<kenh
 - [ ] Quyền xin tối thiểu, mỗi quyền nhạy cảm có lý do + video minh hoạ nếu nền tảng yêu cầu.
 - [ ] App chạy được không cần tài khoản, hoặc có tài khoản thử cho người duyệt (ghi ở trường "Quyền truy cập app").
 - [ ] Phiên bản, tên tệp, chữ ký đúng `VERSIONING.md` và `DISTRIBUTION_TRUST.md`.
-- [ ] Ngôn ngữ hồ sơ: tiếng Việt + tiếng Anh (cùng nội dung).
+- [ ] Ngôn ngữ hồ sơ: chỉ tiếng Việt, mặc định `vi-VN` (ADR-0021); trường bắt buộc tiếng Anh của cửa hàng điền tối thiểu.
 - [ ] Không có câu chữ/lựa chọn "do AI thực hiện"; người khai là chủ dự án; câu hỏi về tính năng AI của app trả lời
       đúng mã (mục 0.1).
 

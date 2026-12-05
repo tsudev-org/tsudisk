@@ -114,7 +114,7 @@ cấm IPA/AltStore/dịch vụ ký ⇒ kênh chính cho iPhone/iPad là **bản 
 1. Mỗi app có `ios/` có **bản web** dùng được trên Safari iOS, tên miền `*.tsumind.com` của sản phẩm (đường dẫn `/app/`
    như qulythuchi, tsuscan), theo Phụ lục A: `manifest.webmanifest`/`manifest.json` có `display: "standalone"`,
    `apple-touch-icon` 180×180 nền đặc, `theme-color` sáng/tối, safe-area, service worker cho tài nguyên tĩnh, CSP giữ nguyên.
-2. Trang tải của sản phẩm và README có mục **"iPhone / iPad"**: nút mở bản web + 3 bước "Thêm vào Màn hình chính" (vi/en),
+2. Trang tải của sản phẩm và README có mục **"iPhone / iPad"**: nút mở bản web + 3 bước "Thêm vào Màn hình chính" (tiếng Việt, ADR-0021),
    ghi rõ "bản trên App Store sẽ có sau". `MUST NOT` hứa ngày cụ thể, `MUST NOT` đăng `.ipa`.
 3. Chỉ khai tính năng **chạy thật trên Safari**; tính năng không có trên web (xem bảng dưới) ghi rõ "chưa có trên
    iPhone/iPad bản web". Kiểm trên Safari iOS thật hoặc BrowserStack/LambdaTest gói miễn phí trước khi ghi ✅.
@@ -342,7 +342,7 @@ Khoá **phải có mặt** (workflow chặn nếu thiếu) để TestFlight khô
 ### 9.4. Danh sách kiểm (App Review hay từ chối)
 
 - `PrivacyInfo.xcprivacy` có trong `.app`, khai đủ "required reason API" theo mã thật (UserDefaults `CA92.1` gần như mọi app Flutter).
-- Chuỗi xin quyền (`NS*UsageDescription`) cho MỌI API nhạy cảm, tiếng Anh ở `Info.plist` + tiếng Việt ở `vi.lproj/InfoPlist.strings`.
+- Chuỗi xin quyền (`NS*UsageDescription`) cho MỌI API nhạy cảm, tiếng Việt (ADR-0021): `CFBundleDevelopmentRegion` = `vi`, chuỗi ở `Info.plist`/`vi.lproj/InfoPlist.strings`.
 - Biểu tượng 1024×1024 **không** kênh alpha; tên hiển thị = `IDENTITY.md`.
 - Không `aps-environment` nếu không dùng push; quyền đặc biệt đã được duyệt (H7).
 - **Thanh toán Pro trong bản iOS:** chỉ qua **StoreKit** - Non-Renewing Subscription `com.tsumind.pro.nam`, ủng hộ `ung_ho_*` (`STORE_SUBMISSION` 4.1); màn mua theo `PRODUCT_POLICY` 3.7.3 (`ProPurchaseSheet` trong `tsumind_ui` v0.6.0). Bản App Store `MUST NOT` dẫn ra thanh toán web.

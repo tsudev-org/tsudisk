@@ -41,7 +41,7 @@
 | Android: Play App Signing + đăng ký package name/chứng chỉ cho APK ngoài Play | |
 | Updater trong app kiểm chữ ký/SHA-256 trước khi chạy, không hạ cấp | |
 | Không packer/obfuscator/PyInstaller `--onefile`; bộ cài không tải thêm mã không ký | |
-| Kênh: GitHub Releases · winget · Scoop · Homebrew · APT/RPM `pkg.tsudev.com` · Microsoft Store · Google Play · Flathub | |
+| Kênh: GitHub Releases · winget · Scoop · Homebrew · APT/RPM `pkg.tsumind.com` · Microsoft Store · Google Play · Flathub | |
 
 ## D. Hồ sơ nền tảng (STORE_SUBMISSION - agent điền, 👤 đăng nhập + bấm gửi)
 
