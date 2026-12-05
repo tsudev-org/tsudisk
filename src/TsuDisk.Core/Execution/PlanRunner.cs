@@ -5,12 +5,14 @@ using TsuDisk.Core.Safety;
 
 namespace TsuDisk.Core.Execution;
 
-public sealed record RunOptions(bool DryRun, string RunDirectory, string ToolVersion);
+/// <param name="ConfirmedLowSpace">Chu cai o nguoi dung da GO LAI de chay tiep du trong duoi 15% (D1.1, ADR-0015).</param>
+public sealed record RunOptions(bool DryRun, string RunDirectory, string ToolVersion, IReadOnlySet<char>? ConfirmedLowSpace = null);
 
 /// <summary>
 /// Chay ke hoach qua <see cref="IDiskBackend"/>. Nguyen tac:
 /// <list type="bullet">
 /// <item>Truoc khi bat dau: doc lai bo cuc, dau van tay phai trung voi luc lap ke hoach.</item>
+/// <item>Tien kiem D1/D2 (<see cref="Preflight"/>): do lai ngay truoc buoc dau, ghi so do vao nhat ky, chan neu khong dat.</item>
 /// <item>Truoc MOI buoc doi o: kiem lai dieu kien tien quyet tren bo cuc doc moi (dung phan vung, dung offset, dung loai).</item>
 /// <item>Sau moi buoc: kiem chung hau qua (vd. kich thuoc that sau khi mo rong).</item>
 /// <item>Loi giua chung: chay cac buoc bu (compensation) theo thu tu nguoc de tro ve trang thai an toan.</item>
@@ -30,6 +32,9 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
         var current = backend.ReadLayout(plan.DiskNumber);
         if (LayoutFingerprint.Compute(current) != plan.LayoutFingerprint)
             return session.Finish(RunState.Aborted, "Bố cục đĩa đã thay đổi kể từ lúc lập kế hoạch - lập lại kế hoạch rồi chạy lại.");
+
+        if (RunPreflight(plan, options, session) is { } refusal)
+            return session.Finish(RunState.Aborted, refusal);
 
         var compensations = new List<Compensation>();
         foreach (var step in plan.Steps)
@@ -62,6 +67,35 @@ public sealed class PlanRunner(IDiskBackend backend, IJournalStore store, TimePr
 
         return session.Finish(options.DryRun ? RunState.DryRunCompleted : RunState.Succeeded,
             options.DryRun ? "Chạy thử xong - không có thay đổi nào trên đĩa." : "Hoàn tất, bố cục thật khớp kế hoạch.");
+    }
+
+    /// <summary>Tien kiem D1/D2 (ADR-0015). Tra ve ly do chan, hoac null khi duoc chay tiep.</summary>
+    private string? RunPreflight(Plan plan, RunOptions options, Session session)
+    {
+        PreflightReport report;
+        try
+        {
+            report = Preflight.Evaluate(plan, backend);
+        }
+        catch (Exception ex)
+        {
+            // Bat rong co chu dich: khong do duoc thi khong duoc doan la an toan.
+            return $"Không tiền kiểm được ổ đĩa ({ex.Message}) - không thay đổi gì.";
+        }
+        foreach (var fact in report.Facts)
+            session.Note($"Tiền kiểm: {fact}");
+        var blocking = report.Blocking(options.ConfirmedLowSpace);
+        foreach (var issue in report.Issues.Except(blocking))
+            session.Note($"Tiền kiểm: {issue.Message} Người dùng đã gõ lại {issue.Letter} để chạy tiếp.");
+        if (blocking.Count == 0)
+            return null;
+        var text = string.Join(" | ", blocking.Select(i => $"{i.Message} {i.Hint}"));
+        if (options.DryRun)
+        {
+            session.Note($"Chạy thử: lần chạy thật sẽ bị chặn - {text}");
+            return null;
+        }
+        return $"Tiền kiểm chặn, không thay đổi gì: {text}";
     }
 
     private string? Execute(PlanStep step, Plan plan, RunOptions options, List<Compensation> compensations)

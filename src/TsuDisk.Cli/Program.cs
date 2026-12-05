@@ -6,6 +6,7 @@ using TsuDisk.Core;
 using TsuDisk.Core.Execution;
 using TsuDisk.Core.Model;
 using TsuDisk.Core.Planning;
+using TsuDisk.Core.Safety;
 using TsuDisk.Core.Serialization;
 using TsuDisk.Windows;
 
@@ -258,6 +259,10 @@ internal static partial class Commands
             return ExitCodes.NeedsAdmin;
         }
         var dryRun = cli.Has("chay-thu");
+        ApplyWslSimulation(cli);
+        var confirmedLowSpace = new HashSet<char>();
+        if (!dryRun && Preflight.Applies(plan) && !PassPreflight(cli, plan, confirmedLowSpace))
+            return ExitCodes.Failed;
         if (!dryRun && !(confirm is not null ? confirm() : cli.Has("dong-y") || Confirm(confirmWord)))
         {
             Console.WriteLine("Đã hủy - không có thay đổi nào.");
@@ -267,7 +272,7 @@ internal static partial class Commands
         // Duong chay chung voi giao dien (ADR-0009): thu muc lan chay + plan.json + PlanRunner.
         var root = cli.Value("thu-muc-nhat-ky") ?? DefaultLogRoot;
         var (journal, runDirectory) = PlanExecution.Run(Backend, dir => new ProgressJournalStore(new FileJournalStore(dir)), plan, root,
-            dryRun, ToolVersion, DateTime.Now);
+            dryRun, ToolVersion, DateTime.Now, confirmedLowSpace: confirmedLowSpace);
         Console.WriteLine();
         Render.Journal(journal);
         Console.WriteLine($"\nNhật ký và bản sao lưu: {runDirectory}");
@@ -295,6 +300,14 @@ internal static partial class Commands
         if (path is null || !File.Exists(path))
         {
             Console.WriteLine("Chưa có nhật ký nào.");
+            return ExitCodes.Ok;
+        }
+        if (cli.Has("da-xu-ly"))
+        {
+            if (cli.Positionals.Count == 0)
+                throw new UsageException("Ghi nhận đã xử lý cần đường dẫn tệp journal.json cụ thể (in trong thông báo chặn).");
+            InterruptedRuns.MarkResolved(Path.GetDirectoryName(Path.GetFullPath(path))!, DateTimeOffset.Now);
+            Console.WriteLine($"Đã ghi nhận lần chạy {Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path)))} đã được xử lý - lần chạy mới không bị chặn vì nó nữa.");
             return ExitCodes.Ok;
         }
         var journal = TsuDiskJson.DeserializeJournal(File.ReadAllText(path))
@@ -348,6 +361,7 @@ internal static partial class Commands
                                                           Kế hoạch tạo + định dạng phân vùng dữ liệu trong vùng trống, KHÔNG thay đổi gì
               tsudisk tao-phan-vung --dia N [như trên]    Thực hiện (cần quyền quản trị); gõ TAO để xác nhận
               tsudisk nhat-ky [tệp journal.json]          Xem lần chạy gần nhất và việc cần làm nếu bị đứt giữa chừng
+              tsudisk nhat-ky <tệp journal.json> --da-xu-ly  Ghi nhận đã xử lý lần chạy bị ngắt (lần chạy mới mới được làm)
               tsudisk winre                               Trạng thái Windows Recovery Environment
               tsudisk quet-rac [--thu-muc DIR]            Quét rác tạm (mặc định %TEMP%): CHỈ ĐỌC, không xóa; nêu rõ mục được bảo vệ
               tsudisk suc-khoe [--dia N] [--json]         Sức khỏe ổ: trạng thái, nhiệt độ, độ mòn, lỗi đọc/ghi (S.M.A.R.T.)
@@ -361,6 +375,7 @@ internal static partial class Commands
             Tùy chọn cho ke-hoach / mo-rong / doi-ten / thu-nho / tao-phan-vung:
               --chay-thu                 Chỉ chạy các bước không ghi đĩa (quét, sao lưu) để kiểm tra
               --dong-y                   Không hỏi xác nhận (dùng trong kịch bản tự động)
+              --xac-nhan-o-day C         Vẫn chạy dù ổ C còn trống dưới 15% (gõ lại chữ cái ổ; ADR-0015)
               --recovery-mb N            Kích thước Recovery mới (512-4096; mo-rong mặc định 1024, mo-rong-winre mặc định đủ 250 MB trống)
               --recovery tao-lai-rong    Cho phép xóa và tạo lại RỖNG một Recovery không chứa WinRE đang dùng
               --chi-o-ao                 Chỉ cho phép thao tác trên ổ ảo VHD/VHDX (kiểm thử)
@@ -405,6 +420,85 @@ internal static partial class Commands
             Console.Error.WriteLine("(Không đọc được trạng thái WinRE khi chưa có quyền quản trị - kế hoạch coi WinRE là không rõ.)");
             return WinReStatus.Disabled;
         }
+    }
+
+    /// <summary>
+    /// Tien kiem D1/D2 truoc khi hoi xac nhan (ADR-0015). PlanRunner van do lai ngay truoc buoc dau (chong TOCTOU).
+    /// true = duoc chay tiep; <paramref name="confirmedLowSpace"/> nhan cac o nguoi dung da go lai.
+    /// </summary>
+    private static bool PassPreflight(CliArgs cli, Plan plan, HashSet<char> confirmedLowSpace)
+    {
+        var interactive = !cli.Has("dong-y") && !Console.IsInputRedirected;
+        foreach (var letter in (cli.Value("xac-nhan-o-day") ?? "").Where(char.IsAsciiLetter))
+            confirmedLowSpace.Add(char.ToUpperInvariant(letter));
+        var report = Preflight.Evaluate(plan, Backend);
+        Console.WriteLine("\nTiền kiểm (DISK_AND_WSL_SAFETY D1/D2):");
+        foreach (var fact in report.Facts)
+            Console.WriteLine($"  {fact}");
+
+        if (report.Issues.Any(i => i.Code == PreflightCode.WslVhdxInUse))
+        {
+            foreach (var issue in report.Issues.Where(i => i.Code == PreflightCode.WslVhdxInUse))
+                Console.Error.WriteLine($"  CHẶN: {issue.Message}\n    -> {issue.Hint}");
+            if (!interactive)
+                return false;
+            Console.Write("Sau khi đã chạy `wsl --shutdown` ở cửa sổ khác, gõ TIEP rồi Enter (Enter trống để hủy): ");
+            if (!string.Equals(Console.ReadLine()?.Trim(), "TIEP", StringComparison.OrdinalIgnoreCase))
+                return false;
+            Console.WriteLine("Đang chờ WSL tắt hẳn (không còn distro chạy và không còn tiến trình vmmem), tối đa 60 giây...");
+            if (!WslStopWaiter.WaitUntilStopped(Backend.ReadWsl, TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(1), Thread.Sleep))
+            {
+                Console.Error.WriteLine("WSL vẫn chưa tắt sau 60 giây - không thay đổi gì. Kiểm tra `wsl -l --running` rồi chạy lại.");
+                return false;
+            }
+            report = Preflight.Evaluate(plan, Backend);
+            if (report.Issues.Any(i => i.Code == PreflightCode.WslVhdxInUse))
+                return false;
+            Console.WriteLine("  WSL đã tắt.");
+        }
+
+        foreach (var issue in report.Issues.Where(i => !i.Confirmable))
+            Console.Error.WriteLine($"  CHẶN: {issue.Message}\n    -> {issue.Hint}");
+        if (report.Issues.Any(i => !i.Confirmable))
+            return false;
+
+        foreach (var issue in report.Blocking(confirmedLowSpace))
+        {
+            Console.Error.WriteLine($"  CẢNH BÁO: {issue.Message}\n    -> {issue.Hint}");
+            if (!interactive)
+                return false;
+            Console.Write($"Gõ lại chữ cái {issue.Letter} để vẫn chạy dù ổ gần đầy, Enter trống để hủy: ");
+            var typed = Console.ReadLine()?.Trim().TrimEnd(':');
+            if (!string.Equals(typed, issue.Letter.ToString(), StringComparison.OrdinalIgnoreCase))
+                return false;
+            confirmedLowSpace.Add(issue.Letter);
+        }
+        return true;
+    }
+
+    /// <summary>Co an cho E2E (ADR-0015 muc 8): CHI nhan cung --chi-o-ao; khong ghi registry Lxss that.</summary>
+    private static void ApplyWslSimulation(CliArgs cli)
+    {
+        var state = cli.Value("gia-lap-wsl");
+        var vhdx = cli.Value("gia-lap-vhdx");
+        if (state is null && vhdx is null)
+            return;
+        if (!cli.Has("chi-o-ao"))
+            throw new UsageException("--gia-lap-wsl/--gia-lap-vhdx chỉ dùng cho kiểm thử, cùng --chi-o-ao.");
+        WslRunState? forced = state switch
+        {
+            null => null,
+            "dang-chay" => WslRunState.Running,
+            "da-tat" => WslRunState.Stopped,
+            "khong-ro" => WslRunState.Unknown,
+            _ => throw new UsageException("--gia-lap-wsl nhận dang-chay | da-tat | khong-ro."),
+        };
+        Backend.WslSimulation = real => real with
+        {
+            State = forced ?? real.State,
+            RunningDistros = forced == WslRunState.Running ? ["tsudisk-gia-lap"] : forced is null ? real.RunningDistros : [],
+            VhdxPaths = vhdx is null ? real.VhdxPaths : [.. real.VhdxPaths, Path.GetFullPath(vhdx)],
+        };
     }
 
     private static bool Confirm(string word)

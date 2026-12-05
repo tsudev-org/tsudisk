@@ -26,19 +26,43 @@ public static class PlanExecution
     /// <param name="storeFor">Tao kho nhat ky cho thu muc lan chay (ban that: FileJournalStore cua TsuDisk.Windows).</param>
     /// <param name="logRoot">Thu muc goc nhat ky, mac dinh %ProgramData%\TsuDisk\nhat-ky.</param>
     /// <param name="progress">Goi sau MOI lan luu nhat ky (tien do tung buoc); null = khong bao.</param>
+    /// <param name="confirmedLowSpace">Chu cai o nguoi dung da go lai de chay tiep du trong duoi 15% (ADR-0015).</param>
     public static PlanExecutionResult Run(IDiskBackend backend, Func<string, IJournalStore> storeFor, Plan plan, string logRoot,
-        bool dryRun, string toolVersion, DateTime now, Action<RunJournal>? progress = null)
+        bool dryRun, string toolVersion, DateTime now, Action<RunJournal>? progress = null, IReadOnlySet<char>? confirmedLowSpace = null)
     {
         ArgumentNullException.ThrowIfNull(backend);
         ArgumentNullException.ThrowIfNull(storeFor);
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentException.ThrowIfNullOrEmpty(logRoot);
+        // D4.2: doc nhat ky cu TRUOC khi tao thu muc lan chay moi (thu muc moi chua co journal.json nen khong tu chan minh).
+        string? unresolved = null;
+        if (!dryRun)
+        {
+            try
+            {
+                var runs = InterruptedRuns.Find(logRoot);
+                if (runs.Count > 0)
+                    unresolved = InterruptedRuns.Describe(runs);
+            }
+            catch (DiskOperationException ex)
+            {
+                unresolved = ex.Message;
+            }
+        }
         var runDirectory = Path.Combine(logRoot, RunDirectoryName(plan, now, dryRun));
         Directory.CreateDirectory(runDirectory);
         File.WriteAllText(Path.Combine(runDirectory, "plan.json"), TsuDiskJson.Serialize(plan), Encoding.UTF8);
         var inner = storeFor(runDirectory);
         IJournalStore store = progress is null ? inner : new ReportingStore(inner, progress);
-        var journal = new PlanRunner(backend, store).Run(plan, new RunOptions(dryRun, runDirectory, toolVersion));
+        if (unresolved is not null)
+        {
+            var aborted = new RunJournal(Path.GetFileName(runDirectory), plan, RunState.Aborted,
+                [.. plan.Steps.Select(st => new StepRecord(st.Index, st.Kind, st.Title, StepStatus.Pending, null, null, null))],
+                [unresolved], toolVersion);
+            store.Save(aborted);
+            return new PlanExecutionResult(aborted, runDirectory);
+        }
+        var journal = new PlanRunner(backend, store).Run(plan, new RunOptions(dryRun, runDirectory, toolVersion, confirmedLowSpace));
         return new PlanExecutionResult(journal, runDirectory);
     }
 

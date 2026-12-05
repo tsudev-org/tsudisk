@@ -449,8 +449,13 @@ internal sealed class MainViewModel : Observable
 
     /// <summary>Trang thai may doc (ten RunState, "Error" khi loi truoc khi chay) - E2E doc qua UIA ItemStatus.</summary>
     public string RunStateCode => _runError is not null ? "Error" : _lastRun?.State.ToString() ?? "";
-    public IReadOnlyList<string> RunAdvice => _lastRun is { State: RunState.RolledBack or RunState.NeedsAttention } j
-        ? RecoveryAdvisor.Advise(j) : [];
+    /// <summary>Huong dan sau lan chay; Aborted (van tay doi, tien kiem D1/D2 chan, lan chay cu bi ngat - ADR-0015) kem ly do.</summary>
+    public IReadOnlyList<string> RunAdvice => _lastRun switch
+    {
+        { State: RunState.RolledBack or RunState.NeedsAttention } j => RecoveryAdvisor.Advise(j),
+        { State: RunState.Aborted, Messages.Count: > 0 } j => [j.Messages[^1], .. RecoveryAdvisor.Advise(j)],
+        _ => [],
+    };
     public string RunDirectory => _lastRunDirectory.Length > 0 ? Loc.Instance.Format("RunDirectory", _lastRunDirectory) : "";
     public string? RunError => _runError;
     public bool HasRunError => _runError is not null;

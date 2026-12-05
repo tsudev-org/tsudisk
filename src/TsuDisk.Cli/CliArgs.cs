@@ -57,9 +57,13 @@ internal sealed class CliArgs
         ["--thu-muc-nhat-ky"] = "thu-muc-nhat-ky", ["--log-dir"] = "thu-muc-nhat-ky",
         ["--thu-muc"] = "thu-muc", ["--folder"] = "thu-muc",
         ["--go"] = "go", ["--remove"] = "go",
+        ["--xac-nhan-o-day"] = "xac-nhan-o-day", ["--confirm-low-space"] = "xac-nhan-o-day",
+        ["--da-xu-ly"] = "da-xu-ly", ["--resolved"] = "da-xu-ly",
+        ["--gia-lap-wsl"] = "gia-lap-wsl",
+        ["--gia-lap-vhdx"] = "gia-lap-vhdx",
     };
 
-    private static readonly HashSet<string> ValueFlags = ["dia", "recovery-mb", "recovery", "thu-muc-nhat-ky", "chu-cai", "nhan", "vung", "kich-thuoc-mb", "he-tep", "giam-mb", "xac-nhan", "thu-muc"];
+    private static readonly HashSet<string> ValueFlags = ["dia", "recovery-mb", "recovery", "thu-muc-nhat-ky", "chu-cai", "nhan", "vung", "kich-thuoc-mb", "he-tep", "giam-mb", "xac-nhan", "thu-muc", "xac-nhan-o-day", "gia-lap-wsl", "gia-lap-vhdx"];
 
     public string Command { get; private init; } = "tro-giup";
     public List<string> Positionals { get; } = [];

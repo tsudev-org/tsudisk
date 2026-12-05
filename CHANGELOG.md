@@ -5,6 +5,11 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 ## [Chưa phát hành]
 
 - Nhận thêm khoá ký bản kê phiên bản mới `tsu-versions-2026b` (chuẩn bị xoay khoá); khoá cũ vẫn được nhận trong bản này.
+- **Tiền kiểm an toàn trước khi đổi phân vùng** (ADR-0015): ổ còn trống dưới 15% phải gõ lại chữ cái ổ (`--xac-nhan-o-day`);
+  ổ có dirty bit thì dừng và gợi ý `chkdsk /scan`; ổ chứa ổ ảo WSL đang chạy thì dừng cho tới khi bạn chạy `wsl --shutdown` và
+  WSL tắt hẳn. Ổ được Windows cảnh báo sức khỏe (HealthStatus = Warning) cũng dừng.
+- Lần chạy bị ngắt giữa chừng (mất điện, tắt máy) được tự phát hiện ở lần chạy sau: TsuDisk chỉ hướng dẫn xử lý và chờ bạn ghi
+  nhận bằng `tsudisk nhat-ky <tệp> --da-xu-ly` rồi mới làm việc mới. Giao diện hiện rõ lý do khi lần chạy bị dừng.
 - Lệnh mới `tsudisk quet-rac` (chỉ đọc): quét rác tạm (mặc định `%TEMP%`) và báo mục nào có thể thu hồi, mục nào được
   bảo vệ (tệp khóa/bí mật, dữ liệu người dùng, thư mục hệ thống, ổ đĩa ảo) và vì sao. TsuDisk không xóa gì (ADR-0013).
 - **Bỏ hẳn tài khoản - dữ liệu chỉ ở máy bạn** (ADR-0014): gỡ đăng nhập TsuMIND, mã cài đặt, khoá thiết bị. Lần chạy đầu tự xoá
