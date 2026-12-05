@@ -21,6 +21,7 @@ Bản quy ước repo này đang dùng: xem [`.standards-version`](.standards-ve
 | Nhánh, commit, PR, phát hành | `.standards/docs/GIT_WORKFLOW.md` |
 | Đường mạng của sản phẩm (không tài khoản) | `.standards/docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md` |
 | Giao diện và token | `.standards/docs/DESIGN_SYSTEM.md` |
+| **Hỏi chủ dự án chọn giao diện**: một tệp HTML chứa mọi mẫu, Downloads + tự mở trình duyệt | `.standards/docs/AGENT_PROTOCOL.md` mục 6.5 điểm 4a, `.standards/scripts/mau-giao-dien.sh` |
 | Bảng bản ghi, bộ chọn số bản ghi | `.standards/docs/DATA_TABLE.md` |
 | Logo, favicon, icon ứng dụng | `.standards/docs/BRAND_ASSETS.md` |
 | tsumind.com, ảnh đại diện, trang hồ sơ | `.standards/docs/ECOSYSTEM_IDENTITY.md` |

@@ -1,4 +1,4 @@
-# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.1.1)
+# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.3.0)
 
 > Bài học từ sự cố 27-28/11/2026 (phiếu `logs/handover/20261128-WR1_*`): `ext4.vhdx` của WSL bị hỏng sau một script thu nhỏ
 > VHDX chạy dở trên ổ `C:` còn 7% trống; 346 tệp giữ nguyên kích thước nhưng toàn byte 0, kể cả object git cũ hàng tháng.
@@ -7,8 +7,8 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.1.1 (04/12/2026, bộ quy ước v13.29.0, phiếu `KN-0012`, `BG-0001`) |
-| **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent; mục 5 cho mọi lập trình viên, agent và máy WSL |
+| **Phiên bản** | 1.3.0 (04/12/2026, bộ quy ước v13.36.0, chủ dự án chốt giao diện tmux tối giản 04/12/2026) |
+| **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent; mục 5, 6 cho mọi lập trình viên, agent và máy WSL |
 | **Liên quan** | `SECURITY_BASELINE.md` mục 12.2 (bí mật lúc lưu trữ), `AGENT_PROTOCOL.md` mục 6, `TESTING_QUALITY.md` |
 
 ## 1. Nguyên tắc chung cho sản phẩm (MUST)
@@ -129,6 +129,16 @@ Mỗi nguyên tắc D1-D4 sản phẩm đã cài `MUST` có test tích hợp tro
 2. Đóng phiên Claude Code đang rảnh (mỗi tiến trình `claude` khoảng 350 MB); việc dở đã chốt vào `PLAN.md`/`STATE.md` thì mở lại bằng
    `claude --continue`.
 3. Tiền tố tmux là `Ctrl+Space`; `Ctrl+B` để dành cho Claude Code.
+4. **Thanh trạng thái tối giản** (chủ dự án chốt 04/12/2026): không màu nền (dùng nền terminal), chữ xám mờ, chỉ phiên và cửa sổ đang
+   chọn có màu nhấn; đặt ở dưới cùng. Không báo "có chữ mới" (`monitor-activity off`) vì agent in liên tục là bình thường; chỉ báo **cần
+   người xem**: dấu ● vàng trên tab và số "● N cần xem" tính trên MỌI phiên, bật bởi chuông terminal hoặc `can-xem` (gọi từ sự kiện
+   `Notification`/`Stop` của Claude Code), tự gỡ khi chọn tới cửa sổ đó.
+5. **Bảo mật cấu hình tmux** (`MUST` cho bản gốc ở `scripts/terminal/tmux.conf`): chữ in ra trong khung là dữ liệu không tin cậy, nên
+   `set-clipboard external` (chương trình không tự ghi clipboard qua OSC 52), `allow-rename off` (không tự đặt tên cửa sổ giả dự án);
+   `MUST NOT` dùng trình quản lý plugin (TPM, oh-my-tmux) hay `run-shell` tải mã từ mạng. `allow-passthrough on` giữ cho thông báo của
+   Claude Code, chỉ khung đang hiện được chuyển mã ra terminal ngoài.
+6. Hai agent không chạy chung một repo: `da` hỏi lại khi đã có `claude` chạy trong repo đó ngoài tmux; việc chống giẫm chân vẫn là
+   worktree + `logs/LOCKS.md` (`AGENT_PROTOCOL.md`), tmux chỉ giúp nhìn thấy.
 
 ### 5.3. Cấu hình máy WSL (việc 👤 của chủ dự án, một lần mỗi máy)
 
@@ -152,10 +162,51 @@ Mỗi nguyên tắc D1-D4 sản phẩm đã cài `MUST` có test tích hợp tro
 4. **Giới hạn**: Windows khởi động lại (cập nhật, mất điện) thì mất mọi phiên tmux. Vào lại bằng `da`, rồi `claude --continue` ở thư mục
    dự án (thư mục không còn hội thoại ⇒ `claude` mở phiên mới). Phiên có thể mất bất cứ lúc nào nên chốt tiến độ vào tệp ngay mỗi mốc.
 
+## 6. Dọn bản build và tệp lỗi thời (MUST, từ v1.2.0)
+
+> Chủ dự án 04/12/2026: mọi lập trình viên và agent xoá bản build, tệp, thư mục đã lỗi thời hoặc không còn phục vụ dự án đang làm, để ổ đĩa
+> máy không đầy. Số đo cùng ngày (phiếu `KN-0016`): 188 GB trong `~/projects` là bản build và thư viện tạo lại được.
+
+### 6.1. Xoá gì, khi nào
+
+| Thứ cần dọn | Khi nào | Cách làm |
+| --- | --- | --- |
+| Worktree của nhánh đã gộp hoặc đã bỏ | Ngay sau khi gộp | `git worktree remove <đường dẫn>` (không `--force`), `git worktree prune` |
+| Build chéo, build phát hành (`target/<triple>`, bộ cài, gói nén, APK) | Sau khi Release đã có đủ tệp và đã đối chiếu SHA-256 | `cargo clean --target <triple>`, xoá tệp trong thư mục đầu ra |
+| Build fuzz trên 3 GB | Xong đợt fuzz | `cargo clean --manifest-path fuzz/Cargo.toml`; giữ `corpus/` và ca gây lỗi |
+| Tệp tạm, log, ảnh chụp, bản tải về, bản sao thử nghiệm do phiên tạo | Cuối mỗi Phase | Xoá đúng tệp mình tạo |
+| Mã, tài nguyên, script không còn nơi nào dùng (git đang theo dõi) | Trong task chạm tới phần đó | Tìm nơi dùng, xoá bằng commit, build và test lại |
+| Toàn bộ bản build của repo không ai làm quá 14 ngày | Khi phát hiện | `cargo clean`, `flutter clean`, `dotnet clean`, xoá `node_modules`; ghi một dòng STATE |
+
+Giữ bản build đang dùng cho nhánh hiện tại: xoá đi chỉ tốn thời gian dựng lại.
+
+### 6.2. Không được xoá
+
+1. Chỉ dọn trong repo mình đang làm. Repo hoặc worktree của phiên khác ⇒ gửi phiếu.
+2. `MUST NOT` chạy `git clean` với `-x` hoặc `-X` kèm `-f`: lệnh này xoá cả `.env`, keystore và dữ liệu cục bộ bị gitignore. Muốn xem có gì
+   thì dùng `git clean -ndX`, rồi xoá từng đường dẫn build cụ thể.
+3. Không xoá: bí mật, khoá ký, cơ sở dữ liệu, dữ liệu người dùng, bản sao lưu, source map và tệp ký hiệu của bản đã phát hành, `logs/`, ADR,
+   migration, tệp chưa commit không rõ của ai.
+4. Không dọn khi repo đó đang có build chạy. Không đụng `%TEMP%` của Windows hay VHDX, không bật sparse VHD (mục 2).
+
+### 6.3. Chặn phình từ nguồn
+
+1. Workspace Rust đặt `[profile.dev] debug = "line-tables-only"` và `[profile.dev.package."*"] debug = false`. Cần gỡ lỗi sâu hơn thì ghi lý
+   do trong `AGENTS.md` của repo.
+2. Chỉ build chéo khi phát hành. Không tạo thêm bản sao repo khi một nhánh là đủ.
+
+### 6.4. Kiểm lúc đóng phiên
+
+1. Chạy `git worktree list`, `git status --short` và `df -h / /mnt/c`; dọn phần của mình theo 6.1.
+2. Ổ nào còn trống dưới 15% ⇒ báo chủ dự án kèm số đo và các thư mục nặng nhất, không bắt đầu build lớn mới.
+3. Dọn trong WSL giúp VHDX không phình thêm nhưng **không trả dung lượng về ổ C**. Thu nhỏ VHDX là việc 👤 theo D1-D2.
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.3.0 | 04/12/2026 | Mục 5.2 điểm 4-6: thanh tmux tối giản, báo "cần xem" (`can-xem`), bảo mật cấu hình tmux, `da` chống trùng repo |
+| 1.2.0 | 04/12/2026 | Mục 6 "Dọn bản build và tệp lỗi thời" (chủ dự án, phiếu KN-0016) |
 | 1.1.1 | 04/12/2026 | Mục 5.3: `instanceIdleTimeout` nằm ở `[general]` (theo `.wslconfig` đã chạy đạt ở BG-0001) |
 | 1.1.0 | 04/12/2026 | Mục 5 "Terminal và tải máy": hàng đợi `nang`, tmux + `da`, cấu hình `.wslconfig`/linger (phiếu KN-0012, BG-0001) |
 | 1.0.0 | 02/12/2026 | Tạo mới từ phiếu WR1 (sự cố VHDX 27-28/11/2026) |

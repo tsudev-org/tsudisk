@@ -1,7 +1,12 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v5.4.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v6.0.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v6.0.0** (04/12/2026, bộ quy ước v13.37.0, ADR-0021): mục 1 - sản phẩm chỉ tiếng Việt (bỏ "tối thiểu vi + en"), bản đã phát hành
+> gỡ EN ở lần phát hành kế; mục 4.1, 5.1, 8 theo đó.
+>
+> **v5.5.0** (04/12/2026, bộ quy ước v13.32.0, phiếu `HD-0008`): mục 7.4 - chốt byte được ký, lược đồ và vector kiểm chéo của `.tsulic`.
+>
 > **v5.4.0** (03/12/2026, bộ quy ước v13.10.0, phiếu `KN5`): mục 2 - Windows một target `x64` (ARM64 chỉ ngoại lệ a/b/c, ADR-0009
 > mục 2.2.1); mục 2.2 tinh gọn không đổi lấy độ chính xác.
 >
@@ -53,21 +58,21 @@
 
 ## 1. Mặc định khi cài lần đầu: ngôn ngữ và giao diện theo hệ thống
 
-1. **Ngôn ngữ:** lần chạy đầu (chưa có lựa chọn đã lưu) sản phẩm `MUST` dùng **ngôn ngữ của hệ điều hành / trình
-   duyệt** (`Accept-Language`, `navigator.languages`, `Locale.getDefault()`, `GetUserDefaultUILanguage`,
-   `QLocale::system()`, `Platform.localeName`...).
-   - Hệ thống dùng ngôn ngữ sản phẩm CHƯA hỗ trợ ⇒ dùng **tiếng Anh** nếu có, không thì **tiếng Việt**.
-   - Mọi sản phẩm `MUST` có tối thiểu **tiếng Việt + tiếng Anh**; chuỗi giao diện nằm trong tệp dịch (ARB, `.resx`,
-     `.ts` của Qt, JSON i18n...), `MUST NOT` viết cứng trong mã.
-   - Người dùng đổi ngôn ngữ trong Cài đặt ⇒ lưu lại và thắng ngôn ngữ hệ thống từ đó. Có lựa chọn "Theo hệ thống"
-     để quay về hành vi mặc định.
-   - Website: chỉ tự chọn theo `Accept-Language` ở lần vào đầu; KHÔNG chuyển hướng ép buộc theo IP.
+1. **Ngôn ngữ: chỉ tiếng Việt** (v6.0.0, ADR-0021, chủ dự án 04/12/2026 - thay quy tắc "tối thiểu vi + en"):
+   - Sản phẩm `MUST` chỉ có **tiếng Việt** cho tới khi chủ dự án duyệt Phase "thêm ngôn ngữ" (ADR-0021 mục 3.3: phát hành thương mại,
+     3 tháng liên tiếp >= 1.000 lượt tải mới/tháng, >= 20 % lượt tải ngoài Việt Nam hoặc có yêu cầu ngôn ngữ - agent gợi ý kèm số liệu).
+   - Lần chạy đầu luôn tiếng Việt, không dò ngôn ngữ hệ thống, không mục "Ngôn ngữ" trong Cài đặt. Website: `lang="vi"`, không
+     `hreflang`, không trang `/en`. Hồ sơ cửa hàng, winget, Scoop: ngôn ngữ mặc định `vi-VN`.
+   - Chuỗi giao diện nằm trong **một tệp chuỗi `vi`** (ARB, `.resx`, `.ts` của Qt, JSON i18n...), `MUST NOT` viết cứng trong mã -
+     thêm ngôn ngữ sau này chỉ là thêm một tệp.
+   - Sản phẩm đã phát hành có vi/en: gỡ EN ở **lần phát hành kế** (PR riêng `refactor(i18n)`); chuỗi mới không dịch EN; lựa chọn đã lưu
+     `en` ⇒ coi như tiếng Việt. Repo fork giữ bản dịch kế thừa nguyên văn từ upstream, chỉ đổi mặc định sang tiếng Việt (ADR-0021 3.2).
 2. **Giao diện (màu):** lần chạy đầu `MUST` là **Hệ thống** - đi theo chế độ sáng/tối của hệ điều hành và đổi ngay
    khi hệ điều hành đổi. Thay mặc định "Tối" của v3.4.0 (`DESIGN_SYSTEM.md` mục 1, `ECOSYSTEM_IDENTITY.md` mục 4.1).
    Người dùng chọn Sáng/Tối ⇒ lưu lại.
-3. Định dạng ngày giờ, số, tiền tệ theo ngôn ngữ đang hiển thị (tiếng Việt vẫn theo `DESIGN_SYSTEM.md` mục 4).
-4. Test bắt buộc: một test khởi động với ngôn ngữ hệ thống `vi`, `en` và một ngôn ngữ chưa hỗ trợ (ví dụ `ja`) ⇒
-   giao diện đúng thứ tự ở khoản 1; một test chế độ hệ thống sáng/tối ⇒ đúng bảng màu.
+3. Định dạng ngày giờ, số, tiền tệ theo tiếng Việt (`DESIGN_SYSTEM.md` mục 4).
+4. Test bắt buộc: một test khởi động với ngôn ngữ hệ thống `en` ⇒ giao diện vẫn tiếng Việt; một test chế độ hệ thống sáng/tối ⇒ đúng
+   bảng màu.
 
 ## 2. Nền tảng: Website → Windows → Android (v5.0.0, ADR-0009)
 
@@ -283,7 +288,7 @@ họ, sản phẩm không tự chen vào để xin gì.
   (pill); khoảng cách tới tên 4-6 px; không đẩy tên xuống dòng (ẩn bớt chữ của tên trước, giữ nguyên huy hiệu).
 - **Pro:** nền chuyển sắc **xanh lơ → xanh dương của logo** (`#30C8F0` → `#1E90FF`), chữ `PRO` đậm chữ hoa, mực tương
   phản ≥ 4.5:1 ở cả Sáng và Tối; hiệu ứng **ánh sáng lướt qua** (shimmer) chậm, một lần mỗi 6-8 giây.
-- **Ủng hộ:** biểu tượng trái tim + chữ `Ủng hộ` (bản tiếng Anh `Supporter`), nền xanh ngọc nhạt / viền xanh ngọc
+- **Ủng hộ:** biểu tượng trái tim + chữ `Ủng hộ`, nền xanh ngọc nhạt / viền xanh ngọc
   (mã màu Sáng/Tối ở `assets/badges/README.md`), trái tim **đập nhẹ** khi rê chuột/chạm.
 - **Chuyển động:** tôn trọng `prefers-reduced-motion` / "Giảm chuyển động" của hệ điều hành ⇒ tắt shimmer và nhịp đập;
   không nhấp nháy quá 3 lần/giây (WCAG 2.3.1).
@@ -353,7 +358,7 @@ nội bộ và repo hạ tầng không bắt buộc (giới thiệu trên trang 
 5. Kỹ thuật: tĩnh trước (Astro hoặc tương đương) trên Cloudflare Pages/Workers 0 đồng; ngân sách tốc độ
    `LANGUAGE_SELECTION.md` 5.1 (LCP ≤ 2,5 giây, JS ≤ 170 KB); CSP không `unsafe-inline` cho script, HSTS, `nosniff`,
    `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; SEO: `canonical`, Open Graph `/og-image.png` (1200×630, `BRAND_ASSETS.md` mục 12), `sitemap.xml`
-   + `robots.txt` trỏ sitemap, `hreflang` vi/en, JSON-LD `SoftwareApplication` (đủ trường theo `CERTIFICATION.md` mục 2.2 - sản phẩm hiện ra khi
+   + `robots.txt` trỏ sitemap, `lang="vi"` (không `hreflang` - ADR-0021), JSON-LD `SoftwareApplication` (đủ trường theo `CERTIFICATION.md` mục 2.2 - sản phẩm hiện ra khi
    tìm kiếm; xác minh Search Console/Bing do phiên điều phối làm một lần cho `tsumind.com`, repo sản phẩm không tự xác minh); tiếp cận theo `ACCESSIBILITY.md`; không SDK theo dõi bên thứ ba.
 6. **Gọn gàng, tối giản** (v5.0.0, chủ dự án 02/12/2026): ít khối, nhiều khoảng trắng, một hành động chính mỗi màn; giao diện chuyên
    nghiệp, hiện đại, không trùng giao diện/khối tính năng với website khác. Website tĩnh, **không biểu mẫu gửi dữ liệu** (liên hệ bằng
@@ -441,6 +446,17 @@ tách (`kid` = `tsu-lic-<năm>`), đóng gói `base64url(payload).base64url(sig)
 `product`, `pro_until` và danh sách `revoked_lic` trong bản kê phiên bản. Nhập bằng chọn tệp, dán chuỗi hoặc quét QR. Không email/tên/
 định danh thiết bị trong giấy phép. Trang mua web `tsumind.com/pro` (VietQR) - chủ dự án đối soát rồi gửi `.tsulic`; app chỉ mở trang
 này bằng trình duyệt, không kèm tham số định danh.
+
+Quy tắc kiểm `.tsulic` (`MUST`, v5.5.0, phiếu `HD-0008`), giống nhau ở mọi ngôn ngữ:
+
+1. Chữ ký Ed25519 tính trên **byte của payload** (JSON chuẩn hoá), không phải trên chuỗi base64url. Cả ba phần dùng base64url không đệm
+   (trừ `kid` để nguyên). Kiểm chữ ký xong mới đọc JSON.
+2. Payload có đúng sáu trường ở trên và đã chuẩn hoá. Trường lạ, thiếu trường hoặc chưa chuẩn hoá ⇒ từ chối. Thêm hay đổi trường ⇒ tăng `v`.
+3. `pro_until`, `issued_at` là giây Unix. Giấy phép hết hạn vẫn đọc được để nhắc gia hạn nhưng không mở Pro.
+4. Từ chối khoá công khai bậc nhỏ ngay khi nạp, kể cả 32 byte 0 giữ chỗ: ai cũng giả được chữ ký cho khoá đó. Từ chối chữ ký có
+   `S` >= bậc nhóm (RFC 8032 mục 5.1.7).
+5. Công cụ ký và mọi bộ kiểm chạy đạt [`templates/tsulic/vectors.json`](../templates/tsulic/vectors.json) trong CI. Khoá mẫu trong tệp đó
+   công khai, `MUST NOT` ghim vào app.
 
 #### 7.4.1. (LỊCH SỬ - không áp dụng từ v5.0.0, ADR-0008) Hợp đồng máy chủ quyền lợi
 
@@ -539,8 +555,8 @@ kiểm phiên bản/tải bản cập nhật; mua qua cửa hàng chịu chính 
 
 ## 8. Checklist nghiệm thu
 
-- [ ] Lần chạy đầu: ngôn ngữ = ngôn ngữ hệ thống (dự phòng EN rồi VI), giao diện = Hệ thống; có test (mục 1.4).
-- [ ] Có tiếng Việt + tiếng Anh, không chuỗi viết cứng.
+- [ ] Chỉ tiếng Việt (ADR-0021): lần chạy đầu tiếng Việt kể cả hệ thống `en`, giao diện = Hệ thống; có test (mục 1.4).
+- [ ] Chuỗi giao diện trong một tệp chuỗi `vi`, không chuỗi viết cứng; không tệp ngôn ngữ thứ hai (trừ bản dịch kế thừa của fork).
 - [ ] Không SDK quảng cáo, không quyền `AD_ID`; tờ khai cửa hàng "không quảng cáo".
 - [ ] Không thông báo làm phiền (mục 3.8): 0 lời mời đăng nhập/Pro/Ủng hộ/đánh giá tự hiện; không xin quyền thông báo lúc mở đầu.
 - [ ] Pro kỳ 1 năm, không tự gia hạn, qua đúng kênh (mục 3.3, 7.4); không còn mã `thang`; quyền lợi xác minh trên thiết bị
@@ -548,7 +564,7 @@ kiểm phiên bản/tải bản cập nhật; mua qua cửa hàng chịu chính 
 - [ ] Huy hiệu Pro/Ủng hộ đúng bảng 4.1, có lựa chọn hiển thị, tôn trọng giảm chuyển động.
 - [ ] Bản Play: ủng hộ cấp huy hiệu đi qua Play Billing (mục 4.3).
 - [ ] Pro đúng mục 3.7: chỉ quyền lợi Q1-Q2 đang chạy thật; tiếp cận/Sáng-Tối/xuất tệp vẫn miễn phí; lối vào Pro chỉ ở
-  chỗ cho phép, không thao túng; màn mua có câu định vị + điều khoản + ô xác nhận (vi/en); website sản phẩm không tự
+  chỗ cho phép, không thao túng; màn mua có câu định vị + điều khoản + ô xác nhận (tiếng Việt); website sản phẩm không tự
   nhận tiền; không hiện logo BCT trên tên miền chưa được duyệt; không chữ "phi lợi nhuận/non-profit".
 - [ ] Thứ tự nền tảng (mục 2, ADR-0009): Website → Windows (`.exe` + winget/Scoop) → Android; không job CI macOS/iOS (cổng 5g); Linux/macOS/iOS chỉ khi có `Lịch nền tảng (ADR-0009)` do chủ dự án ấn định.
 - [ ] Website sản phẩm có hero có hình, ảnh từng tính năng, video giới thiệu, ảnh theo nền tảng (mục 5).

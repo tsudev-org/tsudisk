@@ -28,7 +28,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Windows | **Microsoft Store - gói MSIX** | winget, Scoop, tệp tải trực tiếp | Store ký lại MSIX bằng chứng chỉ Microsoft. Tệp tải trực tiếp cần Authenticode (mục 1.1) | Tài khoản cá nhân **0 đồng** (từ 09/2025) | Chưa có tài khoản Store (👤) |
 | macOS | **Developer ID + notarization** (tệp `.dmg`/`.pkg`), Mac App Store | Homebrew | Gatekeeper chỉ mở không hỏi khi tệp được ký Developer ID, notarize và staple | Apple Developer Program 99 USD/năm (một tài khoản dùng chung cho iOS) | Hoãn tới **đầu 2027** - xem mục 1.2 |
-| Linux | **APT/RPM ký GPG** tại `pkg.tsudev.com` | Flathub (app có giao diện), Homebrew, AppImage | Kho ký GPG, gói cài qua trình quản lý gói | 0 đồng | Có (PACKAGING.md mục 5) |
+| Linux | **APT/RPM ký GPG** tại `pkg.tsumind.com` | Flathub (app có giao diện), Homebrew, AppImage | Kho ký GPG, gói cài qua trình quản lý gói | 0 đồng | Có (PACKAGING.md mục 5) |
 | Android | **Google Play** (AAB) | APK trên GitHub Release, F-Droid | Play Protect + xác minh nhà phát triển (mục 1.3) | Đã có tài khoản Play | Có tài khoản (👤 đã đăng ký) |
 | iOS/iPadOS | **App Store** | TestFlight (cùng tài khoản) | Chỉ App Store / TestFlight; KHÔNG phân phối IPA ngoài | Chung tài khoản Apple Developer với macOS | Hoãn tới **đầu 2027** - xem mục 1.4 |
 
@@ -103,7 +103,7 @@ theo [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 2.1, để đầu 2027 chỉ
 
 ### 1.5. Tải từ trình duyệt
 
-- Tệp tải `MUST` đến từ HTTPS trên tên miền của hệ (GitHub Releases của `tsumind-org`, `pkg.tsudev.com`, URL presign
+- Tệp tải `MUST` đến từ HTTPS trên tên miền của hệ (GitHub Releases của `tsumind-org`, `pkg.tsumind.com`, URL presign
   của tsumind.com). Không dùng dịch vụ rút gọn link, không nén lồng có mật khẩu, không đổi đuôi tệp để lách.
 - `tsumind.com` (thuộc tính Domain, phủ mọi tên miền con kể cả tên miền tải) `MUST` có trong **Google Search Console** (theo dõi
   Safe Browsing) và Bing Webmaster Tools - một lần cho cả hệ, `CERTIFICATION.md` mục 2.2. Bị gắn cờ ⇒ yêu cầu xem xét ngay (mục 3).

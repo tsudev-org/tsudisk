@@ -41,4 +41,7 @@ Chữ ký `.sig` và chuỗi `pubkey` kiểu Tauri là base64 của tệp minisi
 
 - Đưa khoá riêng, mật khẩu, tệp `*.key` vào tuyên bố hay repo (script từ chối tệp có dấu hiệu khoá riêng).
 - Dùng tuyên bố để **xoay** khoá: `changed` luôn `false`. Xoay khoá là việc riêng, ký chéo theo P7-T08, chủ dự án quyết.
-- Agent tự chạy bước ký: bước 3 cần chủ dự án duyệt Environment `production` hoặc tự chạy với khoá ngoại tuyến.
+- Agent chạm khoá riêng hay ký bằng khoá ngoại tuyến (minisign trên máy chủ dự án) - việc của chủ dự án.
+- Từ ADR-0022 (bộ quy ước `13.38.0`) agent ĐƯỢC tự kích hoạt lượt ký trong CI và tự duyệt Environment của bước 3 CHỈ qua
+  `duyet-moi-truong.py` (`AGENT_PROTOCOL.md` 6.3.1 điểm 4f): `--input-da-chot` ghi SHA-256 tuyên bố đã chốt, `--ra-doc-lap` của subagent
+  opus. Không duyệt tay bằng lệnh `gh api` trần.
