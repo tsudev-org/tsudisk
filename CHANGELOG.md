@@ -4,6 +4,7 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 
 ## [Chưa phát hành]
 
+- Nhận thêm khoá ký bản kê phiên bản mới `tsu-versions-2026b` (chuẩn bị xoay khoá); khoá cũ vẫn được nhận trong bản này.
 - Lệnh mới `tsudisk quet-rac` (chỉ đọc): quét rác tạm (mặc định `%TEMP%`) và báo mục nào có thể thu hồi, mục nào được
   bảo vệ (tệp khóa/bí mật, dữ liệu người dùng, thư mục hệ thống, ổ đĩa ảo) và vì sao. TsuDisk không xóa gì (ADR-0013).
 - **Bỏ hẳn tài khoản - dữ liệu chỉ ở máy bạn** (ADR-0014): gỡ đăng nhập TsuMIND, mã cài đặt, khoá thiết bị. Lần chạy đầu tự xoá
