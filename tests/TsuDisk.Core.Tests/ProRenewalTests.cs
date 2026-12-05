@@ -174,7 +174,6 @@ public class ProRenewalTests
     [Fact]
     public void Noi_dung_nguyen_van_vi()
     {
-        using var _ = Loc.Use(AppLanguage.Vi);
         Assert.Equal("Gia hạn TsuMIND Pro", ProRenewal.ReminderTitle);
         Assert.Equal("Gói TsuMIND Pro của bạn hết hạn sau 3 ngày (ngày 23/11/2026). Gia hạn để giữ huy hiệu và giao diện Pro. Nếu không gia hạn, tài khoản sẽ trở về bản miễn phí; mọi tính năng và dữ liệu trên thiết bị vẫn giữ nguyên.",
                      ProRenewal.ReminderBody(3, "23/11/2026"));
@@ -187,29 +186,11 @@ public class ProRenewalTests
     }
 
     [Fact]
-    public void Noi_dung_nguyen_van_en()
-    {
-        using var _ = Loc.Use(AppLanguage.En);
-        Assert.Equal("Renew TsuMIND Pro", ProRenewal.ReminderTitle);
-        Assert.Equal("Your TsuMIND Pro expires in 3 days (on November 23, 2026). Renew to keep the Pro badge and Pro themes. If you don't renew, your account returns to the free version; all features and data on your devices stay intact.",
-                     ProRenewal.ReminderBody(3, "November 23, 2026"));
-        Assert.Equal("TsuMIND Pro has expired", ProRenewal.ExpiredTitle);
-        Assert.Equal("Your account is back on the free version: the Pro badge and Pro themes are off. All features and data on your devices stay intact.",
-                     ProRenewal.ExpiredBody);
-        Assert.Equal(("Renew", "Later", "Close"), (ProRenewal.RenewButton, ProRenewal.LaterButton, ProRenewal.CloseButton));
-        Assert.Equal("TsuMIND Pro 490,000 ₫ for 1 year, does NOT renew automatically. Renewing early adds 1 year to your remaining time. If it expires without renewal, your account returns to the free version: the Pro badge and Pro themes are turned off; all features and data on your devices stay intact.",
-                     ProRenewal.PurchaseTerms);
-    }
-
-    [Theory]
-    [InlineData(AppLanguage.Vi)]
-    [InlineData(AppLanguage.En)]
-    public void Nhac_7_6_va_cau_dinh_vi_3_7_3_khop_nguyen_van_ban_quy_uoc(AppLanguage lang)
+    public void Nhac_7_6_va_cau_dinh_vi_3_7_3_khop_nguyen_van_ban_quy_uoc()
     {
         var policy = File.ReadAllText(Path.Combine(RepoRoot(), ".standards", "docs", "PRODUCT_POLICY.md"))
             .Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n     ", " ", StringComparison.Ordinal);
-        using var _ = Loc.Use(lang);
-        var (n, date) = lang == AppLanguage.Vi ? ("{n}", "{ngày}") : ("{n}", "{date}");
+        var (n, date) = ("{n}", "{ngày}");
         Assert.Contains(ProRenewal.ReminderBody(0, date).Replace(" 0 ", $" {n} ", StringComparison.Ordinal), policy, StringComparison.Ordinal);
         Assert.Contains(ProRenewal.ExpiredBody, policy, StringComparison.Ordinal);
         Assert.Contains(ProRenewal.Positioning, policy, StringComparison.Ordinal);
@@ -229,10 +210,7 @@ public class ProRenewalTests
             // Runner Windows checkout voi CRLF (core.autocrlf) - chuan hoa truoc khi noi dong, neu khong test chi dat tren Linux.
             .Replace("\r\n", "\n", StringComparison.Ordinal)
             .Replace("\n  - (en): ", " ", StringComparison.Ordinal).Replace("\n  ", " ", StringComparison.Ordinal);
-        using (Loc.Use(AppLanguage.Vi))
-            Assert.Contains(ProRenewal.PurchaseTerms.Replace("490.000 ₫", "{giá}", StringComparison.Ordinal), policy, StringComparison.Ordinal);
-        using (Loc.Use(AppLanguage.En))
-            Assert.Contains(ProRenewal.PurchaseTerms.Replace("490,000 ₫", "{price}", StringComparison.Ordinal), policy, StringComparison.Ordinal);
+        Assert.Contains(ProRenewal.PurchaseTerms.Replace("490.000 ₫", "{giá}", StringComparison.Ordinal), policy, StringComparison.Ordinal);
     }
 
     [Fact]

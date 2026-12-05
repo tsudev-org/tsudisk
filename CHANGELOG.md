@@ -4,6 +4,8 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 
 ## [Chưa phát hành]
 
+- **Chỉ tiếng Việt**: giao diện luôn hiện tiếng Việt kể cả khi Windows đặt tiếng Anh; bỏ mục chọn **Ngôn ngữ** (lựa chọn
+  tiếng Anh đã lưu được bỏ qua, không hỏi lại). Gói winget dùng ngôn ngữ mặc định `vi-VN`.
 - Nhận thêm khoá ký bản kê phiên bản mới `tsu-versions-2026b` (chuẩn bị xoay khoá); khoá cũ vẫn được nhận trong bản này.
 - **Tiền kiểm an toàn trước khi đổi phân vùng** (ADR-0015): ổ còn trống dưới 15% phải gõ lại chữ cái ổ (`--xac-nhan-o-day`);
   ổ có dirty bit thì dừng và gợi ý `chkdsk /scan`; ổ chứa ổ ảo WSL đang chạy thì dừng cho tới khi bạn chạy `wsl --shutdown` và

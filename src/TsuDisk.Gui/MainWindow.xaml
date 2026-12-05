@@ -15,7 +15,7 @@
   </Window.Resources>
 
   <DockPanel x:Name="Root" Background="{DynamicResource bg-base}">
-    <!-- Header: dau hieu + ten + nhan "Chi doc"/"Quan tri" (ModeBadge); dieu khien giao dien/ngon ngu/gioi thieu ben phai. -->
+    <!-- Header: dau hieu + ten + nhan "Chi doc"/"Quan tri" (ModeBadge); dieu khien giao dien/ma kich hoat/gioi thieu ben phai. -->
     <Border DockPanel.Dock="Top" Background="{DynamicResource bg-surface}" BorderBrush="{DynamicResource border}" BorderThickness="0,0,0,1" Padding="24,12">
       <DockPanel LastChildFill="False">
         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
@@ -30,9 +30,6 @@
           <TextBlock Text="{g:T Theme}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource text-secondary}" />
           <ComboBox Width="150" ItemsSource="{Binding ThemeChoices}" ItemTemplate="{StaticResource LabelItem}" SelectedValuePath="Value"
                     SelectedValue="{Binding Theme}" AutomationProperties.Name="{g:T Theme}" Margin="0,0,12,0" />
-          <TextBlock Text="{g:T Language}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource text-secondary}" />
-          <ComboBox Width="150" ItemsSource="{Binding LanguageChoices}" ItemTemplate="{StaticResource LabelItem}" SelectedValuePath="Value"
-                    SelectedValue="{Binding Language}" AutomationProperties.Name="{g:T Language}" Margin="0,0,12,0" />
           <Button x:Name="LicenseButton" Content="{g:T License}" Style="{StaticResource Ghost}" Click="OnLicense" Margin="0,0,4,0" />
           <Button Content="{g:T About}" Style="{StaticResource Ghost}" Click="OnAbout" />
         </StackPanel>

@@ -199,7 +199,7 @@ public sealed partial class GuiGateTests : IDisposable
         Assert.DoesNotContain("IsCancel", Gui("UpdateRequiredWindow.xaml"), StringComparison.Ordinal);
 
         var code = Gui("UpdateRequiredWindow.xaml.cs");
-        Assert.Contains("UpdateRequiredText.For(", code, StringComparison.Ordinal);
+        Assert.Contains("UpdateRequiredText.Vi", code, StringComparison.Ordinal);
         Assert.Contains("Key.Escape", code, StringComparison.Ordinal);
         Assert.Contains("e.SystemKey == Key.F4", code, StringComparison.Ordinal);
         Assert.Contains("e.Cancel = true", code, StringComparison.Ordinal);
@@ -232,14 +232,11 @@ public sealed partial class GuiGateTests : IDisposable
     private static partial Regex FlagLiteral();
 
     [Fact]
-    public void Chuoi_modal_co_du_vi_en()
+    public void Chuoi_modal_co_du()
     {
         string[] keys = ["LockCommandCopied", "LockCommandShown", "LockOpened", "LockExportPick", "LockExporting", "LockExported", "LockExportFailed"];
-        foreach (var file in new[] { "Strings.resx", "Strings.vi.resx" })
-        {
-            var names = XDocument.Parse(Gui(Path.Combine("Resources", file))).Descendants("data").Select(d => (string?)d.Attribute("name")).ToHashSet();
-            foreach (var k in keys)
-                Assert.Contains(k, names);
-        }
+        var names = XDocument.Parse(Gui(Path.Combine("Resources", "Strings.resx"))).Descendants("data").Select(d => (string?)d.Attribute("name")).ToHashSet();
+        foreach (var k in keys)
+            Assert.Contains(k, names);
     }
 }

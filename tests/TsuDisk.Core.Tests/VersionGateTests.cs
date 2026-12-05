@@ -521,7 +521,7 @@ public sealed class VersionGateTests : IDisposable
         if (start < 0) start = doc.IndexOf("hiện **modal khoá**", StringComparison.Ordinal);
         Assert.True(start >= 0, "Khong tim thay muc modal khoa trong APP_INTEGRITY.md");
         var section = doc[start..doc.IndexOf("### 2.3.", StringComparison.Ordinal)];
-        foreach (var t in new[] { UpdateRequiredText.Vi, UpdateRequiredText.En })
+        foreach (var t in new[] { UpdateRequiredText.Vi })
         {
             Assert.Contains("| " + t.Title + " |", section, StringComparison.Ordinal);
             Assert.Contains(t.BodyFormat.Replace("{0}", "{mới}", StringComparison.Ordinal).Replace("{1}", "{cũ}", StringComparison.Ordinal), section, StringComparison.Ordinal);
@@ -530,8 +530,8 @@ public sealed class VersionGateTests : IDisposable
         }
         Assert.Equal(
             "Đã có phiên bản 26.11.2701. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản 26.11.2601 không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.",
-            UpdateRequiredText.For("vi-VN").Body(AppVersion.TryParse("26.11.2701"), AppVersion.TryParse("26.11.2601")));
-        Assert.StartsWith("Version latest is available.", UpdateRequiredText.For("en-US").Body(null, AppVersion.TryParse("26.11.2601")), StringComparison.Ordinal);
+            UpdateRequiredText.Vi.Body(AppVersion.TryParse("26.11.2701"), AppVersion.TryParse("26.11.2601")));
+        Assert.StartsWith("Đã có phiên bản mới nhất.", UpdateRequiredText.Vi.Body(null, AppVersion.TryParse("26.11.2601")), StringComparison.Ordinal);
     }
 }
 

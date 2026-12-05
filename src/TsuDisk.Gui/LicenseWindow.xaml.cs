@@ -23,14 +23,10 @@ internal sealed partial class LicenseWindow : Window
         _sample = sample;
         InitializeComponent();
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
-        Loc.Instance.LanguageChanged += OnLanguageChanged;
-        Closed += (_, _) => Loc.Instance.LanguageChanged -= OnLanguageChanged;
         Render();
     }
 
     private static IReadOnlySet<string> Revoked() => RevokedLicenses.FromCache(VersionGateFactory.VersionsDirectory, DateTimeOffset.UtcNow);
-
-    private void OnLanguageChanged(object? sender, EventArgs e) => Render();
 
     private TsuLicense? Current()
     {

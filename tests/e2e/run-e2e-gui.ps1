@@ -378,9 +378,12 @@ try {
         (New-Object System.Windows.Automation.PropertyCondition($UIA::ProcessIdProperty, $proc.Id)),
         (New-Object System.Windows.Automation.PropertyCondition($UIA::AutomationIdProperty, 'UpdateRequiredWindow')))
     $modal = Wait-Until { $proc.Refresh(); if ($proc.HasExited) { throw "tsudisk-gui thoat som (ma $($proc.ExitCode))" }; $UIA::RootElement.FindFirst($Scope::Descendants, $lockCond) } 'modal khoa' 60
-    # Ten UIA cua cua so = tieu de nguyen van (vi hoac en theo ngon ngu he thong) = chu cua tieu de tren modal.
+    # Ten UIA cua cua so = tieu de nguyen van = chu cua tieu de tren modal. Chi tieng Viet (ADR-0021): runner CI dat
+    # ngon ngu he thong en-US ma giao dien VAN la tieng Viet (PRODUCT_POLICY muc 1.4). Escape \u de tep giu ASCII (PS 5.1).
     $heading = (Find-ById $modal 'UpdateRequiredTitle').Current.Name
     Assert-True ($modal.Current.Name -and $modal.Current.Name -eq $heading) "modal co ten UIA = tieu de ('$heading')"
+    $tieuDeVi = [regex]::Unescape('C\u1ea7n c\u1eadp nh\u1eadt \u1ee9ng d\u1ee5ng')
+    Assert-True ($heading -eq $tieuDeVi) "giao dien tieng Viet du he thong $((Get-Culture).Name)/$((Get-UICulture).Name) ('$heading')"
     Assert-True ((Find-ById $modal 'UpdateRequiredBody').Current.Name.Length -gt 40) 'than modal doc duoc bang UIA'
     $buttonCond = New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
     $buttons = @($modal.FindAll($Scope::Descendants, $buttonCond))

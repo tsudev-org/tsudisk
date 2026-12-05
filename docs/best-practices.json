@@ -7,7 +7,7 @@
  "criteria": {
   "description_good": [
    "Met",
-   "README.md explains what TsuDisk does (safety-first Windows partition manager: analyse free space, preview a plan, extend a volume even when the Recovery partition is in the way, without moving data), with an English summary: https://github.com/tsumind-org/tsudisk/blob/main/README.md"
+   "README.md explains what TsuDisk does (safety-first Windows partition manager: analyse free space, preview a plan, extend a volume even when the Recovery partition is in the way, without moving data): https://github.com/tsumind-org/tsudisk/blob/main/README.md"
   ],
   "interact": [
    "Met",
@@ -51,7 +51,7 @@
   ],
   "english": [
    "Met",
-   "README.md and SECURITY.md have English summaries, CONTRIBUTING.md is in English, commands have English aliases and issues are accepted in English or Vietnamese: https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
+   "The product is Vietnamese-only (ADR-0021), but CONTRIBUTING.md is in English, SECURITY.md has an English summary, commands have English aliases and issues are accepted in English or Vietnamese: https://github.com/tsumind-org/tsudisk/blob/main/CONTRIBUTING.md"
   ],
   "maintained": [
    "Met",

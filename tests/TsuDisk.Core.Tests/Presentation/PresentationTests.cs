@@ -4,26 +4,9 @@ using TsuDisk.Core.Presentation;
 
 namespace TsuDisk.Core.Tests.Presentation;
 
-/// <summary>PRODUCT_POLICY muc 1.4: khoi dong voi ngon ngu he thong vi, en, ja; che do he thong sang/toi.</summary>
+/// <summary>PRODUCT_POLICY muc 1.4 (ADR-0021 chi tieng Viet): che do he thong sang/toi; cai dat cu co ngon ngu van doc duoc.</summary>
 public class UiPreferenceTests
 {
-    [Theory]
-    [InlineData("vi-VN", "vi")]
-    [InlineData("en-US", "en")]
-    [InlineData("ja-JP", "en")]
-    public void FirstRun_FollowsSystemLanguage_FallbackEnglish(string system, string expected) =>
-        Assert.Equal(expected, UiLanguage.Resolve(null, [system]));
-
-    [Fact]
-    public void FirstRun_UsesFirstSupportedSystemLanguage() =>
-        Assert.Equal("vi", UiLanguage.Resolve(UiLanguage.System, ["ja-JP", "vi-VN", "en-US"]));
-
-    [Fact]
-    public void SavedLanguage_BeatsSystem() => Assert.Equal("vi", UiLanguage.Resolve("vi", ["en-US"]));
-
-    [Fact]
-    public void SavedUnsupportedLanguage_FallsBackToSystem() => Assert.Equal("en", UiLanguage.Resolve("fr", ["en-GB"]));
-
     [Theory]
     [InlineData(true, ThemeMode.Light)]
     [InlineData(false, ThemeMode.Dark)]
@@ -38,22 +21,30 @@ public class UiPreferenceTests
     }
 
     [Fact]
-    public void Settings_FirstRun_IsSystemAndTen()
+    public void Settings_FirstRun_IsSystemThemeAndTen()
     {
         var s = GuiSettings.Parse(null);
-        Assert.Equal(UiLanguage.System, s.Language);
         Assert.Equal(ThemeChoice.System, s.Theme);
         Assert.Equal(10, s.PageSize("phan-vung"));
     }
 
     [Fact]
+    public void Settings_Cu_luu_ngon_ngu_en_van_doc_duoc_va_bo_khi_ghi()
+    {
+        // Ban truoc ADR-0021 luu "language":"en" ⇒ khong loi, khong hoi lai; giu giao dien/so ban ghi, bo khoa ngon ngu.
+        var s = GuiSettings.Parse("""{"language":"en","theme":"dark","pageSizes":{"tsudev.pagesize.phan-vung":50}}""");
+        Assert.Equal(ThemeChoice.Dark, s.Theme);
+        Assert.Equal(50, s.PageSize("phan-vung"));
+        Assert.DoesNotContain("language", s.ToJson(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Settings_RoundTrip_PerTableKey()
     {
-        var s = GuiSettings.Default.WithPageSize("phan-vung", 50) with { Language = "en", Theme = ThemeChoice.Dark };
+        var s = GuiSettings.Default.WithPageSize("phan-vung", 50) with { Theme = ThemeChoice.Dark };
         var json = s.ToJson();
         Assert.Contains("tsudev.pagesize.phan-vung", json, StringComparison.Ordinal);
         var back = GuiSettings.Parse(json);
-        Assert.Equal("en", back.Language);
         Assert.Equal(ThemeChoice.Dark, back.Theme);
         Assert.Equal(50, back.PageSize("phan-vung"));
         Assert.Equal(10, back.PageSize("vung-trong"));
@@ -66,7 +57,6 @@ public class UiPreferenceTests
     public void Settings_Garbage_FallsBackToDefaults(string json)
     {
         var s = GuiSettings.Parse(json);
-        Assert.Equal(UiLanguage.System, s.Language);
         Assert.Equal(ThemeChoice.System, s.Theme);
         Assert.Equal(10, s.PageSize("phan-vung"));
     }

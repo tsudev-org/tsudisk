@@ -4,6 +4,9 @@
 - **Liên quan**: `docs/ROADMAP.md` giai đoạn 2; ADR-0001 (WPF), ADR-0002 (mọi thao tác là một `Plan`); bộ quy ước
   `DESIGN_SYSTEM.md` mục 1.2.1, 5, 7; `PRODUCT_POLICY.md` mục 1; `DATA_TABLE.md`; `ECOSYSTEM_IDENTITY.md` mục 2.3.
   Phiếu bàn giao 20261118-02 mục 3.4 (đề xuất bản đầu chỉ đọc).
+- **Cập nhật 05/12/2026**: phần vi/en (mục 3, 6 và hệ quả "Giao diện tiếng Anh") hết hiệu lực theo ADR-0021 bộ quy ước
+  (phiếu HD-0018): giao diện chỉ tiếng Việt, một tệp `Resources/Strings.resx`, không dò ngôn ngữ hệ thống, không mục chọn
+  Ngôn ngữ; chế độ chụp vẽ Sáng/Tối.
 
 ## Bối cảnh
 

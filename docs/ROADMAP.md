@@ -53,7 +53,7 @@ trống (`tao-phan-vung`). Đã xong ở 26.11.1704: thu nhỏ ổ NTFS tổng q
 ### Giai đoạn 3 - Phân phối
 
 - Bộ cài + bản di động, ký số SignPath, winget (`tsumind.TsuDisk`), Scoop (`tsumind-org/scoop-bucket`)
-- Giao diện tiếng Anh; xuất báo cáo bố cục HTML
+- Xuất báo cáo bố cục HTML. Thêm ngôn ngữ khác: chỉ khi đủ ngưỡng người dùng (ADR-0021 bộ quy ước mục 3.3) ⇒ Phase `⏰ Thêm ngôn ngữ`
 - Gói vào danh bạ tsumind.com/apps (phiếu gửi repo `tsumind`)
 
 ### Giai đoạn 4 - Thao tác rủi ro cao (mỗi mục một ADR riêng, mặc định TẮT)

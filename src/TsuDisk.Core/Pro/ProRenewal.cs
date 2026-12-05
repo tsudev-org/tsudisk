@@ -70,54 +70,43 @@ public static class ProRenewal
 
     private static ProRenewalDecision None(ProRenewalReason r, long until = 0) => new(ProRenewalKind.None, r, 0, until);
 
-    /// <summary>Ngay theo gio may: DD/MM/YYYY (vi), theo ngon ngu (en).</summary>
+    /// <summary>Ngay theo gio may: DD/MM/YYYY (chi tieng Viet, ADR-0021).</summary>
     public static string DateText(long unixSeconds)
     {
         var local = DateTimeOffset.FromUnixTimeSeconds(unixSeconds).ToLocalTime();
-        return Loc.IsEnglish
-            ? local.ToString("MMMM d, yyyy", CultureInfo.GetCultureInfo("en-US"))
-            : local.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        return local.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
     }
 
     // ---- Noi dung NGUYEN VAN muc 7.6 (khong sua tung chu) ----
 
-    public static string ReminderTitle => Loc.T("Gia hạn TsuMIND Pro", "Renew TsuMIND Pro");
+    public static string ReminderTitle => "Gia hạn TsuMIND Pro";
 
-    public static string ReminderBody(int days, string date) => Loc.T(
-        $"Gói TsuMIND Pro của bạn hết hạn sau {days} ngày (ngày {date}). Gia hạn để giữ huy hiệu và giao diện Pro. Nếu không gia hạn, tài khoản sẽ trở về bản miễn phí; mọi tính năng và dữ liệu trên thiết bị vẫn giữ nguyên.",
-        $"Your TsuMIND Pro expires in {days} days (on {date}). Renew to keep the Pro badge and Pro themes. If you don't renew, your account returns to the free version; all features and data on your devices stay intact.");
+    public static string ReminderBody(int days, string date) => $"Gói TsuMIND Pro của bạn hết hạn sau {days} ngày (ngày {date}). Gia hạn để giữ huy hiệu và giao diện Pro. Nếu không gia hạn, tài khoản sẽ trở về bản miễn phí; mọi tính năng và dữ liệu trên thiết bị vẫn giữ nguyên.";
 
-    public static string ExpiredTitle => Loc.T("TsuMIND Pro đã hết hạn", "TsuMIND Pro has expired");
+    public static string ExpiredTitle => "TsuMIND Pro đã hết hạn";
 
-    public static string ExpiredBody => Loc.T(
-        "Tài khoản đã trở về bản miễn phí: huy hiệu và giao diện Pro đã tắt. Mọi tính năng và dữ liệu trên thiết bị vẫn giữ nguyên.",
-        "Your account is back on the free version: the Pro badge and Pro themes are off. All features and data on your devices stay intact.");
+    public static string ExpiredBody => "Tài khoản đã trở về bản miễn phí: huy hiệu và giao diện Pro đã tắt. Mọi tính năng và dữ liệu trên thiết bị vẫn giữ nguyên.";
 
-    public static string RenewButton => Loc.T("Gia hạn", "Renew");
-    public static string LaterButton => Loc.T("Để sau", "Later");
-    public static string CloseButton => Loc.T("Đóng", "Close");
+    public static string RenewButton => "Gia hạn";
+    public static string LaterButton => "Để sau";
+    public static string CloseButton => "Đóng";
 
     // ---- Muc 7.5: dieu khoan dung TRUOC nut/lien ket mua (nguyen van) ----
 
-    public static string Price => Loc.T("490.000 ₫", "490,000 ₫");
+    public static string Price => "490.000 ₫";
 
-    public static string PurchaseTerms => Loc.T(
-        $"TsuMIND Pro {Price} cho 1 năm, KHÔNG tự gia hạn. Gia hạn sớm được cộng thêm 1 năm vào thời hạn còn lại. Hết hạn mà chưa gia hạn, tài khoản trở về bản miễn phí: huy hiệu và giao diện Pro tắt; mọi tính năng và dữ liệu trên thiết bị vẫn giữ nguyên.",
-        $"TsuMIND Pro {Price} for 1 year, does NOT renew automatically. Renewing early adds 1 year to your remaining time. If it expires without renewal, your account returns to the free version: the Pro badge and Pro themes are turned off; all features and data on your devices stay intact.");
+    public static string PurchaseTerms => $"TsuMIND Pro {Price} cho 1 năm, KHÔNG tự gia hạn. Gia hạn sớm được cộng thêm 1 năm vào thời hạn còn lại. Hết hạn mà chưa gia hạn, tài khoản trở về bản miễn phí: huy hiệu và giao diện Pro tắt; mọi tính năng và dữ liệu trên thiết bị vẫn giữ nguyên.";
 
     // ---- Muc 3.7.3: man mua (desktop mo tsumind.com/pro; o xac nhan nam tren trang mua cua tsumind.com) ----
 
     /// <summary>Cau dinh vi nguyen van muc 3.7.3 diem 1 (tsudisk la du an OPEN - repo public).</summary>
-    public static string Positioning => Loc.T(
-        "Ứng dụng TsuMIND miễn phí; dự án gắn nhãn OPEN công khai mã nguồn trên GitHub. TsuMIND Pro không bắt buộc: bạn chọn Pro để ủng hộ tác giả duy trì và phát triển dự án, đổi lại tài khoản nhận thêm các quyền lợi dưới đây.",
-        "TsuMIND apps are free; projects labelled OPEN publish their source code on GitHub. TsuMIND Pro is optional: choose Pro to support the author in maintaining and developing the project, and your account gets the extra benefits below.");
+    public static string Positioning => "Ứng dụng TsuMIND miễn phí; dự án gắn nhãn OPEN công khai mã nguồn trên GitHub. TsuMIND Pro không bắt buộc: bạn chọn Pro để ủng hộ tác giả duy trì và phát triển dự án, đổi lại tài khoản nhận thêm các quyền lợi dưới đây.";
 
     /// <summary>
     /// Quyen loi DANG CHAY THAT trong TsuDisk (muc 3.7.3 diem 2): chi Q1 huy hieu (lenh kich-hoat / cua so Ma kich hoat in huy hieu theo .tsulic).
     /// Q2 giao dien Pro chua lam trong TsuDisk ⇒ MUST NOT hien.
     /// </summary>
-    public static IReadOnlyList<string> ActiveBenefits => [Loc.T("Huy hiệu Pro cạnh tên tài khoản ở mọi ứng dụng và website TsuMIND",
-                                                                 "Pro badge next to your account name in every TsuMIND app and website")];
+    public static IReadOnlyList<string> ActiveBenefits => ["Huy hiệu Pro cạnh tên tài khoản ở mọi ứng dụng và website TsuMIND"];
 
     public const string PaymentPolicyUrl = "https://tsumind.com/chinh-sach-thanh-toan";
     public const string TermsUrl = "https://tsumind.com/terms";
