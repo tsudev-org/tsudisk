@@ -277,7 +277,7 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
       (test). Phần `tsudev.com` (trang chủ hệ, OIDC, bản kê versions) chuyển sang phiếu HD-0007 + Phase NB1.
 - [x] (04/12, ghi ở phiếu LO-0006 mục 7) Danh sách miễn trừ 301 cho phiên điều phối (đường bản đã cài còn gọi host cũ: `disk.tsudev.com/ban-quyen/` trong manifest winget
       cũ, liên kết trợ giúp trong exe) ⇒ ghi phiếu TMD1 mục 5.
-- [ ] B8 + DL1: `%LocalAppData%\tsudev\tsudisk` (`ProContract.cs`) - xử lý CÙNG Phase NB1 (nếu NB1 bỏ lưu phiên Pro thì không cần
+- [x] (05/12/2026, NB1) B8 + DL1: `%LocalAppData%\tsudev\tsudisk` (`ProContract.cs`) - xử lý CÙNG Phase NB1 (nếu NB1 bỏ lưu phiên Pro thì không cần
       chuyển; nếu còn: chép lần chạy đầu sang `tsumind\tsudisk` + test nâng cấp, không xoá chỗ cũ tới TM11).
 - [x] B10 (phần repo, 04/12/2026, phiếu DP-0006): `packaging/package.json` `winget` = `tsumind.TsuDisk` (chưa mã nào được duyệt ⇒ thay
       thẳng, không cầu nối - PACKAGING 2.2/2.3 điểm 5); gợi ý `winget upgrade`, `raise-latest`, CI đổi theo; manifest 26.11.2702
@@ -285,18 +285,32 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 
 **Nghiệm thu**: `curl -sI` hai host cùng mã; không còn URL `tsudev.com` rải rác ngoài một chỗ cấu hình + `TMNC-EXCEPTION`.
 
-## Phase NB1 - Dữ liệu tuyệt đối ở thiết bị (phiếu NB1R, ADR-0008 bộ quy ước) ⚠ cần chủ dự án duyệt ADR
+## Phase NB1 - Dữ liệu tuyệt đối ở thiết bị (phiếu NB1R, ADR-0008 bộ quy ước)
 
-- [ ] Kiểm kê mọi đường mạng (bảng vào phiếu NB1R): `ProHttp`/OIDC đăng nhập + DPoP (INT6), `ProAccount` (`tai-khoan`,
+- [x] (04/12/2026) Kiểm kê mọi đường mạng (bảng ở ADR-0014 mục 1.1, tóm tắt vào phiếu NB1R): `ProHttp`/OIDC đăng nhập + DPoP (INT6), `ProAccount` (`tai-khoan`,
       `dang-nhap`, `xoa-tai-khoan`), kiểm bản kê `versions` (E1), liên kết tài liệu, `mbr2gpt`/aka.ms (chỉ liên kết).
-- [ ] ADR-0014 thay ADR-0007/0012 phần tài khoản: bỏ đăng nhập/tài khoản/DPoP; Pro = mã kích hoạt ngoại tuyến `.tsulic`.
-- [ ] **Cổng phiên bản KHÔNG cần đăng nhập** (chủ dự án chốt 03/12/2026, thay quyết định 26/11): mọi bản đã cài, khi máy có
+- [x] ADR-0014 (Chấp nhận 04/12/2026, chủ dự án ủy quyền) thay ADR-0007/0012 phần tài khoản: bỏ đăng nhập/tài khoản/DPoP; Pro = mã kích hoạt ngoại tuyến `.tsulic`.
+- [x] Mã (nhánh `refactor/nb1-bo-tai-khoan`, ADR-0014 Chấp nhận 04/12/2026 - chủ dự án ủy quyền):
+  - [x] a. Core `Pro/License`: kiểm `.tsulic` (`b64url(payload).b64url(sig).kid`, JSON chuẩn hoá 6 trường, Ed25519 BouncyCastle, khoá bậc
+        nhỏ, S<L), kho tệp `license.tsulic`, bảng khoá ghim RỖNG (👤 chờ `tsu-lic-2026`); test bằng `templates/tsulic/vectors.json` bộ quy ước.
+  - [x] b. Core gỡ OIDC/DPoP/InstallationId/JWKS/EntitlementVerifier/ServerLock(426); `CommandGate` bỏ `isSignedIn`; `VersionGate` bỏ
+        `serverLock`/`FromServer`; `ProContract` còn định danh sản phẩm + kênh + thư mục `tsumind\tsudisk`; `ProRenewal` đọc `.tsulic`;
+        `LegacyAccountCleanup` dọn `%LOCALAPPDATA%\tsudev\tsudisk` (phiên, `*.dpapi`, `installation-id`, `session.lock`).
+  - [x] c. Windows/CLI/GUI: gỡ `DpopKeyStore` (giữ hàm xoá khoá CNG cũ), `ProAdapters` phần tài khoản; CLI `kich-hoat` + lệnh cũ báo một
+        dòng + mã 2; GUI bỏ `AccountWindow`, thêm "Nhập mã kích hoạt" ở Giới thiệu; `GuiGate`/`CliGate` kiểm mọi lúc.
+  - [x] d. GET bản kê gửi `X-Tsu-App` đúng khuôn E1, không header khác (test).
+  - [x] e. `network-egress.json` + cổng 5f; CHANGELOG/PRIVACY/README; test kiến trúc; `revoked_lic` từ bản kê đệm; E2E ca 16 (máy bay) +
+        G12 (Mã kích hoạt); phiếu XD-0005 sang `tsumind`.
+- [x] **Cổng phiên bản KHÔNG cần đăng nhập** (chủ dự án chốt 03/12/2026, thay quyết định 26/11): mọi bản đã cài, khi máy có
       internet, GET bản kê có chữ ký (E1, không gửi định danh/dữ liệu người dùng) lúc mở + chu kỳ của `GuiGate`; có bản mới bắt buộc
       ⇒ modal yêu cầu cập nhật (GUI `UpdateRequiredWindow`, CLI mã thoát 6 trừ `phien-ban`/`tro-giup`/`xuat-du-lieu`). Không có mạng
       hoặc bản kê lỗi/sai chữ ký ⇒ chạy bình thường (dữ liệu ở thiết bị), không khoá. Gỡ điều kiện "đã đăng nhập" trong
       `CommandGate`/`CliGate`/`GuiGate` + test (chưa đăng nhập vẫn kiểm; máy bay = 0 lượt mạng thành công, không khoá).
-- [ ] Thông báo trước + xuất (`xuat-du-lieu` đã có) + xoá tài khoản máy chủ theo Luật 91/2025/QH15 (phối hợp repo `tsumind`).
-- [ ] `network-egress.json` ở gốc + `check-network-egress.sh` đạt; test chế độ máy bay (E2E không mạng); `/privacy` câu chuẩn.
+- [ ] Thông báo trước + xuất (`xuat-du-lieu` đã có) + xoá tài khoản máy chủ theo Luật 91/2025/QH15 - phần repo này xong (bản mới tự dọn
+      trên máy, thông báo một lần); phía máy chủ ⇒ phiếu `tsumind` XD-0005 (MỞ).
+- [x] `network-egress.json` ở gốc + `check-network-egress.sh` đạt; test chế độ máy bay (E2E ca 16); `/privacy` câu chuẩn.
+- [x] (05/12/2026) CI Windows: E2E CLI + GUI xanh; đo proxy: `danh-sach` = 1 kết nối `tsumind.com:443`, không đích khác (phiếu NB1R).
+- [ ] 👤 Gộp PR #121 (hook quyền máy chặn agent tự Approve) ⇒ đóng NB1R.
 
 **Nghiệm thu**: 0 yêu cầu mạng ngoài E1-E5 khi đo proxy; cổng 5f đạt; phiếu NB1R ĐÓNG.
 

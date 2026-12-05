@@ -25,8 +25,8 @@ public sealed record GateDecision(
 }
 
 /// <summary>
-/// Cong phien ban (ADR-0012). Ben goi (CLI/GUI) CHI tao cong khi da dang nhap (quyet dinh chu du an Q1, hang C).
-/// Loi mang/ban ke hong KHONG BAO GIO lam khoa nguoi dung; chi ban ke da qua kiem chu ky hoac <c>426</c> moi khoa.
+/// Cong phien ban (ADR-0012, ADR-0014 muc 2.4): chay cho MOI ban da cai, khong can dang nhap (duong mang E1 duy nhat).
+/// Loi mang/ban ke hong KHONG BAO GIO lam khoa nguoi dung; chi ban ke da qua kiem chu ky moi khoa.
 /// </summary>
 public sealed class VersionGate
 {
@@ -36,18 +36,15 @@ public sealed class VersionGate
     private readonly VersionManifestCache cache;
     private readonly Func<DateTimeOffset> clock;
     private readonly IReadOnlyDictionary<string, ReadOnlyMemory<byte>> keys;
-    private readonly ServerLockStore? serverLock;
 
     /// <param name="keys">Chi test truyen khoa thu; CLI/GUI luon dung <see cref="VersionKeys.Production"/>.</param>
-    /// <param name="serverLock">Dau <c>426</c> (ADR-0012 muc 8): con han cho dung ban dang chay ⇒ khoa, khong goi mang.</param>
     public VersionGate(IVersionSource source, VersionManifestCache cache, Func<DateTimeOffset> clock,
-        IReadOnlyDictionary<string, ReadOnlyMemory<byte>>? keys = null, ServerLockStore? serverLock = null)
+        IReadOnlyDictionary<string, ReadOnlyMemory<byte>>? keys = null)
     {
         this.source = source;
         this.cache = cache;
         this.clock = clock;
         this.keys = keys ?? VersionKeys.Production;
-        this.serverLock = serverLock;
     }
 
     public async Task<GateDecision> CheckAsync(string product, string channel, string currentVersion, CancellationToken cancel)
@@ -56,8 +53,6 @@ public sealed class VersionGate
             return new GateDecision(GateStatus.NotApplicable, null, null, null, null, false);
 
         var now = clock();
-        if (serverLock?.Load(current, now) is { } locked)
-            return locked;
 
         var cached = cache.Load() is { } doc
             ? VersionManifestVerifier.Verify(doc.Manifest, doc.Signature, now, null, keys)
@@ -100,14 +95,6 @@ public sealed class VersionGate
         if (manifest.Find(product, channel) is { } r && r.Latest > current)
             return new GateDecision(GateStatus.UpdateRequired, current, r.Latest, r.Url, problem, fromCache);
         return new GateDecision(GateStatus.Ok, current, null, null, problem, fromCache);
-    }
-
-    /// <summary>May chu tra <c>426 update_required</c> (APP_INTEGRITY 2.2) ⇒ khoa, du ban ke noi gi.</summary>
-    public static GateDecision FromServer(Pro.UpdateRequiredResponse response, string currentVersion)
-    {
-        ArgumentNullException.ThrowIfNull(response);
-        return new GateDecision(GateStatus.UpdateRequired, AppVersion.TryParse(currentVersion),
-            AppVersion.TryParse(response.Latest), response.Url, null, false);
     }
 
     private void TrySave(VersionDocument doc)

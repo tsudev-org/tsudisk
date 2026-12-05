@@ -355,6 +355,25 @@ try {
     $r = Invoke-TsuDisk @('xuat-du-lieu')
     Assert-True ($r.Code -eq 2) 'thieu thu muc dich -> sai cu phap (exit 2)'
 
+    Write-Host "`n=== Ca 16: che do may bay - khong mang van chay du, lenh tai khoan da go (ADR-0014) ==="
+    # Proxy chet (cong 9 discard) chan moi luot HTTPS cua tien trinh: cong phien ban that bai ⇒ lenh van chay, ma 0.
+    $savedProxy = $env:HTTPS_PROXY
+    try {
+        $env:HTTPS_PROXY = 'http://127.0.0.1:9'
+        $r = Invoke-TsuDisk @('danh-sach', '--chi-o-ao', '--json')
+        Assert-True ($r.Code -eq 0) 'khong mang: danh-sach van chay (exit 0, khong khoa)'
+        $r = Invoke-TsuDisk @('phan-tich', $L2, '--chi-o-ao')
+        Assert-True ($r.Code -eq 0) 'khong mang: phan-tich van chay'
+    }
+    finally { $env:HTTPS_PROXY = $savedProxy }
+    foreach ($old in @('dang-nhap', 'tai-khoan', 'login')) {
+        $r = Invoke-TsuDisk @($old)
+        Assert-True ($r.Code -eq 2 -and $r.Output -match 'kich-hoat') "$old da go: bao mot dong + exit 2"
+    }
+    $r = Invoke-TsuDisk @('kich-hoat', 'khong-phai-ma.rac.tsu-lic-2026')
+    Assert-True ($r.Code -eq 1) 'kich-hoat ma rac: tu choi (exit 1)'
+    Assert-True (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'tsumind\tsudisk\license.tsulic'))) 'ma rac KHONG tao tep giay phep'
+
     Write-Host "`n=== Ca 7: doc nhat ky ==="
     $first = (Get-ChildItem $Logs -Recurse -Filter journal.json | Sort-Object FullName | Select-Object -First 1).FullName
     $r = Invoke-TsuDisk @('nhat-ky', $first)

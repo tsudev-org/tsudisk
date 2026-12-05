@@ -1,3 +1,4 @@
+using TsuDisk.Core.Pro.License;
 using System.Globalization;
 
 namespace TsuDisk.Core.Pro;
@@ -47,7 +48,7 @@ public static class ProRenewal
     public static readonly TimeSpan Window = TimeSpan.FromDays(7);
     public static readonly TimeSpan ResumeGap = TimeSpan.FromMinutes(30);
 
-    public static ProRenewalDecision Decide(Entitlement? entitlement, long? seenProUntil, long? notifiedUntil,
+    public static ProRenewalDecision Decide(TsuLicense? entitlement, long? seenProUntil, long? notifiedUntil,
                                             DateTimeOffset now, bool interactive, TimeSpan? resumedAfter = null)
     {
         if (!interactive) return None(ProRenewalReason.NonInteractive);
@@ -112,7 +113,7 @@ public static class ProRenewal
         "TsuMIND apps are free; projects labelled OPEN publish their source code on GitHub. TsuMIND Pro is optional: choose Pro to support the author in maintaining and developing the project, and your account gets the extra benefits below.");
 
     /// <summary>
-    /// Quyen loi DANG CHAY THAT trong TsuDisk (muc 3.7.3 diem 2): chi Q1 huy hieu (lenh tai-khoan in huy hieu theo JWS).
+    /// Quyen loi DANG CHAY THAT trong TsuDisk (muc 3.7.3 diem 2): chi Q1 huy hieu (lenh kich-hoat / cua so Ma kich hoat in huy hieu theo .tsulic).
     /// Q2 giao dien Pro chua lam trong TsuDisk ⇒ MUST NOT hien.
     /// </summary>
     public static IReadOnlyList<string> ActiveBenefits => [Loc.T("Huy hiệu Pro cạnh tên tài khoản ở mọi ứng dụng và website TsuMIND",
@@ -131,7 +132,7 @@ public enum ProRenewalChoice { NotShown, Renew, Later }
 /// thay Pro con han, va <see cref="ProRenewal.NotifiedUntilKey"/> TRUOC khi cho phim (tat ngang = da bao).
 /// </summary>
 public sealed class ProRenewalPrompt(
-    IEntitlementSource entitlements,
+    ILicenseSource entitlements,
     LocalStateStore state,
     string clientId,
     TextWriter output,

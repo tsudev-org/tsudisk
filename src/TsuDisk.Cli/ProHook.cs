@@ -1,47 +1,49 @@
 using System.Globalization;
 using System.Runtime.Versioning;
 using TsuDisk.Core.Pro;
+using TsuDisk.Core.Pro.License;
 using TsuDisk.Windows;
 
 namespace TsuDisk.Cli;
 
 /// <summary>
-/// Tai khoan TsuMIND va quyen loi Pro trong CLI (ADR-0007; cai dat lay tu tsuswico ADR-0002). Ban mien phi KHONG can
-/// dang nhap va du moi tinh nang; chua dang nhap thi khong co luot goi mang nao, khong tep nao duoc tao (hang C).
+/// TsuMIND Pro trong CLI (ADR-0007 muc 1-3, ADR-0014 muc 2.5): ma kich hoat ngoai tuyen <c>.tsulic</c>, KHONG tai khoan, KHONG mang.
+/// Ban mien phi du moi tinh nang. Moi su co doc tep bi nuot: Pro KHONG BAO GIO lam hong lenh dia.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static class ProHook
 {
+    /// <summary>In mot lan khi ban moi don dau vet tai khoan cu (ADR-0014 muc 2.6).</summary>
+    public const string LegacyNotice =
+        "Tài khoản TsuMIND không còn dùng trong TsuDisk: đã xóa phiên đăng nhập cũ trên máy này. Dữ liệu chỉ ở máy bạn - xem https://disk.tsumind.com/quyen-rieng-tu/";
+
+    private static TsuLicenseVerifier Verifier() => new(ProContract.ClientId, LicenseKeys.Production);
+
+    private static LicenseStore Store() => new(ProContract.DefaultStateDirectory());
+
+    /// <summary><c>revoked_lic</c> tu ban ke da dem (khong mang).</summary>
+    private static IReadOnlySet<string> Revoked() => RevokedLicenses.FromCache(VersionGateFactory.VersionsDirectory, DateTimeOffset.UtcNow);
+
     /// <summary>Lenh in ket qua cho may doc hoac chay tu dong thi khong hien nhac Pro.</summary>
     public static bool IsInteractive(CliArgs cli) =>
         !cli.Has("json") && !cli.Has("dong-y") && !cli.Has("xac-nhan")
         && !Console.IsInputRedirected && !Console.IsOutputRedirected
-        && cli.Command is not ("phien-ban" or "tro-giup" or "dang-nhap" or "dang-xuat" or "tai-khoan" or "xoa-tai-khoan");
-
-    internal static HttpClient NewHttpClient(TimeSpan timeout) => ProAccountFactory.NewHttpClient(timeout, Commands.ToolVersion);
-
-    internal static ProAccount CreateAccount(HttpClient http) => ProAccountFactory.Create(http, Commands.ToolVersion,
-        r => CliGate.ServerLock.TrySave(r, Commands.ToolVersion, DateTimeOffset.UtcNow));
+        && cli.Command is not ("phien-ban" or "tro-giup" or "kich-hoat");
 
     /// <summary>
-    /// Nhac gia han / bao het ky (PRODUCT_POLICY 7.6 - chi nguoi da mua Pro, ngoai le co chu dich cua muc 3.8) o dau
-    /// lenh tuong tac. CHI IN, khong cho phim, khong doi ma thoat. Thong bao "nhieu thiet bi" (7.3) da BO tu bo quy uoc
-    /// v7.0.0; chua dang nhap thi khong in gi (AUTH 14.4: khong nhac dang nhap). Moi su co (mang, tep, DPAPI) bi nuot: Pro KHONG BAO GIO lam hong lenh dia.
+    /// Nhac gia han / bao het ky (PRODUCT_POLICY 7.6 - chi nguoi co giay phep Pro tren may nay) o dau lenh tuong tac. CHI IN, khong cho
+    /// phim, khong doi ma thoat. Khong co <c>.tsulic</c> ⇒ khong in, khong tao tep.
     /// </summary>
     public static void Run(CliArgs cli)
     {
         if (!IsInteractive(cli)) return;
         try
         {
-            using var http = NewHttpClient(TimeSpan.FromSeconds(5));
-            var account = CreateAccount(http);
-            if (!account.IsSignedIn) return;   // hang C: khong mang, khong tep
-            var source = account.ForRunAsync(interactive: true, CancellationToken.None).GetAwaiter().GetResult();
-            var dir = ProContract.DefaultStateDirectory();
-            var now = DateTimeOffset.UtcNow;
-            var state = new LocalStateStore(dir);
-            state.RemoveLegacyKeys();
-            new ProRenewalPrompt(source, state, ProContract.ClientId, Console.Out, readLine: null, _ => { }).Run(now, true);
+            var store = Store();
+            if (store.Read() is null) return;
+            var source = new StoredLicenseSource(store, Verifier(), Revoked());
+            var state = new LocalStateStore(ProContract.DefaultStateDirectory());
+            new ProRenewalPrompt(source, state, ProContract.ClientId, Console.Out, readLine: null, _ => { }).Run(DateTimeOffset.UtcNow, true);
         }
 #pragma warning disable CA1031 // thong bao Pro la phu - khong bao gio chan lenh dia
         catch (Exception)
@@ -50,171 +52,84 @@ internal static class ProHook
         }
     }
 
-    /// <summary><c>tsudisk dang-nhap | dang-xuat | tai-khoan | xoa-tai-khoan</c>.</summary>
-    public static int AccountCommand(CliArgs cli)
-    {
-        if (cli.Command == "xoa-tai-khoan")
-            return DeleteAccount();
-        using var cancel = new CancellationTokenSource();
-        Console.CancelKeyPress += (_, e) =>
-        {
-            if (cancel.IsCancellationRequested) return;
-            e.Cancel = true;
-            cancel.Cancel();
-        };
-        using var http = NewHttpClient(TimeSpan.FromSeconds(20));
-        var account = CreateAccount(http);
-        try
-        {
-            return cli.Command switch
-            {
-                "dang-nhap" => Login(account, cancel.Token),
-                "dang-xuat" => Logout(account, cancel.Token),
-                _ => Status(account, cancel.Token),
-            };
-        }
-        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
-        {
-            Console.Error.WriteLine("\nĐã hủy theo yêu cầu.");
-            return ExitCodes.Failed;
-        }
-    }
-
-    private static int Login(ProAccount account, CancellationToken cancel)
-    {
-        Console.WriteLine("Đăng nhập tài khoản TsuMIND (tsumind.com) bằng trình duyệt của máy...");
-        var outcome = account.LoginAsync(
-            SystemBrowser.Open,
-            url =>
-            {
-                Console.WriteLine("Nếu trình duyệt không tự mở, hãy dán liên kết này vào trình duyệt:");
-                Console.WriteLine("  " + url.AbsoluteUri);
-                Console.WriteLine("Đang chờ đăng nhập (tối đa 5 phút, Ctrl+C để hủy)...");
-            },
-            ProAccount.LoginTimeout, cancel).GetAwaiter().GetResult();
-
-        if (!outcome.IsSuccess)
-        {
-            Console.Error.WriteLine(LoginFailureText(outcome));
-            return ExitCodes.Failed;
-        }
-        Console.WriteLine("\nĐã đăng nhập.");
-        PrintAccount(outcome.Account, outcome.Entitlement, RefreshStatus.Updated);
-        return ExitCodes.Ok;
-    }
-
-    private static string LoginFailureText(LoginOutcome o) => o.Status switch
-    {
-        LoginStatus.Timeout => "Hết 5 phút mà chưa đăng nhập xong. Chạy lại: tsudisk dang-nhap",
-        LoginStatus.Denied => $"tsumind.com không cho đăng nhập ({o.Detail}). Bạn đã bấm Từ chối?",
-        LoginStatus.StateMismatch => "Phản hồi đăng nhập không khớp phiên này - đã bỏ qua để an toàn. Chạy lại: tsudisk dang-nhap",
-        LoginStatus.WrongIssuer => "Phản hồi đăng nhập không đến từ tsumind.com - đã bỏ qua.",
-        LoginStatus.TokenRejected => $"tsumind.com từ chối mã đăng nhập ({o.Detail}). Chạy lại: tsudisk dang-nhap",
-        LoginStatus.IdTokenInvalid => $"Danh tính trả về không kiểm được chữ ký ({o.Detail}) - không lưu gì.",
-        LoginStatus.NoRefreshToken => "tsumind.com không cấp quyền giữ đăng nhập (offline_access) - không lưu gì.",
-        LoginStatus.Offline => $"Không kết nối được tsumind.com ({o.Detail}). Kiểm tra mạng rồi chạy lại.",
-        LoginStatus.NoLoopback => $"Không mở được cổng nhận phản hồi trên 127.0.0.1 lẫn [::1] ({o.Detail}).",
-        _ => o.Status.ToString(),
-    };
-
-    private static int Logout(ProAccount account, CancellationToken cancel)
-    {
-        var wasSignedIn = account.IsSignedIn;
-        var revoked = account.LogoutAsync(cancel).GetAwaiter().GetResult();
-        if (!wasSignedIn)
-        {
-            Console.WriteLine("Chưa đăng nhập - không có gì để đăng xuất. Đã dọn dữ liệu tài khoản cũ (nếu có) trên máy này.");
-            return ExitCodes.Ok;
-        }
-        Console.WriteLine("Đã đăng xuất và xóa dữ liệu tài khoản trên máy này: " + ProContract.DefaultStateDirectory());
-        if (revoked != true)
-            Console.WriteLine("Không báo được cho tsumind.com (mạng?). Phiên trên máy chủ tự hết hạn; có thể đăng xuất từ xa ở tsumind.com > Thiết bị và phiên.");
-        Console.WriteLine("Nhật ký và bản sao lưu của TsuDisk KHÔNG bị xóa.");
-        return ExitCodes.Ok;
-    }
-
-    private static int Status(ProAccount account, CancellationToken cancel)
-    {
-        if (!account.IsSignedIn)
-        {
-            Console.WriteLine("Tài khoản TsuMIND: Chưa đăng nhập");
-            Console.WriteLine("Bản miễn phí dùng đủ mọi chức năng, không gửi dữ liệu nào lên mạng. Đăng nhập (không bắt buộc): tsudisk dang-nhap");
-            Console.WriteLine("Vì sao nên đăng nhập? " + WhySignInUrl);
-            return ExitCodes.Ok;
-        }
-        var r = account.RefreshAsync(cancel).GetAwaiter().GetResult();
-        if (r.Status == RefreshStatus.SessionExpired)
-        {
-            Console.WriteLine("Tài khoản TsuMIND: Phiên đã hết hạn - Đăng nhập lại: tsudisk dang-nhap");
-            return ExitCodes.Ok;
-        }
-        PrintAccount(account.Account, r.Entitlement, r.Status);
-        Console.WriteLine("Trang tài khoản (tsumind.com): " + ProContract.AccountPageUrl);
-        Console.WriteLine("Xóa tài khoản: tsudisk xoa-tai-khoan");
-        return ExitCodes.Ok;
-    }
-
     /// <summary>
-    /// AUTH_AND_ACCOUNT v5.0.0 muc 2.1 "Xoa tai khoan": mo DUNG trang xoa cua cong bang trinh duyet he thong. Xac thuc
-    /// lai, an han 30 ngay, xuat du lieu deu nam o cong; CLI khong hoi gi, khong goi API xoa, khong xoa tep tren may.
+    /// <c>tsudisk kich-hoat</c> (xem) | <c>kich-hoat &lt;tep .tsulic | ma&gt;</c> (nhap) | <c>kich-hoat --go</c> (go). Kiem ngoai tuyen,
+    /// chi luu ma DA qua kiem chu ky.
     /// </summary>
-    private static int DeleteAccount()
+    public static int Activate(CliArgs cli)
     {
-        Console.WriteLine("Xóa tài khoản TsuMIND diễn ra trên tsumind.com (đăng nhập lại để xác nhận, có 30 ngày để hủy).");
-        Console.WriteLine(SystemBrowser.Open(new Uri(ProContract.DeleteAccountUrl))
-            ? "Đã mở trang xóa tài khoản trong trình duyệt:"
-            : "Không tự mở được trình duyệt - hãy dán liên kết này vào trình duyệt:");
-        Console.WriteLine("  " + ProContract.DeleteAccountUrl);
-        Console.WriteLine("Dữ liệu tài khoản trên máy này xóa bằng: tsudisk dang-xuat");
+        var store = Store();
+        if (cli.Has("go"))
+        {
+            Console.WriteLine(store.Remove() ? "Đã gỡ mã kích hoạt khỏi máy này." : "Máy này chưa có mã kích hoạt.");
+            return ExitCodes.Ok;
+        }
+        var verifier = Verifier();
+        if (cli.Positionals.Count == 0)
+        {
+            PrintStatus(store.Current(verifier, Revoked()));
+            return ExitCodes.Ok;
+        }
+        if (cli.Positionals.Count != 1)
+            throw new UsageException("Cần đúng một tệp .tsulic hoặc một mã, ví dụ: tsudisk kich-hoat D:\\tsudisk.tsulic");
+
+        var input = cli.Positionals[0];
+        string text;
+        if (File.Exists(input))
+        {
+            if (new FileInfo(input).Length > TsuLicenseVerifier.MaxLength)
+            {
+                Console.Error.WriteLine("Tệp quá lớn - không phải mã kích hoạt TsuMIND.");
+                return ExitCodes.Failed;
+            }
+            text = File.ReadAllText(input);
+        }
+        else
+        {
+            text = input;
+        }
+
+        var result = store.Import(text, verifier, Revoked());
+        if (!result.IsValid)
+        {
+            Console.Error.WriteLine(ErrorText(result.Error));
+            return ExitCodes.Failed;
+        }
+        Console.WriteLine("Đã nhập mã kích hoạt.");
+        PrintStatus(result.License);
         return ExitCodes.Ok;
     }
 
-    /// <summary>AUTH_AND_ACCOUNT 14.4.2 diem 1: giai thich vi sao nen dang nhap tai cho nguoi dung tu tim toi.</summary>
-    internal const string WhySignInUrl = "https://tsumind.com/privacy#dang-nhap";
-
-    private static string Date(DateTimeOffset d) => d.ToLocalTime().ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
-    private static string DateTime(DateTimeOffset d) => d.ToLocalTime().ToString("HH:mm dd/MM/yyyy", CultureInfo.InvariantCulture);
-
-    private static void PrintAccount(AccountInfo? info, Entitlement? ent, RefreshStatus status)
+    private static void PrintStatus(TsuLicense? lic)
     {
-        if (info is not null)
-            Console.WriteLine($"Tài khoản TsuMIND: {info.Subject}   (đăng nhập lúc {DateTime(info.SignedInAt)})");
-        if (status is RefreshStatus.Offline or RefreshStatus.Busy or RefreshStatus.Rejected)
-            Console.WriteLine("Không lấy được quyền lợi mới - đang dùng bản lưu trên máy (nếu còn hạn).");
-        if (ent is null)
+        if (lic is null)
         {
-            Console.WriteLine("Gói: Miễn phí (chưa có thông tin quyền lợi hợp lệ)");
+            Console.WriteLine("Gói: Miễn phí - TsuDisk dùng đủ mọi chức năng, không cần tài khoản.");
+            Console.WriteLine("Ủng hộ tác giả bằng TsuMIND Pro (không bắt buộc): " + ProContract.ProUrl(ProContract.ClientId));
+            Console.WriteLine("Đã có mã kích hoạt: tsudisk kich-hoat <tệp .tsulic>");
             return;
         }
-        var isPro = ent.IsProAt(DateTimeOffset.UtcNow);
-        Console.WriteLine(isPro
-            ? "Gói: TsuMIND Pro - còn hạn đến " + Date(DateTimeOffset.FromUnixTimeSeconds(ent.ProUntil))
-            : "Gói: Miễn phí");
-        if (BadgeLabel(ent.Badge) is { } badge) Console.WriteLine("Huy hiệu: " + badge);
-        Console.WriteLine("Thiết bị dùng tài khoản trong 30 ngày: " + ent.Devices30d.ToString(CultureInfo.InvariantCulture));
-        Console.WriteLine("Thông tin quyền lợi lưu trên máy đến: " + DateTime(ent.ExpiresAt));
-        // Co Jkt = may chu da gan quyen loi voi khoa thiet bi (ProAccount bo JWS gan khoa khac).
-        Console.WriteLine("Gắn với khóa thiết bị của máy này: " + (ent.Jkt is null ? "không" : "có"));
-        if (!isPro)
-        {
-            // PRODUCT_POLICY 3.7.3: cau dinh vi -> quyen loi dang chay that -> dieu khoan 7.5 + chinh sach thanh toan ->
-            // lien ket mua (o xac nhan khong chon san nam tren trang mua cua tsumind.com - chi tsumind.com nhan tien).
-            Console.WriteLine();
-            Console.WriteLine(ProRenewal.Positioning);
-            foreach (var b in ProRenewal.ActiveBenefits) Console.WriteLine("  - " + b);
-            Console.WriteLine(ProRenewal.PurchaseTerms);
-            Console.WriteLine("Chính sách thanh toán, hoàn tiền và khiếu nại: " + ProRenewal.PaymentPolicyUrl);
-            Console.WriteLine("Điều khoản: " + ProRenewal.TermsUrl);
-            Console.WriteLine("Ủng hộ tác giả bằng TsuMIND Pro (không bắt buộc): " + ProContract.ProUrl(ProContract.ClientId));
-        }
+        var now = DateTimeOffset.UtcNow;
+        if (lic.IsProAt(now))
+            Console.WriteLine("Gói: TsuMIND Pro - còn hạn đến " + Date(lic.ProUntil));
+        else if (lic.Kind == TsuLicenseKind.Pro)
+            Console.WriteLine("Gói: TsuMIND Pro đã hết hạn ngày " + Date(lic.ProUntil) + " - TsuDisk vẫn dùng đủ mọi chức năng.");
+        else
+            Console.WriteLine("Gói: Miễn phí");
+        Console.WriteLine("Huy hiệu: " + (lic.Kind == TsuLicenseKind.Donor ? "[Ủng hộ]" : lic.IsProAt(now) ? "[Pro]" : "không"));
+        Console.WriteLine("Mã kích hoạt chỉ kiểm trên máy này, không gửi đi đâu. Gỡ: tsudisk kich-hoat --go");
     }
 
-    /// <summary>Nhan chu theo <c>badge</c> cua JWS (PRODUCT_POLICY 4.1); khong tu ve huy hieu.</summary>
-    private static string? BadgeLabel(string badge) => badge switch
+    private static string ErrorText(TsuLicenseError? e) => e switch
     {
-        "pro" => "[Pro]",
-        "donor" => "[Ủng hộ]",
-        "both" => "[Pro] [Ủng hộ]",
-        _ => null,
+        TsuLicenseError.UnknownKey => "Mã kích hoạt được ký bằng khóa mà bản TsuDisk này chưa biết. Hãy cập nhật TsuDisk rồi thử lại.",
+        TsuLicenseError.BadSignature => "Mã kích hoạt không đúng chữ ký (bị sửa hoặc chép thiếu).",
+        TsuLicenseError.WrongProduct => "Mã kích hoạt này dành cho sản phẩm TsuMIND khác.",
+        TsuLicenseError.Revoked => "Mã kích hoạt này đã bị thu hồi.",
+        TsuLicenseError.UnsupportedVersion => "Mã kích hoạt dùng định dạng mới hơn bản TsuDisk này. Hãy cập nhật TsuDisk.",
+        _ => "Đây không phải mã kích hoạt TsuMIND hợp lệ.",
     };
+
+    private static string Date(long unix)
+        => DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime().ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 }

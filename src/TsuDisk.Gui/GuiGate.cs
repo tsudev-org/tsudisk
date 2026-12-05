@@ -1,6 +1,4 @@
 using System.ComponentModel;
-using System.IO;
-using System.Net.Http;
 using System.Windows;
 using System.Windows.Threading;
 using TsuDisk.Core.Integrity;
@@ -13,9 +11,9 @@ namespace TsuDisk.Gui;
 /// Cong phien ban cua GUI (ADR-0012 muc 7 + 10). Quyet dinh nam o Core (<see cref="VersionGate"/>,
 /// <see cref="GuiGateSchedule"/> - co test); lop nay chi noi su kien cua so, bo dem gio va modal.
 ///
-/// - CHUA dang nhap (khong co tep phien cua <c>tsudisk dang-nhap</c>) ⇒ khong mang, khong tep (hang C, Q1).
-/// - Da dang nhap ⇒ GET ban ke (HttpClient khong theo chuyen huong, 5 giay) + doc dau <c>426</c> do CLI ghi.
-/// - Moi loi (mang, tep, DPAPI) bi nuot: cong KHONG BAO GIO lam hong GUI; chi ban ke da ky hoac 426 moi khoa.
+/// - MOI ban da cai deu kiem, khong can dang nhap (ADR-0014 muc 2.4): GET ban ke (E1, <see cref="VersionGateFactory"/> - khong theo
+///   chuyen huong, 5 giay, chi <c>X-Tsu-App</c>).
+/// - Moi loi (mang, tep) bi nuot: cong KHONG BAO GIO lam hong GUI; chi ban ke da ky moi khoa.
 /// - KHONG co co hay bien moi truong nao bo qua cong.
 /// </summary>
 internal sealed class GuiGate
@@ -62,15 +60,9 @@ internal sealed class GuiGate
         GateDecision? decision = null;
         try
         {
-            if (IsSignedIn())
-            {
-                using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = VersionGate.FetchTimeout };
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("TsuDisk/" + App.Version);
-                var directory = Path.Combine(ProContract.DefaultStateDirectory(), "versions");
-                var gate = new VersionGate(new HttpVersionSource(http), new VersionManifestCache(directory),
-                    () => DateTimeOffset.UtcNow, serverLock: new ServerLockStore(directory));
-                decision = await gate.CheckAsync(VersionKeys.Product, _channel, App.Version, CancellationToken.None).ConfigureAwait(true);
-            }
+            using var http = VersionGateFactory.NewHttpClient(VersionGate.FetchTimeout);
+            var gate = VersionGateFactory.Create(http, App.Version, _channel);
+            decision = await gate.CheckAsync(VersionKeys.Product, _channel, App.Version, CancellationToken.None).ConfigureAwait(true);
         }
 #pragma warning disable CA1031 // cong la phu: moi su co ⇒ khong khoa, GUI chay tiep
         catch (Exception)
@@ -79,21 +71,6 @@ internal sealed class GuiGate
             decision = null;
         }
         Present(_schedule.EndCheck(decision, _model.IsBusy));
-    }
-
-    /// <summary>Tep phien ton tai = da dang nhap (chi kiem tep, khong giai ma, khong tao gi).</summary>
-    private static bool IsSignedIn()
-    {
-        try
-        {
-            return new ProAccountStore(ProContract.DefaultStateDirectory(), new DpapiTokenProtector()).HasSession;
-        }
-#pragma warning disable CA1031
-        catch (Exception)
-#pragma warning restore CA1031
-        {
-            return false;
-        }
     }
 
     private void Present(GateDecision? decision)

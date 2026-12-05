@@ -3,22 +3,27 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **NB1** (⚠ cần chủ dự án duyệt ADR-0014; gộp TM7b B8) -> WR1. WEB1 xong phần repo; winget-pkgs gộp ⇒ đổi `WINGET_DA_DUYET = true` ở `website/goi-cai.mjs`. TM7b B10 xong phần repo (PR phiên 26).
+> **Phiên kế tiếp**: 👤 chủ dự án Approve + gộp PR #121 (NB1, CI xanh, đo proxy đạt; hook quyền máy chặn agent Approve bằng `nguyentrangtinhsu` 05/12 - không lách) rồi đóng PR #120 (đã nằm trong #121). Gộp xong ⇒ phiếu NB1R HOÀN THÀNH, sang WR1. 👤 khoá công khai `tsu-lic-2026`.
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] 👤 [OWNER] Cấp khoá CÔNG KHAI Ed25519 `tsu-lic-2026` cho `.tsulic` (ADR-0014 mục 2.5) - chưa có thì `kich-hoat` từ chối mọi mã
+      (fail-closed, TsuDisk vẫn đủ tính năng). Ghim vào `src/TsuDisk.Core/Pro/License/LicenseKeys.cs`. Cấp `.tsulic` cho người đã mua Pro.
+- [ ] Phiếu `tsumind` XD-0005 (MỞ, 05/12): máy chủ ngừng client OIDC `tsudisk`, thông báo + xoá dữ liệu tài khoản (không có phiên repo
+      `tsumind` đang chạy để nhắn - phiếu là nguồn sự thật).
+- [ ] HD-0019 (bộ quy ước, chủ dự án chốt phương án A 04/12/2026): URL website tiếng Anh thuật ngữ ngành (`/download/`, `/docs/`,
+      `/changelog/`, `/privacy/`, `/terms/`, `/security/`, `/license/`) + bảng thuật ngữ giao diện. Chờ phiếu con khi bộ quy ước phát hành
+      ⇒ PR riêng: đảo các 301 của WEB1, sửa liên kết trong exe/README/ADR-0014 (`/quyen-rieng-tu` → `/privacy/`). KHÔNG làm trước phiếu con.
 - [ ] HD-0018 (ADR-0021, chỉ tiếng Việt) - PR riêng `refactor(i18n)`, phát hành cùng bản kế: đồng bộ bộ quy ước 13.37.0; GUI gỡ chuỗi EN +
       mục chọn Ngôn ngữ, máy `en` ⇒ vẫn tiếng Việt (sửa test khởi động, ảnh chụp chỉ vi); `packaging/package.json` + manifest winget/Scoop
       mặc định `vi-VN`; README/ghi chú phát hành chỉ tiếng Việt. Website đã xong trong WEB1. Từ nay chuỗi mới KHÔNG dịch EN.
 - [ ] 👤 [OWNER] HD-0017 (bộ quy ước, xếp sau HD-0015/0016): khi phiên bộ quy ước gộp mẫu quyền mới, chạy MỘT dòng
       `! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (attribution rỗng + hook chặn dấu
       vết AI + deny bổ sung). Agent không tự sửa `settings.json` (SECURITY_BASELINE 12.9, HD-0002).
-- [ ] 👤 PR #119 (WEB1): CI xanh hết, không tệp nhạy cảm; lệnh Approve bằng `nguyentrangtinhsu` bị từ chối quyền ⇒ chủ dự án duyệt + gộp,
-      rồi deploy website (`website/scripts/deploy.sh --kiem` trước).
-- [ ] Deploy website bản TsuMIND (`website/scripts/deploy.sh --kiem` trước); đo lại SSL Labs + Observatory cho `disk.tsumind.com` rồi đổi
-      `docs/security/trust.json`.
-- [ ] HD-0007 còn lại: B8 (làm cùng NB1); 👤 G8 phiếu DP-0006: chạy `! bash packaging/tools/winget-g8.sh` (nộp 1 PR `tsumind.TsuDisk`, đóng 8 PR mã cũ); dòng bản quyền LICENSE/NOTICE còn `tsudev` (👤 tệp bản quyền, mục 21.2 cho giữ).
+- [ ] Đo lại SSL Labs + Observatory cho `disk.tsumind.com` rồi đổi `docs/security/trust.json` (website đã deploy 04/12, thẻ
+      `deploy-2026.12.04.2`).
+- [ ] HD-0007 còn lại: B8 (làm cùng NB1);  dòng bản quyền LICENSE/NOTICE còn `tsudev` (👤 tệp bản quyền, mục 21.2 cho giữ).
 - [ ] 12 phiếu MỞ 03-04/12 chưa xử lý (đã commit vào `logs/handover/`): DP-0005/DP-0006
       (khoá ký, gói winget/Scoop tsumind - TM7b B10), DP-0003 (cập nhật một chạm), DP-0001 (sổ định danh), HD3/KN9R/XD1 (tự duyệt/gộp,
       PR tài khoản `cam`), HH1/HD4R/HD9R (kế hoạch huy hiệu), KN5R (một target x64), FM1 (phông Chivo Mono).
@@ -27,20 +32,17 @@
 
 - [ ] Sau khi phiên điều phối áp ruleset ADR-0011 (1 người duyệt): PR của agent cần `nguyentrangtinhsu` Approve theo ADR-0005 trước khi gộp;
       kiểm lại `gh-ra-quet.sh --cong` + cảnh báo #7/#11 tự đóng.
-- [ ] winget-pkgs#489979 (26.11.2601) chờ moderator. (PAT winget cũ đã xoá - sự cố 26/11 ĐÓNG.)
 - [ ] Bản phát hành kế tiếp mang `quet-rac` + cửa sổ Tài khoản + `xoa-tai-khoan` (CHANGELOG "Chưa phát hành") - phát hành SAU Phase
       NB1 (bỏ tài khoản, cổng phiên bản không cần đăng nhập) để không phát hành rồi lại gỡ.
 - [ ] 👤 Token CI Cloudflare cho Phase TK1-0 (Workers Scripts + Routes:Edit, Environment `production` chỉ `main`, hạn <= 30 ngày).
-- [ ] winget-pkgs#490479 (26.11.2701) chờ moderator; 26.11.2702: winget-pkgs#490487.
+- [ ] winget-pkgs#497063 (`tsumind.TsuDisk` 26.11.2702, PR DUY NHẤT; CLA pass) chờ moderator ⇒ gộp thì đổi `WINGET_DA_DUYET = true` ở
+      `website/goi-cai.mjs` + deploy website.
 - [ ] Phase TM7b, NB1 (⚠ chủ dự án duyệt ADR-0014), WR1, WEB1, TK1-0 (👤 token CI) - `docs/PLAN.md`.
 - [ ] 👤 GitHub Scorecard + 77 nhánh cũ trên remote (DD2, lệnh xoá bị chặn quyền).
 - [ ] E2E GUI ca G6 (tạo exFAT trên ổ ảo) chập chờn: lần 1 ở #81; **lần 2 ở #99** (PR chỉ sửa tài liệu, run 45967653422,
       27/11 08:48 UTC): "Het 240s cho: nhat ky tao phan vung ket thuc" sau "go so dia 2 -> nut xac nhan bat". Run lỗi KHÔNG
       có artifact nhật ký ⇒ việc tiếp: `ci.yml` tải `--thu-muc-nhat-ky` + ảnh màn hình lên artifact khi E2E GUI đỏ
       (`if: failure()`), rồi điều tra (Format-Volume exFAT treo? hộp thoại?). AKB ISS-G6.
-- [ ] winget-pkgs #486490 (26.11.2202), #487170 (26.11.2301), #487205 (26.11.2302): chờ moderator; #487246 (26.11.2303),
-      #487347 (26.11.2401): URL-Validation-Error 503 LicenseUrl github.com - cần tác giả (`nguyentrangtinhsu`) bình luận
-      xin chạy lại; bản sau dùng `disk.tsudev.com/ban-quyen/` (#76). Merge => khối "Cài bằng lệnh" (PACKAGING 8.1).
 - [ ] Pro - đồng bộ: chờ .NET `TsuSync` (PRO-D3, repo tsusync) + chủ dự án duyệt phạm vi (ADR-0007 "Việc còn chờ").
 - [ ] GUI tiếp (cần chủ dự án duyệt từng bước): thu nhỏ, xoá phân vùng theo rủi ro - mỗi cái ADR bổ sung +
       `AllowedOperations` + ca E2E GUI; màn Pro/Ủng hộ + hộp thoại nhắc gia hạn.
@@ -54,6 +56,24 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 05/12/2026 (phiên 29) - NB1 đo proxy trên máy chủ dự án: `danh-sach` = 1 kết nối `tsumind.com:443`, không đích khác. Phiếu gửi bộ quy ước
+  LO-0014 (`kiem-tai-khoan-may.sh` gọi `License*.cs` là "bản quyền"). AKB `LES-20261205-0934-ceea` (đo exe Windows từ WSL: lần đầu chậm do
+  Defender + 9P, không phải lỗi). Mẫu quyền bộ quy ước (`ap-mau-quyen.py`) đã áp sẵn trên máy - không còn mục mới.
+- 05/12/2026 (phiên 29) - Phase NB1 phần mã (nhánh `refactor/nb1-bo-tai-khoan`, ADR-0014 Chấp nhận - chủ dự án ủy quyền 04/12): gỡ
+  OIDC/DPoP/mã cài đặt/426, cổng phiên bản cho mọi bản (chỉ `X-Tsu-App`), Pro = `.tsulic` (vector chuẩn bộ quy ước, `revoked_lic`),
+  CLI `kich-hoat`, GUI cửa sổ Mã kích hoạt, dọn dấu vết bản cũ, thư mục `tsumind\tsudisk` (TM7b B8), `network-egress.json` (5f ĐẠT),
+  E2E ca 16 + G12 mới. 529 test, build CLI/GUI, website, check-standards, check-naming đạt.
+- 04/12/2026 (phiên 29) - Phase NB1 bước 1: kiểm kê đường mạng (7 đường, N1-N4 + N7 gỡ, N5 = E1 giữ), soạn ADR-0014 bản Đề xuất, ghi
+  kết quả vào phiếu NB1R (ĐANG XỬ LÝ). Cổng egress chạy thử với tệp khai nháp: 1 vi phạm (liên kết `docs.sigstore.dev`).
+- 04/12/2026 (phiên 29) - Chủ dự án yêu cầu: gửi phiếu HD-0019 sang bộ quy ước (quy ước URL + thuật ngữ menu/bố cục/modal/nút toàn hệ);
+  phiên `tsudev-standards-22` nhận, chủ dự án chốt phương án A.
+
+- 04/12/2026 (phiên 28) - PR #119 (WEB1) chủ dự án duyệt, gộp squash `2ad0170`; deploy website `deploy-2026.12.04.2` (Version
+  `cfc3d446`). Kiểm trên disk.tsumind.com: không `hreflang`, 2 JSON-LD, 8 câu hỏi thường gặp, `lang="vi"`; 301 `/privacy`, `/terms`, `/en`,
+  `/en/download`, `/download`, `/changelog` đúng đích; HSTS + CSP có.
+- 04/12/2026 (phiên 28) - DP-0006 G8: chủ dự án chạy `packaging/tools/winget-g8.sh` ⇒ nộp winget-pkgs#497063 (`tsumind.TsuDisk` 26.11.2702),
+  đóng 8 PR mã cũ `tsudev.TsuDisk` (#486490-#490487) kèm bình luận trỏ PR mới.
 
 - 04/12/2026 (phiên 28) - Phase WEB1 xong phần repo: lệnh winget trên website bật bằng cờ `website/goi-cai.mjs` (`check-dist` giữ khớp, build
   thử cả hai trạng thái); script chủ dự án `packaging/tools/winget-g8.sh` (G8 DP-0006). build + a11y/theme/biểu tượng/knip/tốc độ, 15 test

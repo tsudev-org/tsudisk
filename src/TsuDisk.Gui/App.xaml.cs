@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using TsuDisk.Windows;
 using TsuDisk.Core.Integrity;
 using TsuDisk.Core.Presentation;
 
@@ -63,6 +64,9 @@ internal sealed partial class App : Application
                 return;
             }
             new GuiGate(window, model, Value("--thu-muc-nhat-ky")).Start();
+            // ADR-0014 muc 2.2 + 2.6: don MOT LAN token/khoa thiet bi cua ban co tai khoan; co don thi bao mot lan.
+            if (!sample && LegacyAccountCleanupWindows.Run() > 0)
+                MessageBox.Show(window, Loc.Instance["LegacyAccountNotice"], "TsuDisk", MessageBoxButton.OK, MessageBoxImage.Information);
             await model.LoadAsync().ConfigureAwait(true);
             return;
         }
@@ -114,13 +118,13 @@ internal sealed partial class App : Application
             }
         }
         await CaptureLockAsync(window, directory).ConfigureAwait(true);
-        await CaptureAccountAsync(window, directory).ConfigureAwait(true);
+        await CaptureLicenseAsync(window, directory).ConfigureAwait(true);
     }
 
-    /// <summary>Cua so Tai khoan (QR4, AUTH 2.1) vi/en x Sang/Toi o trang thai MAU "chua dang nhap" - khong doc tep phien.</summary>
-    private static async Task CaptureAccountAsync(Window owner, string directory)
+    /// <summary>Cua so Ma kich hoat (ADR-0014) vi/en x Sang/Toi o trang thai MAU "mien phi" - khong doc tep nao.</summary>
+    private static async Task CaptureLicenseAsync(Window owner, string directory)
     {
-        var dialog = new AccountWindow(sample: true) { Owner = owner };
+        var dialog = new LicenseWindow(sample: true) { Owner = owner };
         dialog.PrepareForCapture();
         dialog.Show();
         try
@@ -133,7 +137,7 @@ internal sealed partial class App : Application
                     ThemeManager.Apply(ThemeChoice.System, mode);
                     await dialog.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                     var path = Path.Combine(directory,
-                        $"tsudisk-gui-tai-khoan_{language}_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
+                        $"tsudisk-gui-ma-kich-hoat_{language}_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
                     SaveElement(dialog, path);
                     await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
                 }

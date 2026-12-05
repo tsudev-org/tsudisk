@@ -1,7 +1,7 @@
 # PHIẾU - NB1R: dữ liệu tuyệt đối ở thiết bị - kiểm kê đường mạng, gỡ tài khoản/báo lỗi mạng, khai `network-egress.json`
 
 - **Mã phiếu**: 20261202-NB1R - **Từ**: phiên điều phối `tsudev-standards` - **Đến**: phiên của repo `tsudisk`
-- **Trạng thái**: MỞ - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
+- **Trạng thái**: ĐANG XỬ LÝ (mọi tiêu chí đạt; chờ gộp PR #121) - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
   `PRODUCT_POLICY.md` v5.0.0 mục 7, `APP_INTEGRITY.md` v2.0.0, `SECURITY_BASELINE.md` 12.8
 - **Hạn**: trước bản phát hành kế tiếp của repo (cổng `check-standards.sh` 5f đang LƯU Ý, sẽ TRƯỢT khi có `network-egress.json`)
 
@@ -33,4 +33,17 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
 
 ## Kết quả (phiên repo điền)
 
--
+- 04/12/2026 (phiên 29): **kiểm kê xong** - bảng đầy đủ ở `docs/adr/0014-bo-tai-khoan-du-lieu-o-thiet-bi.md` mục 1.1. Tóm tắt: 7 đường
+  (N1-N4 OIDC đăng nhập/làm mới/JWKS/quyền lợi, N7 khoá thiết bị TPM-DPoP ⇒ GỠ; N5 bản kê phiên bản = E1 ⇒ GIỮ, bỏ điều kiện đăng nhập;
+  N6 liên kết mở trình duyệt trang tĩnh ⇒ giữ, gỡ `id.tsumind.com`). Không telemetry, báo lỗi mạng, SDK mạng, phông CDN, cấu hình từ xa.
+  Cổng tĩnh với tệp khai nháp: 1 vi phạm (`website/src/pages/tai-ve.astro:99` `docs.sigstore.dev` - khai `allow_open_in_browser`).
+  Lưu ý cho bộ quy ước: cổng tĩnh không thấy N1-N4 vì cùng máy chủ `tsumind.com` với E1 - repo phải gỡ bằng mã + test kiến trúc.
+- Phase gỡ: `docs/PLAN.md` Phase NB1; ADR-0014 **Chấp nhận** 04/12/2026 (chủ dự án ủy quyền).
+- 05/12/2026: mã xong trên nhánh `refactor/nb1-bo-tai-khoan` - gỡ N1-N4 + N7, N5 cho mọi bản (chỉ `X-Tsu-App`), Pro `.tsulic`, dọn dấu vết
+  bản cũ; `network-egress.json` + cổng 5f ĐẠT; test chế độ máy bay = E2E ca 16; `/privacy` câu chuẩn. Phía máy chủ: phiếu `tsumind` XD-0005.
+  E2E Windows XANH (ca 16 máy bay, G12) trên PR #121.
+- 05/12/2026 **đo proxy** (bản build nhánh NB1, phiên bản 26.11.2702, máy chủ dự án, proxy CONNECT ghi nhật ký): `danh-sach` ⇒ đúng 1 kết nối
+  `CONNECT tsumind.com:443` (2 GET bản kê chung kết nối), không đích nào khác; `phien-ban`, `tai-khoan` (đã gỡ, mã 2) ⇒ 0 kết nối;
+  `kich-hoat` ⇒ 1 kết nối `tsumind.com` (cổng phiên bản chạy trước mọi lệnh trừ `phien-ban`/`tro-giup`/`xuat-du-lieu` - đúng thiết kế E1).
+  Header kiểm bằng test đơn vị (`Nguon_http_chi_gui_X_Tsu_App_dung_khuon_E1`). ⇒ Tiêu chí "0 yêu cầu ngoài E1-E5" ĐẠT. Phiếu HOÀN THÀNH khi
+  PR #121 gộp vào `main`.

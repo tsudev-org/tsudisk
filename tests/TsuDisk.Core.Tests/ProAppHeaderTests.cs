@@ -32,21 +32,4 @@ public class ProAppHeaderTests
     [InlineData(null, "github")]
     public void Suy_kenh_tu_noi_dat_exe(string? path, string expected)
         => Assert.Equal(expected, ProContract.DetectChannel(path));
-
-    [Fact]
-    public async Task Header_di_kem_luot_lay_quyen_loi()
-    {
-        using var rig = new ProRig(appHeader: "tsudisk/26.11.2401/github");
-        await rig.LoginAsync();
-        Assert.NotEmpty(rig.Idp.AppHeaders);
-        Assert.All(rig.Idp.AppHeaders, h => Assert.Equal("tsudisk/26.11.2401/github", h));
-    }
-
-    [Fact]
-    public async Task Khong_co_gia_tri_thi_khong_gui_header()
-    {
-        using var rig = new ProRig();
-        await rig.LoginAsync();
-        Assert.Empty(rig.Idp.AppHeaders);
-    }
 }

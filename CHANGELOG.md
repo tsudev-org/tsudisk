@@ -6,14 +6,14 @@ Mới nhất ở trên. Phiên bản theo khuôn `YY.M.DDNN` (`.standards/docs/V
 
 - Lệnh mới `tsudisk quet-rac` (chỉ đọc): quét rác tạm (mặc định `%TEMP%`) và báo mục nào có thể thu hồi, mục nào được
   bảo vệ (tệp khóa/bí mật, dữ liệu người dùng, thư mục hệ thống, ổ đĩa ảo) và vì sao. TsuDisk không xóa gì (ADR-0013).
-- Giao diện có nút **Tài khoản**: xem trạng thái đăng nhập (không kết nối mạng khi mở), **Đăng nhập trên trình duyệt**,
-  **Mở trang tài khoản**, **Đăng xuất**, **Xóa tài khoản**. Đăng nhập (kể cả bằng mã QR từ điện thoại) diễn ra trên
-  tsumind.com; TsuDisk không có ô nhập mật khẩu nào.
-- Lệnh mới `tsudisk xoa-tai-khoan`: mở trang xóa tài khoản TsuMIND trên tsumind.com. `tai-khoan` in thêm trang tài khoản.
-- Liên kết tới tsumind.com trong giao diện có dấu hiệu TsuMIND đứng trước.
+- **Bỏ hẳn tài khoản - dữ liệu chỉ ở máy bạn** (ADR-0014): gỡ đăng nhập TsuMIND, mã cài đặt, khoá thiết bị. Lần chạy đầu tự xoá
+  phiên đăng nhập cũ trên máy, không gửi gì lên mạng. Các lệnh `dang-nhap`, `dang-xuat`, `tai-khoan` báo một dòng rồi thoát.
+- **TsuMIND Pro bằng mã kích hoạt ngoại tuyến**: lệnh `tsudisk kich-hoat <tệp .tsulic>` và nút **Mã kích hoạt** của giao diện;
+  mã được kiểm chữ ký ngay trên máy.
+- Kiểm phiên bản chạy cho mọi bản đã cài (không cần đăng nhập), chỉ gửi tên sản phẩm, phiên bản và kênh cài đặt; không có
+  mạng thì TsuDisk vẫn chạy bình thường. Dữ liệu ứng dụng chuyển sang `%LOCALAPPDATA%\tsumind\tsudisk`.
 - Bản đồ phân vùng: vùng trống có viền rõ hơn (đạt tương phản 3:1 ở cả chế độ Sáng và Tối).
-- Hệ sinh thái TsuDEV đổi tên thành **TsuMIND**: tên, logo và liên kết trong ứng dụng, website, tài liệu đổi theo. Máy chủ tài khoản
-  là `tsumind.com`; ai đã đăng nhập ở bản trước cần đăng nhập lại một lần.
+- Hệ sinh thái TsuDEV đổi tên thành **TsuMIND**: tên, logo và liên kết trong ứng dụng, website, tài liệu đổi theo.
 - Mã gói winget đổi thành `tsumind.TsuDisk` (cài: `winget install --id tsumind.TsuDisk -e`); hướng dẫn cập nhật trong ứng dụng in mã mới.
 
 ## [26.11.2702] - 27/11/2026

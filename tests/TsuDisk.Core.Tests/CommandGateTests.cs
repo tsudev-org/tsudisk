@@ -43,8 +43,8 @@ public sealed partial class CommandGateTests : IDisposable
     public async Task Bang_moi_lenh_khi_khoa_chi_4_lenh_duoc_chay(string command)
     {
         var source = NewerOnGithub();
-        var d = await CommandGate.EvaluateAsync(command, () => true, () => Gate(source), "github", "26.11.2601", CancellationToken.None);
-        var allowed = command is "phien-ban" or "tro-giup" or "dang-xuat" or "xuat-du-lieu";
+        var d = await CommandGate.EvaluateAsync(command, () => Gate(source), "github", "26.11.2601", CancellationToken.None);
+        var allowed = command is "phien-ban" or "tro-giup" or "xuat-du-lieu";
         Assert.Equal(!allowed, CommandGate.MustBlock(command, d));
         if (allowed)
         {
@@ -88,36 +88,37 @@ public sealed partial class CommandGateTests : IDisposable
         Assert.False(CommandGate.MustBlock("mo-rong", null));
     }
 
-    // --- Q1: chua dang nhap thi khong co luot goi mang nao ---
+    // --- ADR-0014 muc 2.4: khong con tai khoan, cong kiem cho moi ban ---
 
-    [Theory]
-    [MemberData(nameof(AllCommands))]
-    public async Task Chua_dang_nhap_khong_goi_mang_khong_tao_cong(string command)
+    [Fact]
+    public async Task Khong_dang_nhap_van_kiem_va_khoa_khi_co_ban_moi()
     {
         var source = NewerOnGithub();
-        var created = 0;
-        var d = await CommandGate.EvaluateAsync(command, () => false, () => { created++; return Gate(source); },
-            "github", "26.11.2601", CancellationToken.None);
-        Assert.Null(d);
-        Assert.Equal(0, created);
-        Assert.Equal(0, source.Calls);
-        Assert.False(Directory.Exists(dir));   // khong tep dem nao
+        var d = await CommandGate.EvaluateAsync("mo-rong", () => Gate(source), "github", "26.11.2601", CancellationToken.None);
+        Assert.Equal(1, source.Calls);
+        Assert.True(CommandGate.MustBlock("mo-rong", d));
     }
 
     [Fact]
-    public async Task Lenh_duoc_phep_khong_doc_trang_thai_dang_nhap()
+    public async Task Lenh_duoc_phep_khong_tao_cong_khong_mang()
     {
-        var asked = 0;
         foreach (var c in CommandGate.AllowedWhenLocked)
-            await CommandGate.EvaluateAsync(c, () => { asked++; return true; }, () => throw new InvalidOperationException(), "github", "26.11.2601", CancellationToken.None);
-        Assert.Equal(0, asked);
+            Assert.Null(await CommandGate.EvaluateAsync(c, () => throw new InvalidOperationException(), "github", "26.11.2601", CancellationToken.None));
     }
 
     [Fact]
-    public async Task Da_dang_nhap_loi_mang_khong_dem_thi_khong_chan()
+    public void Lenh_tai_khoan_da_go_khong_con_la_lenh_va_khong_bi_tai_dung()
+    {
+        foreach (var c in CommandGate.RetiredAccountCommands)
+            Assert.False(CommandGate.KnownCommands.Contains(c), c);
+        Assert.Contains("kich-hoat", CommandGate.RetiredAccountMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Loi_mang_khong_dem_thi_khong_chan()
     {
         var source = new FakeVersionSource();   // nem HttpRequestException
-        var d = await CommandGate.EvaluateAsync("mo-rong", () => true, () => Gate(source), "github", "26.11.2601", CancellationToken.None);
+        var d = await CommandGate.EvaluateAsync("mo-rong", () => Gate(source), "github", "26.11.2601", CancellationToken.None);
         Assert.Equal(GateStatus.Unknown, d!.Status);
         Assert.False(CommandGate.MustBlock("mo-rong", d));
         Assert.Equal(1, source.Calls);
@@ -127,7 +128,7 @@ public sealed partial class CommandGateTests : IDisposable
     public async Task Kenh_khac_co_ban_moi_thi_khong_chan()
     {
         var source = NewerOnGithub();
-        var d = await CommandGate.EvaluateAsync("mo-rong", () => true, () => Gate(source), "scoop", "26.11.2601", CancellationToken.None);
+        var d = await CommandGate.EvaluateAsync("mo-rong", () => Gate(source), "scoop", "26.11.2601", CancellationToken.None);
         Assert.Equal(GateStatus.Ok, d!.Status);
     }
 
@@ -135,7 +136,7 @@ public sealed partial class CommandGateTests : IDisposable
     public async Task Ban_tu_dung_khong_chan()
     {
         var source = NewerOnGithub();
-        var d = await CommandGate.EvaluateAsync("mo-rong", () => true, () => Gate(source), "github", "0",CancellationToken.None);
+        var d = await CommandGate.EvaluateAsync("mo-rong", () => Gate(source), "github", "0",CancellationToken.None);
         Assert.Equal(GateStatus.NotApplicable, d!.Status);
         Assert.False(CommandGate.MustBlock("mo-rong", d));
     }
@@ -168,15 +169,6 @@ public sealed partial class CommandGateTests : IDisposable
         Assert.Equal("26.11.2601", j.RootElement.GetProperty("current").GetString());
         Assert.Equal("https://github.com/tsumind-org/tsudisk/releases/tag/v26.11.2701", j.RootElement.GetProperty("url").GetString());
         Assert.Equal("winget upgrade tsumind.TsuDisk", j.RootElement.GetProperty("update").GetString());
-    }
-
-    [Fact]
-    public void Json_khoa_426_khong_noi_ban_nao_van_hop_le()
-    {
-        var d = VersionGate.FromServer(new Core.Pro.UpdateRequiredResponse(null, null), "26.11.2601");
-        using var j = JsonDocument.Parse(CommandGate.LockedJson(d, "github"));
-        Assert.Equal(JsonValueKind.Null, j.RootElement.GetProperty("latest").ValueKind);
-        Assert.Contains("mới nhất", CommandGate.LockedLines(d, "github")[1], StringComparison.Ordinal);
     }
 
     // --- Doi chieu ma nguon CLI (CLI chi build tren Windows nen kiem bang van ban) ---

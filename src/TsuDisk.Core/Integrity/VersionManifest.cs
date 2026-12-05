@@ -10,12 +10,17 @@ public sealed class VersionManifest
 {
     private readonly Dictionary<string, Dictionary<string, ChannelRelease>> products;
 
-    internal VersionManifest(long issuedAt, long expiresAt, Dictionary<string, Dictionary<string, ChannelRelease>> products)
+    internal VersionManifest(long issuedAt, long expiresAt, Dictionary<string, Dictionary<string, ChannelRelease>> products,
+        IReadOnlySet<string>? revokedLicenses = null)
     {
         IssuedAt = issuedAt;
         ExpiresAt = expiresAt;
         this.products = products;
+        RevokedLicenses = revokedLicenses ?? new HashSet<string>(StringComparer.Ordinal);
     }
+
+    /// <summary><c>revoked_lic</c> (ADR-0008 bo quy uoc muc 2.4): <c>lic_id</c> cua <c>.tsulic</c> da thu hoi. Thieu/hong ⇒ rong.</summary>
+    public IReadOnlySet<string> RevokedLicenses { get; }
 
     public long IssuedAt { get; }
     public long ExpiresAt { get; }
@@ -73,6 +78,7 @@ public static class VersionManifestVerifier
 
         long issued, expires;
         Dictionary<string, Dictionary<string, ChannelRelease>> products;
+        HashSet<string> revoked;
         try
         {
             using var doc = JsonDocument.Parse(manifest.ToArray(), new JsonDocumentOptions { MaxDepth = 16 });
@@ -86,6 +92,7 @@ public static class VersionManifestVerifier
             if (!root.TryGetProperty("products", out var prods) || prods.ValueKind != JsonValueKind.Object)
                 return Fail(ManifestCheck.InvalidContent);
             products = ReadProducts(prods);
+            revoked = ReadRevoked(root);
         }
         catch (JsonException)
         {
@@ -95,10 +102,21 @@ public static class VersionManifestVerifier
         if (expires - issued > MaxLifetimeSeconds) return new ManifestResult(ManifestCheck.LifetimeTooLong, null, null);
         if (now.ToUnixTimeSeconds() >= expires) return new ManifestResult(ManifestCheck.Expired, null, issued);
         if (minIssuedAt is { } min && issued < min) return new ManifestResult(ManifestCheck.Replayed, null, issued);
-        return new ManifestResult(ManifestCheck.Ok, new VersionManifest(issued, expires, products), issued);
+        return new ManifestResult(ManifestCheck.Ok, new VersionManifest(issued, expires, products, revoked), issued);
     }
 
     private static ManifestResult Fail(ManifestCheck status) => new(status, null, null);
+
+    /// <summary>Chi nhan chuoi dung khuon <c>lic_id</c> (22 ky tu base64url); muc khac bo qua, toi da 10 000 muc.</summary>
+    private static HashSet<string> ReadRevoked(JsonElement root)
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        if (!root.TryGetProperty("revoked_lic", out var arr) || arr.ValueKind != JsonValueKind.Array) return set;
+        foreach (var e in arr.EnumerateArray().Take(10_000))
+            if (e.ValueKind == JsonValueKind.String && e.GetString() is { Length: 22 } id && Pro.Base64Url.TryDecode(id) is { Length: 16 })
+                set.Add(id);
+        return set;
+    }
 
     private static bool TryInt64(JsonElement o, string name, out long value)
     {

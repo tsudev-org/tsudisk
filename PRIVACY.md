@@ -1,7 +1,7 @@
 # Quyền riêng tư
 
-TsuDisk là phần mềm **ngoại tuyến**: chạy trọn vẹn trên máy của bạn, không cần Internet, không cần tài khoản. Đăng
-nhập tài khoản TsuMIND là tùy chọn (mục "Khi bạn đăng nhập").
+TsuDisk là phần mềm **ngoại tuyến**: chạy trọn vẹn trên máy của bạn, không cần Internet, **không có tài khoản**.
+TsuDisk không thu thập, không gửi dữ liệu người dùng; mạng chỉ để kiểm phiên bản và tải cập nhật.
 
 ## TsuDisk đọc gì
 
@@ -21,34 +21,30 @@ cần nữa.
 
 ## TsuDisk gửi gì đi
 
-**Khi chưa đăng nhập: không gì cả.** Không đo lường, không theo dõi, không tự cập nhật; TsuDisk không kết nối mạng lần
-nào. Bạn tự kiểm chứng được: mọi lệnh gọi ra ngoài tiến trình nằm trong `src/TsuDisk.Windows/` (Storage API và các công
-cụ hệ thống như `reagentc`, `bcdedit`, `diskpart`, `mbr2gpt`), mã mạng duy nhất nằm trong `src/TsuDisk.Core/Pro/` và
-`src/TsuDisk.Core/Integrity/`, và chỉ chạy khi đã đăng nhập.
+**Không gửi dữ liệu nào của bạn.** Không tài khoản, không đo lường, không theo dõi, không báo lỗi qua mạng. Đường mạng
+duy nhất là **kiểm phiên bản**: khi máy có Internet, TsuDisk tải bản kê phiên bản đã ký
+`tsumind.com/.well-known/tsudev/versions.json` (mỗi lần chạy lệnh; giao diện tải lúc mở, mỗi 6 giờ và khi quay lại sau ít
+nhất 30 phút). Yêu cầu chỉ kèm `User-Agent: TsuMIND/tsudisk` và tên sản phẩm, phiên bản, kênh cài đặt (`X-Tsu-App`) - không
+mã cài đặt, không cookie, không thông tin máy. Không có mạng thì TsuDisk vẫn chạy bình thường. Có bản mới thì TsuDisk yêu
+cầu cập nhật trước khi chạy tiếp (vẫn xuất được dữ liệu bằng `tsudisk xuat-du-lieu` hoặc nút **Xuất dữ liệu** - tệp `.zip`
+chỉ lưu trên máy bạn).
 
-## Khi bạn đăng nhập (tùy chọn)
+Bạn tự kiểm chứng được: mọi lệnh gọi ra ngoài tiến trình nằm trong `src/TsuDisk.Windows/` (Storage API và các công cụ
+hệ thống như `reagentc`, `bcdedit`, `diskpart`, `mbr2gpt`); mã mạng duy nhất là `HttpVersionSource` trong
+`src/TsuDisk.Core/Integrity/`; đường mạng được khai trong `network-egress.json` và cổng kiểm tự động chạy trong CI.
 
-`tsudisk dang-nhap` (hoặc nút **Đăng nhập trên trình duyệt** trong cửa sổ **Tài khoản** của giao diện) mở trình duyệt
-tới tsumind.com để bạn đăng nhập tài khoản TsuMIND, nhằm nhận quyền lợi TsuMIND Pro (huy hiệu). Mọi bước đăng nhập (mật
-khẩu, Google, GitHub, khoá truy cập, mã QR) diễn ra trên tsumind.com; TsuDisk không có ô nhập và không bao giờ thấy mật
-khẩu. TsuDisk không bao giờ tự nhắc đăng nhập; chỉ khi bạn chủ động bấm hoặc gõ lệnh.
-Sau đó TsuDisk chỉ trao đổi với tsumind.com:
+## TsuMIND Pro - mã kích hoạt ngoại tuyến
 
-- Mã đăng nhập (lưu trên máy, mã hóa bằng Windows DPAPI theo tài khoản Windows của bạn) và **mã cài đặt** ngẫu nhiên
-  (không suy ra từ phần cứng) để tsumind.com đếm số thiết bị của tài khoản nhằm chống lạm dụng (không dùng để mời mua).
-- **Khóa thiết bị** (DPoP, RFC 9449): TsuDisk tạo một cặp khóa trong Windows (đặt trong chip TPM nếu máy có), khóa
-  riêng không xuất được. Mỗi lượt lấy quyền lợi chỉ gửi **khóa công khai** và chữ ký, để quyền lợi trả về gắn với máy
-  này. Khóa không phải chứng thực phần cứng và không chứa thông tin về máy. `tsudisk dang-xuat` xóa khóa.
-- Nhận về thông tin quyền lợi đã ký (gói Pro, hạn dùng, huy hiệu, số thiết bị) - làm mới tối đa mỗi ngày một lần.
-- Tải bản kê phiên bản đã ký `tsumind.com/.well-known/tsudev/versions.json` (mỗi lần chạy lệnh, mở ứng dụng) để biết
-  đã có bản mới chưa; không gửi gì ngoài `User-Agent` và phiên bản kèm kênh cài đặt. Giao diện tải lúc mở, mỗi 6 giờ
-  và khi quay lại sau ít nhất 30 phút. Có bản mới thì TsuDisk yêu cầu cập nhật trước khi chạy tiếp (vẫn xuất được dữ
-  liệu bằng `tsudisk xuat-du-lieu` hoặc nút **Xuất dữ liệu** của giao diện - tệp `.zip` chỉ lưu trên máy bạn).
+Pro là tuỳ chọn để ủng hộ tác giả. Bạn nhập **mã kích hoạt** (tệp `.tsulic`) bằng `tsudisk kich-hoat <tệp>` hoặc nút
+**Mã kích hoạt** của giao diện. TsuDisk kiểm chữ ký mã **ngay trên máy**, không kết nối mạng, rồi lưu mã vào
+`%LOCALAPPDATA%\tsumind\tsudisk`. Mã không chứa tên, email hay thông tin thiết bị. Gỡ: `tsudisk kich-hoat --go`.
 
-TsuDisk **không** gửi thông tin đĩa, phân vùng, nhật ký hay tệp nào của bạn lên mạng, kể cả khi đã đăng nhập. Dữ liệu
-tài khoản trên máy nằm ở `%LOCALAPPDATA%\tsudev\tsudisk`; `tsudisk dang-xuat` (nút **Đăng xuất**) thu hồi phiên, xóa thư
-mục đó và khóa thiết bị. Xóa hẳn tài khoản TsuMIND: `tsudisk xoa-tai-khoan` hoặc nút **Xóa tài khoản** mở trang xóa của
-tsumind.com (xác nhận và hủy trong 30 ngày ở đó).
+## Bạn từng đăng nhập ở bản cũ
+
+Bản 26.11.2202 - 26.11.2702 có đăng nhập tài khoản TsuMIND tuỳ chọn. Từ bản này TsuDisk bỏ hẳn tài khoản: lần chạy đầu
+tiên tự xoá phiên đăng nhập, mã cài đặt và khoá thiết bị cũ trên máy (`%LOCALAPPDATA%\tsudev\tsudisk`) mà không gửi gì
+lên mạng. Dữ liệu tài khoản trên máy chủ tsumind.com được thông báo trước rồi xoá theo Luật Bảo vệ dữ liệu cá nhân; xem
+<https://tsumind.com/privacy>.
 
 ## Website disk.tsumind.com
 
