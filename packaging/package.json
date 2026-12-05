@@ -6,8 +6,7 @@
   "homepage": "https://disk.tsumind.com",
   "license": "Apache-2.0",
   "description": {
-    "vi": "Quản lý phân vùng ổ cứng Windows an toàn: phân tích, lập kế hoạch, mở rộng ổ C: kể cả khi Recovery chắn đường",
-    "en": "Safe Windows disk partition manager: analyze, plan, and extend C: even when the Recovery partition is in the way"
+    "vi": "Quản lý phân vùng ổ cứng Windows an toàn: phân tích, lập kế hoạch, mở rộng ổ C: kể cả khi Recovery chắn đường"
   },
   "release": {
     "repo": "tsumind-org/tsudisk",

@@ -18,39 +18,6 @@ public enum ThemeMode
     Dark,
 }
 
-/// <summary>
-/// Chon ngon ngu giao dien theo PRODUCT_POLICY muc 1.1: lua chon da luu thang; chua luu (hoac "system") thi theo ngon
-/// ngu he dieu hanh; he dieu hanh dung ngon ngu chua ho tro thi tieng Anh.
-/// </summary>
-public static class UiLanguage
-{
-    public const string System = "system";
-    public const string Fallback = "en";
-    public static readonly IReadOnlyList<string> Supported = ["vi", "en"];
-
-    public static string Resolve(string? saved, IEnumerable<string> systemLanguages)
-    {
-        ArgumentNullException.ThrowIfNull(systemLanguages);
-        if (Normalize(saved) is { } chosen)
-            return chosen;
-        foreach (var language in systemLanguages)
-        {
-            if (Normalize(language) is { } match)
-                return match;
-        }
-        return Fallback;
-    }
-
-    /// <summary>"vi-VN" -> "vi"; ngon ngu chua ho tro, rong hoac "system" -> null.</summary>
-    public static string? Normalize(string? tag)
-    {
-        if (string.IsNullOrWhiteSpace(tag))
-            return null;
-        var primary = tag.Split('-', '_')[0].Trim().ToLowerInvariant();
-        return Supported.Contains(primary) ? primary : null;
-    }
-}
-
 public static class ThemeResolver
 {
     public static ThemeMode Resolve(ThemeChoice choice, bool systemUsesLight) => choice switch
@@ -63,11 +30,12 @@ public static class ThemeResolver
 
 /// <summary>
 /// Cai dat giao dien luu o tep cau hinh nguoi dung (DATA_TABLE muc 5: desktop luu vao tep, khong vao registry). Tep hong
-/// hoac gia tri la deu quay ve mac dinh - day la tien nghi hien thi, mat cung khong sao.
+/// hoac gia tri la deu quay ve mac dinh - day la tien nghi hien thi, mat cung khong sao. Khong con truong ngon ngu (ADR-0021:
+/// chi tieng Viet); tep cu co <c>"language"</c> (vd. "en") van doc duoc, khoa do bi bo qua va mat o lan ghi ke.
 /// </summary>
-public sealed record GuiSettings(string Language, ThemeChoice Theme, IReadOnlyDictionary<string, int> PageSizes)
+public sealed record GuiSettings(ThemeChoice Theme, IReadOnlyDictionary<string, int> PageSizes)
 {
-    public static GuiSettings Default { get; } = new(UiLanguage.System, ThemeChoice.System, new Dictionary<string, int>());
+    public static GuiSettings Default { get; } = new(ThemeChoice.System, new Dictionary<string, int>());
 
     /// <summary>Khoa ghi nho so ban ghi theo tung bang: <c>tsudev.pagesize.&lt;ma-bang&gt;</c>.</summary>
     public static string PageSizeKey(string tableId) => $"tsudev.pagesize.{tableId}";
@@ -86,8 +54,6 @@ public sealed record GuiSettings(string Language, ThemeChoice Theme, IReadOnlyDi
         {
             if (JsonNode.Parse(json) is not JsonObject root)
                 return Default;
-            var language = root["language"]?.GetValueKind() == JsonValueKind.String ? root["language"]!.GetValue<string>() : null;
-            language = UiLanguage.Normalize(language) ?? UiLanguage.System;
             var theme = root["theme"]?.GetValueKind() == JsonValueKind.String
                 && Enum.TryParse<ThemeChoice>(root["theme"]!.GetValue<string>(), ignoreCase: true, out var t)
                 && Enum.IsDefined(t) ? t : ThemeChoice.System;
@@ -101,7 +67,7 @@ public sealed record GuiSettings(string Language, ThemeChoice Theme, IReadOnlyDi
                         sizes[key] = PageWindow.Sanitize(size);
                 }
             }
-            return new GuiSettings(language, theme, sizes);
+            return new GuiSettings(theme, sizes);
         }
         catch (JsonException)
         {
@@ -116,7 +82,6 @@ public sealed record GuiSettings(string Language, ThemeChoice Theme, IReadOnlyDi
             sizes[key] = value;
         var root = new JsonObject
         {
-            ["language"] = Language,
             ["theme"] = Theme.ToString().ToLowerInvariant(),
             ["pageSizes"] = sizes,
         };

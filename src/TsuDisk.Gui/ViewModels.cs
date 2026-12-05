@@ -44,7 +44,6 @@ internal sealed class Choice<T>(T value, Func<string> label) : Observable
 {
     public T Value { get; } = value;
     public string Label => label();
-    public void Relabel() => Raise(nameof(Label));
     public override string ToString() => Label;
 }
 
@@ -69,7 +68,6 @@ internal sealed class DiskItem(DiskLayout layout) : Observable
         }
     }
 
-    public void Relabel() => Raise(nameof(Label));
     public override string ToString() => Label;
 }
 
@@ -100,11 +98,6 @@ internal sealed class SegmentItem(Segment segment, int index, double fraction, M
 
     public bool CanPlanExtend => Partition is { Kind: PartitionKind.BasicData, DriveLetter: not null };
 
-    public void Relabel()
-    {
-        foreach (var name in new[] { nameof(Type), nameof(Offset), nameof(Size), nameof(Free), nameof(MapLabel), nameof(AccessibleName) })
-            Raise(name);
-    }
 }
 
 /// <summary>Chan vung ban ghi (DATA_TABLE): bo chon moc trai, tom tat giua, phan trang phai.</summary>
@@ -120,7 +113,6 @@ internal sealed class PagerViewModel : Observable
         Go = new RelayCommand(p => Window = _window.WithPage(Convert.ToInt32(p, CultureInfo.InvariantCulture)));
         Previous = new RelayCommand(_ => Window = _window.WithPage(_window.Page - 1), _ => _window.CanGoPrevious);
         Next = new RelayCommand(_ => Window = _window.WithPage(_window.Page + 1), _ => _window.CanGoNext);
-        Loc.Instance.LanguageChanged += (_, _) => RaiseAll();
     }
 
     public event EventHandler? Changed;
@@ -260,32 +252,6 @@ internal sealed class MainViewModel : Observable
             new(ThemeChoice.Light, () => l["ThemeLight"]),
             new(ThemeChoice.Dark, () => l["ThemeDark"]),
         ];
-        LanguageChoices =
-        [
-            new(UiLanguage.System, () => l["LanguageSystem"]),
-            new("vi", () => "Tiếng Việt"),
-            new("en", () => "English"),
-        ];
-        // Doi ngon ngu chi doi CHU: giu dia, o dang chon va ke hoach dang xem.
-        l.LanguageChanged += (_, _) =>
-        {
-            foreach (var c in ThemeChoices)
-                c.Relabel();
-            foreach (var c in LanguageChoices)
-                c.Relabel();
-            foreach (var d in Disks)
-                d.Relabel();
-            foreach (var r in Rows)
-                r.Relabel();
-            Raise(nameof(PlanButtonText));
-            Raise(nameof(AnalysisTotal));
-            Raise(nameof(RefusalText));
-            Raise(nameof(PlanNotice));
-            Raise(nameof(ModeBadge));
-            Raise(nameof(CreateAvailable));
-            Raise(nameof(ApplyText));
-            RaiseRun();
-        };
     }
 
     public bool IsSample => _source.IsSample;
@@ -308,7 +274,6 @@ internal sealed class MainViewModel : Observable
     /// <summary>Cua so chinh gan: hien hop thoai xac nhan lan hai, true = da go dung chu cai/so dia va bam ap dung.</summary>
     public Func<Plan, bool>? ConfirmApply { get; set; }
     public IReadOnlyList<Choice<ThemeChoice>> ThemeChoices { get; }
-    public IReadOnlyList<Choice<string>> LanguageChoices { get; }
 
     public ThemeChoice Theme
     {
@@ -321,20 +286,6 @@ internal sealed class MainViewModel : Observable
             SettingsStore.Save(_settings);
             ThemeManager.Apply(value);
             Raise();
-        }
-    }
-
-    public string Language
-    {
-        get => _settings.Language;
-        set
-        {
-            if (value is null || value == _settings.Language)
-                return;
-            _settings = _settings with { Language = value };
-            SettingsStore.Save(_settings);
-            Raise();
-            Loc.Instance.SetLanguage(UiLanguage.Resolve(value, App.SystemLanguages()));
         }
     }
 

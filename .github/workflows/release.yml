@@ -67,7 +67,7 @@ jobs:
           $out = Join-Path $PWD 'gui-thu'
           $p = Start-Process -FilePath publish-gui/tsudisk-gui.exe -ArgumentList @('--du-lieu-mau', '--chup-man-hinh', $out) -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content (Join-Path $out 'loi.txt') -ErrorAction SilentlyContinue; throw "tsudisk-gui ma thoat $($p.ExitCode)" }
-          if ((Get-ChildItem $out -Filter 'tsudisk-gui_*.png').Count -lt 4) { throw 'tsudisk-gui chup thieu anh' }
+          if ((Get-ChildItem $out -Filter 'tsudisk-gui_*.png').Count -lt 2) { throw 'tsudisk-gui chup thieu anh' }
       - name: E2E tren o ao VHDX
         shell: powershell
         run: ./tests/e2e/run-e2e.ps1 -Exe ./publish/tsudisk.exe

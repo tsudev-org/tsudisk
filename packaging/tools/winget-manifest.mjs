@@ -1,4 +1,4 @@
-// Sinh manifest winget (ManifestVersion 1.12.0, ba tep: version, installer, locale en-US + vi-VN) tu
+// Sinh manifest winget (ManifestVersion 1.12.0, ba tep: version, installer, locale mac dinh vi-VN) tu
 // packaging/package.json va SHA256SUMS.txt cua ban phat hanh. Nguon duy nhat: .standards/docs/PACKAGING.md muc 3.
 // Chay: node packaging/tools/winget-manifest.mjs --version 26.11.1801 --sums dist/SHA256SUMS.txt --out winget-out
 //        [--date 2026-11-18]
@@ -26,24 +26,20 @@ const q = (s) => `'${String(s).replaceAll("'", "''")}'`;
 const dir = join(args.out ?? 'winget-out', 'manifests', id[0].toLowerCase(), ...id.split('.'), version);
 mkdirSync(dir, { recursive: true });
 const files = {
-  [`${id}.yaml`]: head('version') + `PackageIdentifier: ${id}\nPackageVersion: ${version}\nDefaultLocale: en-US\nManifestType: version\nManifestVersion: ${MV}\n`,
+  [`${id}.yaml`]: head('version') + `PackageIdentifier: ${id}\nPackageVersion: ${version}\nDefaultLocale: vi-VN\nManifestType: version\nManifestVersion: ${MV}\n`,
   [`${id}.installer.yaml`]: head('installer') + [
     `PackageIdentifier: ${id}`, `PackageVersion: ${version}`, `MinimumOSVersion: ${asset.minimumOs}`, 'InstallerType: portable',
     'Commands:', `- ${asset.command}`, `ReleaseDate: ${date}`, 'Installers:', '- Architecture: x64', `  InstallerUrl: ${url}`,
     `  InstallerSha256: ${sha.toUpperCase()}`, 'ManifestType: installer', `ManifestVersion: ${MV}`, '',
   ].join('\n'),
-  [`${id}.locale.en-US.yaml`]: head('defaultLocale') + [
-    `PackageIdentifier: ${id}`, `PackageVersion: ${version}`, 'PackageLocale: en-US', `Publisher: ${pkg.publisher}`,
+  // ADR-0021 bo quy uoc muc 3.1: chi tieng Viet - ngon ngu mac dinh vi-VN, mot tep locale (khong ban en-US).
+  [`${id}.locale.vi-VN.yaml`]: head('defaultLocale') + [
+    `PackageIdentifier: ${id}`, `PackageVersion: ${version}`, 'PackageLocale: vi-VN', `Publisher: ${pkg.publisher}`,
     'PublisherUrl: https://tsumind.com', `PublisherSupportUrl: https://github.com/${pkg.release.repo}/issues`,
     `PrivacyUrl: ${pkg.homepage}/quyen-rieng-tu/`, `PackageName: TsuDisk`, `PackageUrl: ${pkg.homepage}`, `License: ${pkg.license}`,
-    `LicenseUrl: ${pkg.homepage}/ban-quyen/`, `ShortDescription: ${q(pkg.description.en)}`,
+    `LicenseUrl: ${pkg.homepage}/ban-quyen/`, `ShortDescription: ${q(pkg.description.vi)}`,
     `Moniker: ${asset.command}`, 'Tags:', '- disk', '- partition', '- recovery', '- winre', `ReleaseNotesUrl: https://github.com/${pkg.release.repo}/releases/tag/v${version}`,
     'ManifestType: defaultLocale', `ManifestVersion: ${MV}`, '',
-  ].join('\n'),
-  [`${id}.locale.vi-VN.yaml`]: head('locale') + [
-    `PackageIdentifier: ${id}`, `PackageVersion: ${version}`, 'PackageLocale: vi-VN', `Publisher: ${pkg.publisher}`,
-    `PackageName: TsuDisk`, `PackageUrl: ${pkg.homepage}`, `License: ${pkg.license}`, `ShortDescription: ${q(pkg.description.vi)}`,
-    'ManifestType: locale', `ManifestVersion: ${MV}`, '',
   ].join('\n'),
 };
 for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, name), body, 'utf8');

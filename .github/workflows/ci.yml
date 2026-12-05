@@ -84,11 +84,11 @@ jobs:
             $p = Start-Process -FilePath publish-gui/tsudisk-gui.exe -ArgumentList ($run.Args + @('--chup-man-hinh', $out)) -Wait -PassThru
             if ($p.ExitCode -ne 0) { Get-Content (Join-Path $out 'loi.txt') -ErrorAction SilentlyContinue; throw "tsudisk-gui $($run.Dir) ma thoat $($p.ExitCode)" }
             $n = (Get-ChildItem $out -Filter 'tsudisk-gui_*.png').Count
-            if ($n -ne 4) { throw "$($run.Dir): can 4 anh, co $n" }
-            $k = (Get-ChildItem $out -Filter 'tsudisk-gui-khoa_*.png').Count   # modal khoa vi/en x Sang/Toi (ADR-0012)
-            if ($k -ne 4) { throw "$($run.Dir): can 4 anh modal khoa, co $k" }
-            $t = (Get-ChildItem $out -Filter 'tsudisk-gui-ma-kich-hoat_*.png').Count   # cua so Ma kich hoat vi/en x Sang/Toi (ADR-0014)
-            if ($t -ne 4) { throw "$($run.Dir): can 4 anh cua so Ma kich hoat, co $t" }
+            if ($n -ne 2) { throw "$($run.Dir): can 2 anh (Sang/Toi), co $n" }
+            $k = (Get-ChildItem $out -Filter 'tsudisk-gui-khoa_*.png').Count   # modal khoa Sang/Toi (ADR-0012; chi tieng Viet, ADR-0021)
+            if ($k -ne 2) { throw "$($run.Dir): can 2 anh modal khoa, co $k" }
+            $t = (Get-ChildItem $out -Filter 'tsudisk-gui-ma-kich-hoat_*.png').Count   # cua so Ma kich hoat Sang/Toi (ADR-0014)
+            if ($t -ne 2) { throw "$($run.Dir): can 2 anh cua so Ma kich hoat, co $t" }
           }
       - name: E2E lai giao dien doi ten tren o ao VHDX (UI Automation, ADR-0009)
         shell: powershell
@@ -137,6 +137,9 @@ jobs:
           printf '%064d  tsudisk_26.11.1801_windows-x64-portable.exe\n' 0 > /tmp/sums.txt
           node packaging/tools/winget-manifest.mjs --version 26.11.1801 --sums /tmp/sums.txt --out /tmp/wg
           grep -q 'InstallerType: portable' /tmp/wg/manifests/t/tsumind/TsuDisk/26.11.1801/tsumind.TsuDisk.installer.yaml
+          # ADR-0021: chi tieng Viet - mac dinh vi-VN, khong tep en-US
+          grep -q 'DefaultLocale: vi-VN' /tmp/wg/manifests/t/tsumind/TsuDisk/26.11.1801/tsumind.TsuDisk.yaml
+          test ! -e /tmp/wg/manifests/t/tsumind/TsuDisk/26.11.1801/tsumind.TsuDisk.locale.en-US.yaml
       - name: Test cong cu dong goi (raise-latest, ADR-0012 muc 12)
         working-directory: .
         run: node --test packaging/tools/*.test.mjs

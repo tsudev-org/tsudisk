@@ -14,7 +14,7 @@ namespace TsuDisk.Gui;
 /// <summary>
 /// Diem vao giao dien. Tham so:
 /// <c>--du-lieu-mau</c> dung bo cuc mau thay o that;
-/// <c>--chup-man-hinh &lt;thu-muc&gt;</c> ve cua so o vi/en x Sang/Toi ra PNG roi thoat (ma 0 = ve duoc het) - dung cho
+/// <c>--chup-man-hinh &lt;thu-muc&gt;</c> ve cua so o Sang/Toi ra PNG roi thoat (ma 0 = ve duoc het) - dung cho
 /// anh website/PR va kiem tren CI Windows. Che do chup KHONG doc/ghi tep cai dat.
 /// Cho E2E lai giao dien tren o ao (tests/e2e/run-e2e-gui.ps1): <c>--chi-o-ao</c> chi liet ke VA chi ghi o VHD/VHDX,
 /// <c>--dia N</c> chon san dia N, <c>--thu-muc-nhat-ky &lt;thu-muc&gt;</c> noi ghi nhat ky lan chay.
@@ -25,9 +25,6 @@ internal sealed partial class App : Application
 {
     public static string Version =>
         typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0";
-
-    /// <summary>Ngon ngu giao dien cua Windows (GetUserDefaultUILanguage qua CurrentUICulture), uu tien truoc.</summary>
-    public static IEnumerable<string> SystemLanguages() => [CultureInfo.CurrentUICulture.Name, CultureInfo.CurrentCulture.Name];
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -41,7 +38,6 @@ internal sealed partial class App : Application
             Directory.CreateDirectory(shotDir);
 
         var settings = SettingsStore.Load();
-        Loc.Instance.SetLanguage(UiLanguage.Resolve(settings.Language, SystemLanguages()));
         ThemeManager.Start(settings.Theme);
         string? Value(string name) => Array.IndexOf(args, name) is var i and >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         IDiskSource source = sample ? new SampleDiskSource() : new WindowsDiskSource(args.Contains("--chi-o-ao"));
@@ -101,27 +97,23 @@ internal sealed partial class App : Application
         if (model.PlanExtend.CanExecute(null))
             model.PlanExtend.Execute(null);
 
-        foreach (var language in UiLanguage.Supported)
+        foreach (var mode in new[] { Core.Presentation.ThemeMode.Light, Core.Presentation.ThemeMode.Dark })
         {
-            Loc.Instance.SetLanguage(language);
-            foreach (var mode in new[] { Core.Presentation.ThemeMode.Light, Core.Presentation.ThemeMode.Dark })
-            {
-                ThemeManager.Apply(ThemeChoice.System, mode);
-                await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-                var bitmap = window.RenderFullPage();
-                var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(bitmap));
-                var path = Path.Combine(directory, $"tsudisk-gui_{language}_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
-                using var file = File.Create(path);
-                encoder.Save(file);
-                await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
-            }
+            ThemeManager.Apply(ThemeChoice.System, mode);
+            await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var bitmap = window.RenderFullPage();
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            var path = Path.Combine(directory, $"tsudisk-gui_vi_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
+            using var file = File.Create(path);
+            encoder.Save(file);
+            await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
         }
         await CaptureLockAsync(window, directory).ConfigureAwait(true);
         await CaptureLicenseAsync(window, directory).ConfigureAwait(true);
     }
 
-    /// <summary>Cua so Ma kich hoat (ADR-0014) vi/en x Sang/Toi o trang thai MAU "mien phi" - khong doc tep nao.</summary>
+    /// <summary>Cua so Ma kich hoat (ADR-0014) Sang/Toi o trang thai MAU "mien phi" - khong doc tep nao.</summary>
     private static async Task CaptureLicenseAsync(Window owner, string directory)
     {
         var dialog = new LicenseWindow(sample: true) { Owner = owner };
@@ -129,18 +121,14 @@ internal sealed partial class App : Application
         dialog.Show();
         try
         {
-            foreach (var language in UiLanguage.Supported)
+            foreach (var mode in new[] { Core.Presentation.ThemeMode.Light, Core.Presentation.ThemeMode.Dark })
             {
-                Loc.Instance.SetLanguage(language);
-                foreach (var mode in new[] { Core.Presentation.ThemeMode.Light, Core.Presentation.ThemeMode.Dark })
-                {
-                    ThemeManager.Apply(ThemeChoice.System, mode);
-                    await dialog.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-                    var path = Path.Combine(directory,
-                        $"tsudisk-gui-ma-kich-hoat_{language}_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
-                    SaveElement(dialog, path);
-                    await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
-                }
+                ThemeManager.Apply(ThemeChoice.System, mode);
+                await dialog.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                var path = Path.Combine(directory,
+                    $"tsudisk-gui-ma-kich-hoat_vi_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
+                SaveElement(dialog, path);
+                await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
             }
         }
         finally
@@ -149,7 +137,7 @@ internal sealed partial class App : Application
         }
     }
 
-    /// <summary>Modal khoa vi/en x Sang/Toi voi quyet dinh MAU (khong di qua cong, khong mang) - ADR-0012 muc 10.</summary>
+    /// <summary>Modal khoa Sang/Toi voi quyet dinh MAU (khong di qua cong, khong mang) - ADR-0012 muc 10.</summary>
     private static async Task CaptureLockAsync(Window owner, string directory)
     {
         var modal = new UpdateRequiredWindow(GuiGate.SampleDecision(), UpdateAction.For("github", UpdateAction.ReleasesPage), null)
@@ -161,17 +149,13 @@ internal sealed partial class App : Application
         modal.Show();
         try
         {
-            foreach (var language in UiLanguage.Supported)
+            foreach (var mode in new[] { Core.Presentation.ThemeMode.Light, Core.Presentation.ThemeMode.Dark })
             {
-                Loc.Instance.SetLanguage(language);
-                foreach (var mode in new[] { Core.Presentation.ThemeMode.Light, Core.Presentation.ThemeMode.Dark })
-                {
-                    ThemeManager.Apply(ThemeChoice.System, mode);
-                    await modal.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-                    var path = Path.Combine(directory, $"tsudisk-gui-khoa_{language}_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
-                    SaveElement(modal, path);
-                    await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
-                }
+                ThemeManager.Apply(ThemeChoice.System, mode);
+                await modal.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                var path = Path.Combine(directory, $"tsudisk-gui-khoa_vi_{(mode == Core.Presentation.ThemeMode.Dark ? "toi" : "sang")}.png");
+                SaveElement(modal, path);
+                await Console.Out.WriteLineAsync(path).ConfigureAwait(true);
             }
         }
         finally

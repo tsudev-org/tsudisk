@@ -5,7 +5,7 @@
 
 > **Phiên kế tiếp**: WR1 XONG (PR #124, ADR-0015, phiếu WR1-DISK ĐÓNG). PR #125 gộp (HD-0029.tsudisk: ghim thêm khoá bản kê
 > `tsu-versions-2026b`); phát hành bản kế để điền mục 7 phiếu HD-0029, rồi bản sau gỡ khoá cũ khi tsumind báo.
-> Việc tiếp theo trong PLAN: TK1-0 (👤 token CI). HD-0025.tsudisk: còn chờ lượt Environment `packages`/`versions` kế tiếp để duyệt
+> HD-0018 (chỉ tiếng Việt) mã xong, PR chờ duyệt. NB1 chỉ còn chờ phiếu `tsumind` XD-0005 (máy chủ). Việc tiếp theo trong PLAN: TK1-0 (👤 token CI). HD-0025.tsudisk: còn chờ lượt Environment `packages`/`versions` kế tiếp để duyệt
 > qua `duyet-moi-truong.py`. Câu hỏi giao diện chờ chủ dự án: GUI thêm ô gõ xác nhận ổ dưới 15% (ADR-0015 mục 7) hay giữ chặn + lệnh CLI.
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
@@ -17,9 +17,9 @@
 - [ ] HD-0019 (bộ quy ước, chủ dự án chốt phương án A 04/12/2026): URL website tiếng Anh thuật ngữ ngành (`/download/`, `/docs/`,
       `/changelog/`, `/privacy/`, `/terms/`, `/security/`, `/license/`) + bảng thuật ngữ giao diện. Chờ phiếu con khi bộ quy ước phát hành
       ⇒ PR riêng: đảo các 301 của WEB1, sửa liên kết trong exe/README/ADR-0014 (`/quyen-rieng-tu` → `/privacy/`). KHÔNG làm trước phiếu con.
-- [ ] HD-0018 (ADR-0021, chỉ tiếng Việt) - PR riêng `refactor(i18n)`, phát hành cùng bản kế: đồng bộ bộ quy ước 13.37.0; GUI gỡ chuỗi EN +
-      mục chọn Ngôn ngữ, máy `en` ⇒ vẫn tiếng Việt (sửa test khởi động, ảnh chụp chỉ vi); `packaging/package.json` + manifest winget/Scoop
-      mặc định `vi-VN`; README/ghi chú phát hành chỉ tiếng Việt. Website đã xong trong WEB1. Từ nay chuỗi mới KHÔNG dịch EN.
+- [ ] HD-0018 (ADR-0021, chỉ tiếng Việt): mã XONG 05/12 PR #126 (chạm workflow ⇒ chủ dự án duyệt);
+      gộp rồi phát hành cùng bản kế, điền số bản vào phiếu HD-0018 mục 5 rồi ĐÓNG. Lưu ý: PR winget-pkgs#497063 (26.11.2702) còn locale
+      mặc định en-US - bản kế sinh manifest `vi-VN`.
 - [ ] 👤 [OWNER] HD-0017 (bộ quy ước, xếp sau HD-0015/0016): khi phiên bộ quy ước gộp mẫu quyền mới, chạy MỘT dòng
       `! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (attribution rỗng + hook chặn dấu
       vết AI + deny bổ sung). Agent không tự sửa `settings.json` (SECURITY_BASELINE 12.9, HD-0002).

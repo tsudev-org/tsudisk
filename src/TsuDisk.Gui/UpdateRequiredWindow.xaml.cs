@@ -34,7 +34,6 @@ internal sealed partial class UpdateRequiredWindow : Window
         InitializeComponent();
         ApplyText();
         ApplyHighContrast();
-        Loc.Instance.LanguageChanged += OnLanguageChanged;
         SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
         Loaded += (_, _) =>
@@ -44,15 +43,12 @@ internal sealed partial class UpdateRequiredWindow : Window
         };
         Closed += (_, _) =>
         {
-            Loc.Instance.LanguageChanged -= OnLanguageChanged;
             SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
         };
     }
 
     /// <summary>Chi dat <c>true</c> ngay truoc <see cref="Application.Shutdown()"/>.</summary>
     public static bool AllowClose { get; set; }
-
-    private void OnLanguageChanged(object? sender, EventArgs e) => ApplyText();
 
     private void OnSystemParameterChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -62,7 +58,7 @@ internal sealed partial class UpdateRequiredWindow : Window
 
     private void ApplyText()
     {
-        var t = UpdateRequiredText.For(Loc.Instance.Language);
+        var t = UpdateRequiredText.Vi;
         Title = t.Title;
         Heading.Text = t.Title;
         Body.Text = t.Body(_decision.Latest, _decision.Current);
