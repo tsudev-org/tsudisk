@@ -325,7 +325,7 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 - [x] Nhật ký TRƯỚC/SAU (đã có: `Running` trước, `Done`/`Failed` sau); D4.2: `PlanExecution` (chung CLI/GUI) chặn việc mới khi còn
       lần chạy bị ngắt/cần xử lý đã chạm bước ghi, hướng dẫn qua `RecoveryAdvisor`, ghi nhận `nhat-ky <tệp> --da-xu-ly`; test tiêm lỗi.
 - [x] `quet-rac` (ADR-0013) chỉ báo cáo - KHÔNG thêm "thu nhỏ WSL" (giữ nguyên).
-- [ ] Ca E2E 17 (ổ ảo, cờ ẩn `--gia-lap-wsl`/`--gia-lap-vhdx` chỉ cùng `--chi-o-ao`): bị chặn khi VHDX đang mở / ổ dưới 15% / lần chạy
+- [x] (05/12/2026, CI run 47481277319: 12 khẳng định OK) Ca E2E 17 (ổ ảo, cờ ẩn `--gia-lap-wsl`/`--gia-lap-vhdx` chỉ cùng `--chi-o-ao`): bị chặn khi VHDX đang mở / ổ dưới 15% / lần chạy
       bị ngắt; xanh trên CI Windows. Agent KHÔNG `wsl --shutdown` distro của mình.
 
 **Nghiệm thu**: test đơn vị + E2E xanh; phiếu WR1-DISK ĐÓNG.

@@ -1,7 +1,7 @@
 # PHIẾU CON WR1-DISK - An toàn ổ đĩa/VHDX/WSL (bài học sự cố 27-28/11/2026)
 
 - **Mã phiếu**: 20261128-WR1-DISK - **Phiếu gốc**: tsumind-standards `logs/handover/20261128-WR1_khac-phuc-hong-vhdx-wsl-va-bai-hoc-cho-san-pham.md`
-- **Từ**: phiên điều phối `tsumind-standards` (tsudev-standards-26), 02/12/2026 - **Đến**: phiên repo `tsudisk` - **Trạng thái**: ĐANG XỬ LÝ
+- **Từ**: phiên điều phối `tsumind-standards` (tsudev-standards-26), 02/12/2026 - **Đến**: phiên repo `tsudisk` - **Trạng thái**: ĐÓNG (05/12/2026, PR #124)
 - **Chuẩn**: `.standards/docs/DISK_AND_WSL_SAFETY.md` v1.0.0 (bộ quy ước `v11.5.0` - sync trước khi làm)
 - **Mức**: trung bình - áp cho bản phát hành kế tiếp; xếp Phase theo PLAN của repo, không chen ngang Phase đang chạy.
 
@@ -39,3 +39,4 @@ Test tích hợp Windows Sandbox/VM: bị chặn khi WSL chạy hoặc ổ dư�
   D4.2: lần chạy mới chặn khi còn lần chạy bị ngắt đã chạm bước ghi, ghi nhận bằng `nhat-ky <tệp> --da-xu-ly`. Test đơn vị tiêm lỗi
   (`PreflightTests`); E2E ca 17 trên ổ ảo (giả lập WSL bằng cờ ẩn chỉ cùng `--chi-o-ao`, không ghi `Lxss` thật). Nguyên nhân sự cố
   WR1 KHÔNG được kết luận (D6) - TsuDisk không có VM để tái hiện.
+- 05/12/2026 - CI Windows run 47481277319: E2E ca 17 đạt 12/12 (chặn khi WSL chạy/không rõ, ổ dưới 15%, lần chạy bị ngắt; gõ lại chữ cái + WSL tắt thì chạy được; ghi nhận `--da-xu-ly` mở khoá). Phiếu ĐÓNG.
