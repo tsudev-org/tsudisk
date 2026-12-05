@@ -17,7 +17,7 @@
 - [ ] HD-0019 (bộ quy ước, chủ dự án chốt phương án A 04/12/2026): URL website tiếng Anh thuật ngữ ngành (`/download/`, `/docs/`,
       `/changelog/`, `/privacy/`, `/terms/`, `/security/`, `/license/`) + bảng thuật ngữ giao diện. Chờ phiếu con khi bộ quy ước phát hành
       ⇒ PR riêng: đảo các 301 của WEB1, sửa liên kết trong exe/README/ADR-0014 (`/quyen-rieng-tu` → `/privacy/`). KHÔNG làm trước phiếu con.
-- [ ] HD-0018 (ADR-0021, chỉ tiếng Việt): mã XONG 05/12 nhánh `refactor/i18n-chi-tieng-viet` (PR mở, chạm workflow ⇒ chủ dự án duyệt);
+- [ ] HD-0018 (ADR-0021, chỉ tiếng Việt): mã XONG 05/12 PR #126 (chạm workflow ⇒ chủ dự án duyệt);
       gộp rồi phát hành cùng bản kế, điền số bản vào phiếu HD-0018 mục 5 rồi ĐÓNG. Lưu ý: PR winget-pkgs#497063 (26.11.2702) còn locale
       mặc định en-US - bản kế sinh manifest `vi-VN`.
 - [ ] 👤 [OWNER] HD-0017 (bộ quy ước, xếp sau HD-0015/0016): khi phiên bộ quy ước gộp mẫu quyền mới, chạy MỘT dòng
