@@ -3,7 +3,7 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: PR #121 (NB1) CI XANH cả E2E Windows (ca 16, G12) - 👤 chủ dự án duyệt + gộp (PR có sửa `.github/workflows/ci.yml` ⇒ tệp nhạy cảm, agent không tự duyệt). Gộp xong: đo proxy trước phát hành, đóng NB1R, rồi WR1. 👤 khoá công khai `tsu-lic-2026`.
+> **Phiên kế tiếp**: 👤 chủ dự án Approve + gộp PR #121 (NB1, CI xanh, đo proxy đạt; hook quyền máy chặn agent Approve bằng `nguyentrangtinhsu` 05/12 - không lách) rồi đóng PR #120 (đã nằm trong #121). Gộp xong ⇒ phiếu NB1R HOÀN THÀNH, sang WR1. 👤 khoá công khai `tsu-lic-2026`.
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
@@ -57,6 +57,9 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 05/12/2026 (phiên 29) - NB1 đo proxy trên máy chủ dự án: `danh-sach` = 1 kết nối `tsumind.com:443`, không đích khác. Phiếu gửi bộ quy ước
+  LO-0014 (`kiem-tai-khoan-may.sh` gọi `License*.cs` là "bản quyền"). AKB `LES-20261205-0934-ceea` (đo exe Windows từ WSL: lần đầu chậm do
+  Defender + 9P, không phải lỗi). Mẫu quyền bộ quy ước (`ap-mau-quyen.py`) đã áp sẵn trên máy - không còn mục mới.
 - 05/12/2026 (phiên 29) - Phase NB1 phần mã (nhánh `refactor/nb1-bo-tai-khoan`, ADR-0014 Chấp nhận - chủ dự án ủy quyền 04/12): gỡ
   OIDC/DPoP/mã cài đặt/426, cổng phiên bản cho mọi bản (chỉ `X-Tsu-App`), Pro = `.tsulic` (vector chuẩn bộ quy ước, `revoked_lic`),
   CLI `kich-hoat`, GUI cửa sổ Mã kích hoạt, dọn dấu vết bản cũ, thư mục `tsumind\tsudisk` (TM7b B8), `network-egress.json` (5f ĐẠT),
