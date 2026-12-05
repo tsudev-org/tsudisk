@@ -40,8 +40,8 @@ public class PlanRunnerTests
 
         new PlanRunner(backend, store).Run(plan, Real);
 
-        // Running + Done cho moi buoc, cong ban ket thuc.
-        Assert.Equal(plan.Steps.Count * 2 + 1, store.Saved.Count);
+        // Running + Done cho moi buoc, cong ban ket thuc, cong 3 so do tien kiem (C: trong + dirty bit, WSL - ADR-0015).
+        Assert.Equal(plan.Steps.Count * 2 + 1 + 3, store.Saved.Count);
         Assert.Equal(RunState.Running, store.Saved[0].State);
     }
 

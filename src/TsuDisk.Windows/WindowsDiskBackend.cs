@@ -4,6 +4,7 @@ using TsuDisk.Core.Execution;
 using TsuDisk.Core.Gpt;
 using TsuDisk.Core.Health;
 using TsuDisk.Core.Model;
+using TsuDisk.Core.Safety;
 using TsuDisk.Core.Scripts;
 using TsuDisk.Core.Serialization;
 
@@ -22,6 +23,20 @@ public sealed class WindowsDiskBackend : IDiskBackend
     public WinReStatus ReadWinRe() => ReAgentInfoParser.Parse(SystemTools.RunChecked("reagentc.exe", "/info").Output);
 
     public DiskHealth? ReadHealth(int diskNumber) => HealthReader.Read(diskNumber);
+
+    /// <summary>
+    /// CHI cho E2E tren o ao (`--gia-lap-wsl`, CLI chi nhan cung `--chi-o-ao`): thay trang thai WSL do that, khong ghi
+    /// registry Lxss that cua may (ADR-0015 muc 8).
+    /// </summary>
+    public Func<WslStatus, WslStatus>? WslSimulation { get; set; }
+
+    public char SystemDriveLetter => PreflightProbe.SystemDriveLetter;
+
+    public VolumeSpace? ReadVolumeSpace(char driveLetter) => PreflightProbe.ReadVolumeSpace(driveLetter);
+
+    public bool? IsVolumeDirty(char driveLetter) => PreflightProbe.IsVolumeDirty(driveLetter);
+
+    public WslStatus ReadWsl() => WslSimulation is { } simulate ? simulate(PreflightProbe.ReadWsl()) : PreflightProbe.ReadWsl();
 
     public VolumeScanResult ScanVolume(char driveLetter)
     {

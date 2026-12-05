@@ -62,6 +62,7 @@ tsudisk xoa-phan-vung E:          # Thực hiện (Admin), gõ lại "E: <nhãn>
 tsudisk ke-hoach-tao-phan-vung --dia 0 --vung 1 --nhan "Kho"  # Kế hoạch tạo + định dạng ổ mới trong vùng trống
 tsudisk tao-phan-vung --dia 0 --vung 1 --nhan "Kho"           # Thực hiện (Admin), gõ TAO để xác nhận
 tsudisk nhat-ky                   # Xem lần chạy gần nhất và việc cần làm nếu bị đứt giữa chừng
+tsudisk nhat-ky <journal.json> --da-xu-ly  # Ghi nhận đã xử lý lần chạy bị ngắt để chạy việc mới
 tsudisk quet-rac                  # Quét rác tạm (%TEMP%): CHỈ ĐỌC, không xóa gì; liệt kê mục bảo vệ (bí mật, dữ liệu người dùng, hệ thống)
 tsudisk suc-khoe                  # Sức khỏe ổ: trạng thái, nhiệt độ, độ mòn, lỗi đọc/ghi (S.M.A.R.T.)
 tsudisk kiem-tra-gpt              # Kiểm tra toàn vẹn bảng GPT trên đĩa (Admin)
@@ -85,6 +86,7 @@ Tùy chọn của `ke-hoach` / `mo-rong` / `doi-ten` / `thu-nho` / `tao-phan-vun
 | `--vung K` | (`tao-phan-vung`) vùng trống thứ K trên đĩa (đĩa có nhiều vùng trống thì bắt buộc; kế hoạch bị từ chối sẽ liệt kê các vùng) |
 | `--kich-thuoc-mb N` | (`tao-phan-vung`) kích thước ổ mới, mặc định chiếm hết vùng trống; tối thiểu 64 MB |
 | `--he-tep NTFS\|exFAT\|FAT32` | (`tao-phan-vung`) mặc định NTFS; FAT32 tối đa 32 GB. Chữ cái mặc định là chữ trống đầu tiên từ D |
+| `--xac-nhan-o-day C` | Vẫn đổi phân vùng dù ổ C còn trống dưới 15% (tương đương gõ lại chữ cái khi được hỏi) |
 | `--chi-o-ao` | Chỉ thao tác trên ổ ảo VHD/VHDX (kiểm thử) |
 | `--dia N` | (`danh-sach`, `phan-tich`) chỉ xem đĩa số N |
 | `--thu-muc-nhat-ky DIR` | Nơi lưu nhật ký, mặc định `%ProgramData%\TsuDisk\nhat-ky` |
@@ -108,7 +110,11 @@ Bí danh tiếng Anh: `list`, `analyze`, `plan`, `extend`, `plan-winre`, `grow-w
 
 0. **Không ghi lên ổ đang hỏng.** Bước đầu của mọi kế hoạch đọc sức khỏe ổ (HealthStatus, trạng thái vận hành,
    S.M.A.R.T.); ổ có dấu hiệu hỏng (lỗi đọc/ghi không sửa được, Predictive Failure, mòn 100%) thì dừng. Bảng GPT trên
-   đĩa cũng phải toàn vẹn (CRC32, header dự phòng) và khớp Windows, nếu không cũng dừng.
+   đĩa cũng phải toàn vẹn (CRC32, header dự phòng) và khớp Windows, nếu không cũng dừng. Windows chỉ cảnh báo sức khỏe
+   (HealthStatus = Warning) cũng dừng.
+   **Tiền kiểm trước khi đổi phân vùng** (ADR-0015): ổ đích và ổ Windows còn trống dưới 15% thì phải gõ lại chữ cái ổ;
+   ổ bị đánh dấu lỗi (dirty bit) thì dừng và gợi ý `chkdsk X: /scan`; ổ chứa ổ ảo WSL (`ext4.vhdx`) mà WSL đang chạy thì
+   dừng, đề nghị bạn tự chạy `wsl --shutdown` (TsuDisk không tự tắt WSL) và chỉ chạy tiếp khi WSL đã tắt hẳn.
 1. **Chỉ chạm đúng những gì cần.** Kế hoạch chỉ được xóa phân vùng Recovery, chỉ được mở rộng ổ dữ liệu (thu nhỏ
    CHỈ được phép trong `mo-rong-winre`: tối đa 4 GB, ổ phải còn đủ trống, Windows phải xác nhận phần đó dời được), không bao giờ chạm EFI, MSR, ổ động, Storage Spaces.
 2. **Mô phỏng trước khi làm.** Mọi kế hoạch được chạy "trên giấy" ra bố cục dự kiến, rồi kiểm bất biến: mọi phân vùng
@@ -120,8 +126,9 @@ Bí danh tiếng Anh: `list`, `analyze`, `plan`, `extend`, `plan-winre`, `grow-w
    (`bcdedit /export`), trạng thái WinRE và một bản sao `Winre.wim` được lưu trong thư mục nhật ký của lần chạy.
 6. **Hoàn tác tự động.** Lỗi giữa chừng thì chạy các bước bù theo thứ tự ngược: tạo lại Recovery đúng chỗ cũ, bật
    lại WinRE.
-7. **Nhật ký nguyên tử.** Ghi `journal.json` sau mỗi chuyển trạng thái; mất điện giữa chừng thì `tsudisk nhat-ky`
-   biết chính xác bước nào đã xong và chỉ ra việc cần làm.
+7. **Nhật ký nguyên tử.** Ghi `journal.json` trước và sau mỗi bước; mất điện giữa chừng thì `tsudisk nhat-ky`
+   biết chính xác bước nào đã xong và chỉ ra việc cần làm. Lần chạy kế tiếp tự phát hiện lần chạy bị ngắt và không làm
+   việc mới cho tới khi bạn xử lý xong và ghi nhận (`tsudisk nhat-ky <tệp> --da-xu-ly`).
 8. **Đối chiếu sau cùng.** Đọc lại bảng phân vùng, so với bố cục dự kiến từng byte.
 9. **Không nới quyền.** Công cụ hệ thống (`reagentc`, `bcdedit`, `diskpart`) gọi bằng đường dẫn tuyệt đối trong
    System32, tham số truyền tách rời, không qua shell.
@@ -160,6 +167,7 @@ bắt bạn gõ lại chữ cái ổ (hoặc từ khoá) để xác nhận.
 ### Mất điện giữa chừng thì sao?
 
 Nhật ký `journal.json` được ghi sau từng bước. Chạy `tsudisk nhat-ky` để biết bước nào đã xong và việc cần làm tiếp.
+TsuDisk không làm việc mới khi còn lần chạy bị ngắt chưa xử lý; xong việc, ghi nhận bằng `tsudisk nhat-ky <tệp> --da-xu-ly`.
 
 ### Sửa lỗi Windows Update 0x80070643 (KB5034441) thế nào?
 

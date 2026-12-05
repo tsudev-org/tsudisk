@@ -52,7 +52,8 @@ public static class HealthEvaluator
                 bad.Add("Windows đánh giá ổ KHÔNG khỏe mạnh (HealthStatus = Unhealthy).");
                 break;
             case "Warning":
-                warn.Add("Windows cảnh báo sức khỏe ổ (HealthStatus = Warning).");
+                // DISK_AND_WSL_SAFETY D1.2: HealthStatus khac 0 (Healthy) => chan thao tac ghi (ADR-0015 muc 6).
+                bad.Add("Windows cảnh báo sức khỏe ổ (HealthStatus = Warning) - chưa sao lưu và kiểm ổ thì không đổi phân vùng.");
                 break;
         }
         foreach (var status in health.OperationalStatus)

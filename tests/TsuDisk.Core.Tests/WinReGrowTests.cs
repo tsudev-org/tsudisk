@@ -184,6 +184,10 @@ public class WinReGrowTests
         public WinReStatus ReadWinRe() => inner.ReadWinRe();
         public VolumeScanResult ScanVolume(char driveLetter) => inner.ScanVolume(driveLetter);
         public Health.DiskHealth? ReadHealth(int diskNumber) => inner.ReadHealth(diskNumber);
+        public char SystemDriveLetter => inner.SystemDriveLetter;
+        public Safety.VolumeSpace? ReadVolumeSpace(char driveLetter) => inner.ReadVolumeSpace(driveLetter);
+        public bool? IsVolumeDirty(char driveLetter) => inner.IsVolumeDirty(driveLetter);
+        public Safety.WslStatus ReadWsl() => inner.ReadWsl();
         public void SaveBackups(string runDirectory, DiskLayout layout) => inner.SaveBackups(runDirectory, layout);
         public void DisableWinRe() => inner.DisableWinRe();
         public void EnableWinRe() => inner.EnableWinRe();

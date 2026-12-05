@@ -316,12 +316,17 @@ Kết quả 04/12/2026 (gộp HD-0007): 639 test xanh, cổng tên thoát 0 và 
 
 ## Phase WR1 - An toàn ổ đĩa có VHDX của WSL (phiếu WR1-DISK, `DISK_AND_WSL_SAFETY.md`)
 
-- [ ] Core: `SafetyGuard` chặn mở rộng/thu nhỏ khi volume chứa `ext4.vhdx` đang dùng (D2.5), yêu cầu `wsl --shutdown` + kiểm VM tắt
-      theo điều kiện (D2.2); tiền kiểm D1 (trống < 15% chặn trừ xác nhận rõ, `fsutil dirty query`, `HealthStatus`, gợi ý `chkdsk /scan`).
-- [ ] Sao lưu BCD (`bcdedit /export`) trước thao tác chạm boot (`mo-rong-winre`, mbr2gpt).
-- [ ] Nhật ký TRƯỚC/SAU bắt buộc; ngắt giữa chừng ⇒ lần chạy sau phát hiện + hoàn tác (test tiêm lỗi, ADR-0002).
-- [ ] `quet-rac` (ADR-0013) chỉ báo cáo - KHÔNG thêm "thu nhỏ WSL"; nếu sau này có: theo D2/D4.
-- [ ] Ca E2E VHDX: bị chặn khi giả lập VHDX đang mở / ổ dưới 15%. Agent KHÔNG `wsl --shutdown` distro của mình.
+- [x] (05/12/2026, ADR-0015) Core: `Preflight` chặn đổi hình học khi volume chứa VHDX WSL đang chạy/không rõ (D2.1, D2.5 - liệt kê
+      `%LOCALAPPDATA%\wsl`, `Packages\*\LocalState`, `Lxss\*\BasePath` mọi hồ sơ đang nạp); TsuDisk không tự `wsl --shutdown`, CLI chờ
+      theo điều kiện (`WslStopWaiter`, D2.2); tiền kiểm D1: trống < 15% chặn trừ gõ lại chữ cái (`--xac-nhan-o-day`), dirty bit
+      (`FSCTL_IS_VOLUME_DIRTY`) chặn + gợi ý `chkdsk /scan`, `HealthStatus=Warning` chặn. Kiểm hai lần (CLI trước xác nhận + `PlanRunner`).
+- [x] Sao lưu BCD (`bcdedit /export`) trước thao tác chạm boot: đã có ở bước `Backup` của mọi kế hoạch ghi (chạy trước `DisableWinRe`);
+      `mbr2gpt` chỉ `/validate` (không chuyển đổi) - ghi nhận ở ADR-0015.
+- [x] Nhật ký TRƯỚC/SAU (đã có: `Running` trước, `Done`/`Failed` sau); D4.2: `PlanExecution` (chung CLI/GUI) chặn việc mới khi còn
+      lần chạy bị ngắt/cần xử lý đã chạm bước ghi, hướng dẫn qua `RecoveryAdvisor`, ghi nhận `nhat-ky <tệp> --da-xu-ly`; test tiêm lỗi.
+- [x] `quet-rac` (ADR-0013) chỉ báo cáo - KHÔNG thêm "thu nhỏ WSL" (giữ nguyên).
+- [ ] Ca E2E 17 (ổ ảo, cờ ẩn `--gia-lap-wsl`/`--gia-lap-vhdx` chỉ cùng `--chi-o-ao`): bị chặn khi VHDX đang mở / ổ dưới 15% / lần chạy
+      bị ngắt; xanh trên CI Windows. Agent KHÔNG `wsl --shutdown` distro của mình.
 
 **Nghiệm thu**: test đơn vị + E2E xanh; phiếu WR1-DISK ĐÓNG.
 

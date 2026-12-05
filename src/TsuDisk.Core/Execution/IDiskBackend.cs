@@ -1,5 +1,6 @@
 using TsuDisk.Core.Health;
 using TsuDisk.Core.Model;
+using TsuDisk.Core.Safety;
 
 namespace TsuDisk.Core.Execution;
 
@@ -23,6 +24,18 @@ public interface IDiskBackend
 
     /// <summary>Suc khoe o vat ly chua dia; null khi driver khong cung cap (RAID, USB).</summary>
     DiskHealth? ReadHealth(int diskNumber);
+
+    /// <summary>Chu cai o he thong (o chua Windows) - tien kiem D1 luon xet o nay (ADR-0015).</summary>
+    char SystemDriveLetter { get; }
+
+    /// <summary>Dung luong volume theo chu cai; null khi khong doc duoc.</summary>
+    VolumeSpace? ReadVolumeSpace(char driveLetter);
+
+    /// <summary>Dirty bit NTFS (FSCTL_IS_VOLUME_DIRTY); null khi khong doc duoc.</summary>
+    bool? IsVolumeDirty(char driveLetter);
+
+    /// <summary>Trang thai WSL + VHDX cua distro da dang ky (DISK_AND_WSL_SAFETY D2.2, D2.5). Chi doc, khong bao gio tat WSL.</summary>
+    WslStatus ReadWsl();
 
     /// <summary>Luu ban sao luu (anh bo cuc, BCD, Winre.wim neu co) vao thu muc nhat ky cua lan chay.</summary>
     void SaveBackups(string runDirectory, DiskLayout layout);

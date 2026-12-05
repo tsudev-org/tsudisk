@@ -1,6 +1,7 @@
 using TsuDisk.Core.Execution;
 using TsuDisk.Core.Health;
 using TsuDisk.Core.Model;
+using TsuDisk.Core.Safety;
 
 namespace TsuDisk.Core.Tests;
 
@@ -43,6 +44,33 @@ internal sealed class FakeBackend(DiskLayout initial, WinReStatus winRe) : IDisk
     {
         Enter("scan");
         return Scan;
+    }
+
+    public char SystemDriveLetter { get; set; } = 'C';
+
+    /// <summary>Dung luong theo chu cai; khong co thi mac dinh con trong 50%.</summary>
+    public Dictionary<char, VolumeSpace?> Space { get; } = [];
+
+    public HashSet<char> Dirty { get; } = [];
+
+    public WslStatus Wsl { get; set; } = WslStatus.None;
+
+    public VolumeSpace? ReadVolumeSpace(char driveLetter) =>
+        Space.TryGetValue(char.ToUpperInvariant(driveLetter), out var s) ? s : new VolumeSpace(100 * Units.GiB, 50 * Units.GiB);
+
+    public bool? IsVolumeDirty(char driveLetter) => Dirty.Contains(char.ToUpperInvariant(driveLetter));
+
+    /// <summary>So lan doc trang thai WSL (khong ghi vao <see cref="Calls"/>: chi doc, khong phai thao tac dia).</summary>
+    public int WslReads { get; private set; }
+
+    public bool ThrowOnWsl { get; set; }
+
+    public WslStatus ReadWsl()
+    {
+        WslReads++;
+        if (ThrowOnWsl)
+            throw new InvalidOperationException("wsl.exe lỗi (tiêm vào)");
+        return Wsl;
     }
 
     public void SaveBackups(string runDirectory, DiskLayout layout) => Enter("backup");

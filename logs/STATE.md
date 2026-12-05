@@ -3,7 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: Phase **WR1** (an toàn ổ đĩa có VHDX của WSL). NB1 XONG (#121 gộp 05/12). Khoá `tsu-lic-2026` ghim (#122 gộp `9a9d6de`, duyệt qua `duyet-pr.py` làn B). HD-0025.tsudisk: đã đồng bộ bộ quy ước 13.38.0 (05/12); còn chờ lượt Environment `packages`/`versions` kế tiếp để duyệt qua `duyet-moi-truong.py`; LO-0015 (hook quá giờ) đã gửi bộ quy ước.
+> **Phiên kế tiếp**: Phase **WR1** đang làm - mã + test đơn vị + ADR-0015 xong (nhánh `feat/wr1-tien-kiem-vhdx-wsl`); còn: ca E2E 17
+> xanh trên CI Windows rồi gộp, đóng phiếu WR1-DISK. Sau đó: phiếu HD-0029.tsudisk (ghim thêm khoá bản kê `tsu-versions-2026b`
+> ở lần phát hành kế). #123 gộp `3bdd1b3` (bộ quy ước 13.38.0). HD-0025.tsudisk: còn chờ lượt Environment `packages`/`versions` kế
+> tiếp để duyệt qua `duyet-moi-truong.py`; LO-0015 (hook quá giờ) đã gửi bộ quy ước.
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)

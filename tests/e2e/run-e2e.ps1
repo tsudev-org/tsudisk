@@ -29,7 +29,17 @@ function Invoke-Diskpart([string[]]$Lines) {
     return $out
 }
 
+# ADR-0015 D1.1: o he thong cua may chay E2E duoi 15% trong thi moi lenh ghi bi chan - them xac nhan cho RIENG o he thong
+# (o ao van duoc tien kiem that). Ca 17 kiem chinh luat nay tren o ao.
+$SysLetter = $env:SystemDrive.Substring(0, 1).ToUpperInvariant()
+$sysVol = Get-Volume -DriveLetter $SysLetter
+$SysLow = if ($sysVol.SizeRemaining / $sysVol.Size -lt 0.15) { $SysLetter } else { '' }
+if ($SysLow) { Write-Host "Luu y: o he thong $SysLetter`: duoi 15% trong - lenh ghi tu them --xac-nhan-o-day $SysLetter" -ForegroundColor Yellow }
+
 function Invoke-TsuDisk([string[]]$Arguments) {
+    if ($SysLow -and ($Arguments -contains '--dong-y' -or ($Arguments | Where-Object { $_ -like '--xac-nhan*' })) -and -not ($Arguments -contains '--xac-nhan-o-day')) {
+        $Arguments = $Arguments + @('--xac-nhan-o-day', $SysLow)
+    }
     # PowerShell 5.1 bien dong stderr thanh loi khi EAP=Stop: tam ha xuong Continue cho rieng lenh nay.
     $previous = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     $out = & $Exe @Arguments 2>&1 | ForEach-Object { "$_" } | Out-String
@@ -51,6 +61,7 @@ $RecoveryGuid = '{de94bba4-06d1-4d40-a16a-bfd50179d6ac}'
 $disk = $null
 $Vhd2 = $null
 $Vhd3 = $null
+$Vhd4 = $null
 try {
     Write-Host "=== Dung o ao $Vhd ==="
     Invoke-Diskpart @(
@@ -374,6 +385,63 @@ try {
     Assert-True ($r.Code -eq 1) 'kich-hoat ma rac: tu choi (exit 1)'
     Assert-True (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'tsumind\tsudisk\license.tsulic'))) 'ma rac KHONG tao tep giay phep'
 
+    Write-Host "`n=== Ca 17: tien kiem D1/D2 + lan chay bi ngat D4.2 (ADR-0015, phieu WR1-DISK) ==="
+    # O ao rieng: NTFS 300 MB + vung trong phia sau => `mo-rong` lap duoc ke hoach hop le.
+    $Vhd4 = Join-Path $WorkDir 'e2e-wr1.vhdx'
+    Invoke-Diskpart @(
+        "create vdisk file=`"$Vhd4`" maximum=1024 type=expandable",
+        "select vdisk file=`"$Vhd4`"",
+        "attach vdisk",
+        "convert gpt",
+        "create partition primary size=300",
+        "format quick fs=ntfs label=WR1",
+        "assign"
+    ) | Out-Null
+    $disk4 = Get-DiskImage -ImagePath $Vhd4 | Get-Disk
+    $w = Get-Partition -DiskNumber $disk4.Number | Where-Object DriveLetter
+    $LW = "$($w.DriveLetter):"
+    $fakeVhdx = Join-Path "$LW" 'wsl\ext4.vhdx'
+    New-Item -ItemType Directory -Force -Path (Split-Path $fakeVhdx) | Out-Null
+    [IO.File]::WriteAllBytes($fakeVhdx, [byte[]](1..16))
+    $snap4 = (Get-Layout $disk4.Number | ForEach-Object { "$($_.Offset):$($_.Size)" }) -join ','
+
+    $r = Invoke-TsuDisk @('mo-rong', $LW, '--chi-o-ao', '--dong-y', '--gia-lap-wsl', 'dang-chay', '--gia-lap-vhdx', $fakeVhdx, '--thu-muc-nhat-ky', $Logs)
+    Assert-True ($r.Code -eq 1 -and $r.Output -match 'wsl --shutdown' -and $r.Output -match 'ext4\.vhdx') 'WSL dang chay + VHDX tren o dich -> chan (exit 1), chi ro tep va lenh'
+    $r = Invoke-TsuDisk @('mo-rong', $LW, '--chi-o-ao', '--dong-y', '--gia-lap-wsl', 'khong-ro', '--gia-lap-vhdx', $fakeVhdx, '--thu-muc-nhat-ky', $Logs)
+    Assert-True ($r.Code -eq 1) 'WSL khong ro trang thai -> chan'
+    $r = Invoke-TsuDisk @('mo-rong', $LW, '--dong-y', '--gia-lap-wsl', 'dang-chay', '--thu-muc-nhat-ky', $Logs)
+    Assert-True ($r.Code -eq 2) 'co gia lap WSL khong co --chi-o-ao -> sai cu phap (exit 2)'
+    Assert-True ($snap4 -eq ((Get-Layout $disk4.Number | ForEach-Object { "$($_.Offset):$($_.Size)" }) -join ',')) 'bo cuc o ao khong doi sau cac lan bi chan'
+
+    # D1.1: lap day o toi con < 15% trong.
+    $v4 = Get-Volume -DriveLetter $w.DriveLetter
+    $fill = [long]($v4.SizeRemaining - $v4.Size * 0.08)
+    & fsutil.exe file createnew (Join-Path "$LW" 'day.bin') $fill | Out-Null
+    $r = Invoke-TsuDisk @('mo-rong', $LW, '--chi-o-ao', '--dong-y', '--thu-muc-nhat-ky', $Logs)
+    Assert-True ($r.Code -eq 1 -and $r.Output -match "xac-nhan-o-day $($w.DriveLetter)") 'o dich duoi 15% trong -> chan, goi y go lai chu cai'
+    $r = Invoke-TsuDisk @('mo-rong', $LW, '--chi-o-ao', '--dong-y', '--xac-nhan-o-day', "$($w.DriveLetter)$SysLow", '--gia-lap-wsl', 'da-tat', '--gia-lap-vhdx', $fakeVhdx, '--thu-muc-nhat-ky', $Logs)
+    Assert-True ($r.Code -eq 0) 'go lai chu cai + WSL da tat -> mo rong thanh cong'
+    Assert-True ((Get-Partition -DiskNumber $disk4.Number | Where-Object DriveLetter).Size -gt 300 * $MiB) 'o WR1 da lon hon'
+
+    # D4.2: gia lap mat dien - chep nhat ky lan vua chay, dua ve trang thai Running voi buoc doi kich thuoc dang chay.
+    $lastRun = Get-ChildItem $Logs -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'journal.json') } |
+        Sort-Object LastWriteTime | Select-Object -Last 1
+    $j = Get-Content (Join-Path $lastRun.FullName 'journal.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $j.state = 'Running'
+    $resize = $j.steps | Where-Object { $_.kind -eq 'ExtendPartition' } | Select-Object -First 1
+    $resize.status = 'Running'
+    $cutDir = Join-Path $Logs '20991231-000000-gia-lap-ngat'
+    New-Item -ItemType Directory -Force -Path $cutDir | Out-Null
+    $cutJournal = Join-Path $cutDir 'journal.json'
+    [IO.File]::WriteAllText($cutJournal, ($j | ConvertTo-Json -Depth 32), (New-Object Text.UTF8Encoding $false))
+    $r = Invoke-TsuDisk @('doi-ten', $LW, '--chi-o-ao', '--nhan', 'WR1B', '--dong-y', '--thu-muc-nhat-ky', $Logs)
+    Assert-True ($r.Code -eq 1 -and $r.Output -match 'da-xu-ly') 'co lan chay bi ngat chua xu ly -> lan chay moi dung, chi cach ghi nhan'
+    Assert-True ((Get-Volume -DriveLetter $w.DriveLetter).FileSystemLabel -eq 'WR1') 'nhan chua doi khi bi chan'
+    $r = Invoke-TsuDisk @('nhat-ky', $cutJournal, '--da-xu-ly')
+    Assert-True ($r.Code -eq 0 -and (Test-Path (Join-Path $cutDir 'da-xu-ly.txt'))) 'nhat-ky --da-xu-ly ghi nhan'
+    $r = Invoke-TsuDisk @('doi-ten', $LW, '--chi-o-ao', '--nhan', 'WR1B', '--dong-y', '--thu-muc-nhat-ky', $Logs)
+    Assert-True ($r.Code -eq 0 -and (Get-Volume -DriveLetter $w.DriveLetter).FileSystemLabel -eq 'WR1B') 'sau ghi nhan, lan chay moi lam duoc'
+
     Write-Host "`n=== Ca 7: doc nhat ky ==="
     $first = (Get-ChildItem $Logs -Recurse -Filter journal.json | Sort-Object FullName | Select-Object -First 1).FullName
     $r = Invoke-TsuDisk @('nhat-ky', $first)
@@ -381,6 +449,7 @@ try {
 }
 finally {
     Write-Host "`n=== Don dep ==="
+    if ($Vhd4) { try { Invoke-Diskpart @("select vdisk file=`"$Vhd4`"", 'detach vdisk') | Out-Null } catch { Write-Host "detach 4: $_" } }
     if ($Vhd3) { try { Invoke-Diskpart @("select vdisk file=`"$Vhd3`"", 'detach vdisk') | Out-Null } catch { Write-Host "detach 3: $_" } }
     if ($Vhd2) { try { Invoke-Diskpart @("select vdisk file=`"$Vhd2`"", 'detach vdisk') | Out-Null } catch { Write-Host "detach 2: $_" } }
     try { Invoke-Diskpart @("select vdisk file=`"$Vhd`"", 'detach vdisk') | Out-Null } catch { Write-Host "detach: $_" }
