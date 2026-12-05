@@ -85,6 +85,14 @@ public sealed class LicenseTests
     }
 
     [Fact]
+    public void Khoa_ghim_2026_dung_gia_tri_chu_du_an_cap()
+    {
+        // Doi khoa ghim = doi ai duoc cap Pro: test nay buoc moi lan doi phai sua co chu dich (tep nhay cam, ADR-0014 muc 2.5).
+        Assert.Equal(["tsu-lic-2026"], LicenseKeys.Production.Keys);
+        Assert.Equal("fc3efb3696497812b93884d66932ba0711c5f6fb4fc4191501042fd64c7a1925", Convert.ToHexStringLower(LicenseKeys.Production["tsu-lic-2026"]));
+    }
+
+    [Fact]
     public void Bang_khoa_rong_moi_ma_bi_tu_choi()
     {
         var c = Vectors.GetProperty("ca").EnumerateArray().First();
