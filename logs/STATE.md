@@ -3,13 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
 
-> **Phiên kế tiếp**: 👤 chủ dự án Approve + gộp PR #121 (NB1, CI xanh, đo proxy đạt; hook quyền máy chặn agent Approve bằng `nguyentrangtinhsu` 05/12 - không lách) rồi đóng PR #120 (đã nằm trong #121). Gộp xong ⇒ phiếu NB1R HOÀN THÀNH, sang WR1. 👤 khoá công khai `tsu-lic-2026`.
+> **Phiên kế tiếp**: Phase **WR1** (an toàn ổ đĩa có VHDX của WSL). NB1 XONG (#121 gộp 05/12). PR ghim khoá `tsu-lic-2026` (nhánh `feat/tsulic-ghim-khoa-2026`).
 > DD2/DD3 ĐÓNG (sự cố VHDX 27-28/11 do phiên điều phối khắc phục, phiếu WR1-DISK).
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] 👤 [OWNER] Cấp khoá CÔNG KHAI Ed25519 `tsu-lic-2026` cho `.tsulic` (ADR-0014 mục 2.5) - chưa có thì `kich-hoat` từ chối mọi mã
-      (fail-closed, TsuDisk vẫn đủ tính năng). Ghim vào `src/TsuDisk.Core/Pro/License/LicenseKeys.cs`. Cấp `.tsulic` cho người đã mua Pro.
+- [ ] 👤 Cấp `.tsulic` (ký bằng khoá riêng `tsu-lic-2026` trên máy chủ dự án) cho người đã mua Pro theo tài khoản.
 - [ ] Phiếu `tsumind` XD-0005 (MỞ, 05/12): máy chủ ngừng client OIDC `tsudisk`, thông báo + xoá dữ liệu tài khoản (không có phiên repo
       `tsumind` đang chạy để nhắn - phiếu là nguồn sự thật).
 - [ ] HD-0019 (bộ quy ước, chủ dự án chốt phương án A 04/12/2026): URL website tiếng Anh thuật ngữ ngành (`/download/`, `/docs/`,
@@ -57,6 +56,8 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 05/12/2026 (phiên 29) - Phase NB1 XONG: chủ dự án duyệt + gộp PR #121 (`9012481`), đóng PR #120 (đã nằm trong #121), phiếu NB1R HOÀN
+  THÀNH. Ghim khoá công khai `tsu-lic-2026` (chủ dự án cấp) + test giữ giá trị ghim.
 - 05/12/2026 (phiên 29) - NB1 đo proxy trên máy chủ dự án: `danh-sach` = 1 kết nối `tsumind.com:443`, không đích khác. Phiếu gửi bộ quy ước
   LO-0014 (`kiem-tai-khoan-may.sh` gọi `License*.cs` là "bản quyền"). AKB `LES-20261205-0934-ceea` (đo exe Windows từ WSL: lần đầu chậm do
   Defender + 9P, không phải lỗi). Mẫu quyền bộ quy ước (`ap-mau-quyen.py`) đã áp sẵn trên máy - không còn mục mới.

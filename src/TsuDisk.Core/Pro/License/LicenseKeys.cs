@@ -8,6 +8,9 @@ namespace TsuDisk.Core.Pro.License;
 /// </summary>
 public static class LicenseKeys
 {
-    // 👤 logs/STATE.md: cho chu du an cap khoa cong khai `tsu-lic-2026` (ADR-0014 muc 4).
-    public static IReadOnlyDictionary<string, byte[]> Production { get; } = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+    /// <remarks>Khoa cong khai chu du an cap 05/12/2026 (hex 64 ky tu = 32 byte). Khoa rieng chi o may chu du an.</remarks>
+    public static IReadOnlyDictionary<string, byte[]> Production { get; } = new Dictionary<string, byte[]>(StringComparer.Ordinal)
+    {
+        ["tsu-lic-2026"] = Convert.FromHexString("fc3efb3696497812b93884d66932ba0711c5f6fb4fc4191501042fd64c7a1925"),
+    };
 }

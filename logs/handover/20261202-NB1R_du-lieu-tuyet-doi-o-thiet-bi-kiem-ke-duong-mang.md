@@ -1,7 +1,7 @@
 # PHIẾU - NB1R: dữ liệu tuyệt đối ở thiết bị - kiểm kê đường mạng, gỡ tài khoản/báo lỗi mạng, khai `network-egress.json`
 
 - **Mã phiếu**: 20261202-NB1R - **Từ**: phiên điều phối `tsudev-standards` - **Đến**: phiên của repo `tsudisk`
-- **Trạng thái**: ĐANG XỬ LÝ (mọi tiêu chí đạt; chờ gộp PR #121) - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
+- **Trạng thái**: HOÀN THÀNH - 05/12/2026 (PR #121 gộp `9012481`) - **Mức**: CAO - **Chuẩn**: bộ quy ước `v12.0.0`, `docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md`,
   `PRODUCT_POLICY.md` v5.0.0 mục 7, `APP_INTEGRITY.md` v2.0.0, `SECURITY_BASELINE.md` 12.8
 - **Hạn**: trước bản phát hành kế tiếp của repo (cổng `check-standards.sh` 5f đang LƯU Ý, sẽ TRƯỢT khi có `network-egress.json`)
 
@@ -45,5 +45,5 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
 - 05/12/2026 **đo proxy** (bản build nhánh NB1, phiên bản 26.11.2702, máy chủ dự án, proxy CONNECT ghi nhật ký): `danh-sach` ⇒ đúng 1 kết nối
   `CONNECT tsumind.com:443` (2 GET bản kê chung kết nối), không đích nào khác; `phien-ban`, `tai-khoan` (đã gỡ, mã 2) ⇒ 0 kết nối;
   `kich-hoat` ⇒ 1 kết nối `tsumind.com` (cổng phiên bản chạy trước mọi lệnh trừ `phien-ban`/`tro-giup`/`xuat-du-lieu` - đúng thiết kế E1).
-  Header kiểm bằng test đơn vị (`Nguon_http_chi_gui_X_Tsu_App_dung_khuon_E1`). ⇒ Tiêu chí "0 yêu cầu ngoài E1-E5" ĐẠT. Phiếu HOÀN THÀNH khi
-  PR #121 gộp vào `main`.
+  Header kiểm bằng test đơn vị (`Nguon_http_chi_gui_X_Tsu_App_dung_khuon_E1`). ⇒ Tiêu chí "0 yêu cầu ngoài E1-E5" ĐẠT. PR #121 gộp `main`
+  `9012481` ⇒ HOÀN THÀNH. Khoá công khai `tsu-lic-2026` ghim 05/12/2026.
