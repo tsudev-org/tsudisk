@@ -124,6 +124,25 @@ public sealed class VersionGateTests : IDisposable
     }
 
     [Fact]
+    public void Ghim_ca_khoa_cu_va_khoa_moi_khi_xoay_XK1()
+    {
+        // HD-0029.tsudisk: ban nay phai nhan ban ke ky bang ca hai kid; kid khac van bi tu choi (Kid_la_thi_tu_choi).
+        Assert.Equal(["tsu-versions-2026", "tsu-versions-2026b"], VersionKeys.Production.Keys.Order(StringComparer.Ordinal));
+        Assert.NotEqual(VersionKeys.Production["tsu-versions-2026"].ToArray(), VersionKeys.Production["tsu-versions-2026b"].ToArray());
+    }
+
+    [Fact]
+    public void Ban_ke_ky_bang_kid_tsu_versions_2026b_duoc_nhan_khi_khoa_ghim_khop()
+    {
+        var signer = new ManifestSigner("tsu-versions-2026b");
+        var m = ManifestSigner.Manifest();
+        var sig = signer.Sign(m);
+        Assert.Equal(ManifestCheck.Ok, VersionManifestVerifier.Verify(m, sig, ManifestSigner.Now, null, signer.Keys).Status);
+        // Cung kid nhung khoa ghim production (khong phai khoa test) => chu ky sai, khong lot.
+        Assert.Equal(ManifestCheck.BadSignature, VersionManifestVerifier.Verify(m, sig, ManifestSigner.Now, null, VersionKeys.Production).Status);
+    }
+
+    [Fact]
     public void URL_ban_ke_la_https_tsumind_com_co_dinh()
     {
         Assert.Equal("https://tsumind.com/.well-known/tsudev/versions.json", VersionKeys.ManifestUrl);
